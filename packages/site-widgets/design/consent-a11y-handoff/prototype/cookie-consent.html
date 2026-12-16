@@ -1,0 +1,185 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+.ck-root{container-type:inline-size;container-name:ck;position:relative;height:100vh;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.ck-page>*{flex-shrink:0}
+.glass{backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%)}
+.cap{height:44px;padding:0 20px;border-radius:22px;border:0;font:inherit;font-size:15px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;transition:transform .12s, filter .12s}
+.cap:active{transform:scale(.97)}
+.cap:hover{filter:brightness(.96)}
+.sw{width:51px;height:31px;border-radius:16px;border:0;padding:0;position:relative;cursor:pointer;flex:0 0 auto;transition:background .2s}
+.sw i{position:absolute;top:2px;width:27px;height:27px;border-radius:50%;background:#FFFFFF;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16);transition:left .2s}
+.banner{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);width:min(780px,calc(100% - 48px));animation:up .45s cubic-bezier(.2,.8,.2,1) both}
+.banner.left{left:24px;transform:none;width:400px}
+.b-row{display:flex;align-items:center;gap:20px}
+.b-left .b-row{flex-direction:column;align-items:stretch;gap:16px}
+.b-acts{display:flex;gap:8px;align-items:center;flex:0 0 auto}
+.b-left .b-acts{flex-wrap:wrap}
+.b-left .b-acts .cap{flex:1 1 0}
+.sheet{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100% - 48px));max-height:calc(100% - 64px);display:flex;flex-direction:column;animation:pop .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes up{from{opacity:0;transform:translate(-50%,16px)}}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-48%) scale(.97)}}
+@container ck (max-width: 600px){
+  .banner,.banner.left{left:10px;right:10px;bottom:10px;width:auto;transform:none;animation:none}
+  .b-row{flex-direction:column;align-items:stretch;gap:16px}
+  .b-acts{flex-direction:column-reverse;align-items:stretch}
+  .b-acts .cap{width:100%;height:50px;border-radius:25px;font-size:17px}
+  .b-acts .plain{height:40px}
+  .sheet{left:0;right:0;top:auto;bottom:0;width:auto;transform:none;max-height:92%;border-radius:22px 22px 0 0!important;animation:none}
+  .grab{display:block!important}
+  .s-foot{flex-direction:column-reverse!important}
+  .s-foot .cap{width:100%;height:50px;border-radius:25px;font-size:17px}
+  .site-nav-links{display:none!important}
+  .hero-h{font-size:40px!important}
+}
+@media (prefers-reduced-motion: reduce){.banner,.sheet{animation:none}}
+</style>
+</head><body><template id="t0">
+<div class="ck-root" style="background: {{pageBg}}; color: {{tx}}">
+  <div class="ck-page" aria-hidden="{{dimmed}}" style="height: 100%; overflow-y: auto; display: flex; flex-direction: column">
+    <header style="height: 64px; padding: 0 clamp(20px, 5vw, 64px); display: flex; align-items: center; gap: 32px; border-bottom: 1px solid {{sep}}">
+      <b style="font-size: 19px; letter-spacing: -0.02em">Fieldstone Bakery</b>
+      <nav class="site-nav-links" style="display: flex; gap: 28px; font-size: 14px; color: {{tx2}}"><a href="#">Menu</a><a href="#">Catering</a><a href="#">Visit</a><a href="#">About</a></nav>
+      <span style="flex: 1 1 auto"></span>
+      <a href="#" style="height: 36px; padding: 0 16px; border-radius: 18px; background: {{tx}}; color: {{pageBg}}; font-size: 14px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center">Order ahead</a>
+    </header>
+    <section style="padding: clamp(48px, 9vw, 120px) clamp(20px, 5vw, 64px) 48px; max-width: 1100px; display: flex; flex-direction: column; gap: 20px">
+      <span style="font-size: 14px; font-weight: 600; color: {{accentTx}}">Jacksonville, since 2012</span>
+      <h1 class="hero-h" style="margin: 0; font-size: 64px; line-height: 1.04; letter-spacing: -0.035em; font-weight: 700; max-width: 760px">Bread baked before sunrise. Every single day.</h1>
+      <p style="margin: 0; font-size: 19px; line-height: 1.45; color: {{tx2}}; max-width: 560px">Sourdough, croissants and coffee from a small neighborhood bakery. Order ahead and skip the line.</p>
+    </section>
+    <section style="padding: 0 clamp(20px, 5vw, 64px) 160px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; max-width: 1312px">
+      <sc-for list="{{tiles}}" as="t" hint-placeholder-count="3"><div style="height: 220px; border-radius: 20px; background: {{t.bg}}; padding: 22px; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px"><b style="font-size: 19px; letter-spacing: -0.01em; color: {{t.fg}}">{{t.name}}</b><span style="font-size: 14px; color: {{t.fg2}}">{{t.sub}}</span></div></sc-for>
+    </section>
+  </div>
+
+  <sc-if value="{{showBanner}}" hint-placeholder-val="{{ true }}">
+  <section role="region" aria-label="Cookie consent" class="banner glass {{posClass}}" style="border-radius: 22px; background: {{glass}}; box-shadow: 0 0 0 0.5px {{hair}}, 0 20px 50px rgba(0,0,0,{{shadowA}}); padding: 18px 18px 18px 22px">
+    <div class="{{rowWrap}}"><div class="b-row">
+      <span style="display: flex; gap: 14px; align-items: flex-start; flex: 1 1 auto; min-width: 0">
+        <span style="width: 36px; height: 36px; border-radius: 10px; background: {{tint}}; color: {{accentTx}}; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 3 3 0 0 1-3.5-3A3 3 0 0 1 14 5.5 3 3 0 0 1 12 3z"/><circle cx="8.5" cy="10.5" r="1" fill="currentColor" stroke="none"/><circle cx="14" cy="15" r="1" fill="currentColor" stroke="none"/><circle cx="9" cy="16" r="1" fill="currentColor" stroke="none"/></svg></span>
+        <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
+          <b style="font-size: 15px; letter-spacing: -0.01em">We value your privacy</b>
+          <span style="font-size: 13px; line-height: 1.45; color: {{tx2}}">We use cookies to run this site, see how it's used and improve your visit. Choose what you're comfortable with. <a href="#" style="color: {{accentTx}}; text-decoration: none; font-weight: 500">Privacy Policy</a></span>
+        </span>
+      </span>
+      <span class="b-acts">
+        <button class="cap plain" onClick="{{openPrefs}}" style="background: transparent; color: {{accentTx}}; padding: 0 12px">Manage</button>
+        <button class="cap" onClick="{{rejectAll}}" style="background: {{fill}}; color: {{tx}}">Reject All</button>
+        <button class="cap" onClick="{{acceptAll}}" style="background: {{accent}}; color: {{onAccent}}">Accept All</button>
+      </span>
+    </div></div>
+  </section>
+  </sc-if>
+
+  <sc-if value="{{showPrefs}}" hint-placeholder-val="{{ false }}">
+  <div style="position: absolute; inset: 0; background: rgba(0,0,0,{{scrimA}})"></div>
+  <section role="dialog" aria-modal="true" aria-labelledby="ck-title" class="sheet" style="border-radius: 22px; background: {{groupBg}}; box-shadow: 0 30px 80px rgba(0,0,0,.35); overflow: hidden">
+    <span class="grab" style="display: none; width: 36px; height: 5px; border-radius: 3px; background: {{grab}}; margin: 8px auto 0"></span>
+    <div style="padding: 18px 20px 8px; display: flex; align-items: flex-start; gap: 12px">
+      <span style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 4px"><h2 id="ck-title" style="margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em">Cookie Preferences</h2><span style="font-size: 14px; line-height: 1.45; color: {{tx2}}">Choose which cookies this site can use. You can change this anytime from Cookie Settings at the bottom of the page.</span></span>
+      <button onClick="{{closePrefs}}" aria-label="Close" style="width: 30px; height: 30px; border-radius: 15px; border: 0; background: {{fill}}; color: {{tx2}}; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div style="overflow: auto; padding: 8px 20px 4px; display: flex; flex-direction: column; gap: 8px">
+      <div style="border-radius: 12px; background: {{cell}}; overflow: hidden">
+        <sc-for list="{{cats}}" as="c" hint-placeholder-count="4">
+        <div style="display: flex; gap: 14px; padding: 14px 16px; align-items: center; box-shadow: inset 0 0.5px 0 {{c.topSep}}">
+          <span style="width: 30px; height: 30px; border-radius: 7px; background: {{c.iconBg}}; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto"><sc-if value="{{c.i0}}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></sc-if><sc-if value="{{c.i1}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></sc-if><sc-if value="{{c.i2}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6"/></svg></sc-if><sc-if value="{{c.i3}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-7v16L3 13z"/><path d="M7 12v6a2 2 0 0 0 2 2h1"/></svg></sc-if></span>
+          <span style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; min-width: 0"><b style="font-size: 16px; font-weight: 600; letter-spacing: -0.01em">{{c.title}}</b><span style="font-size: 13px; line-height: 1.4; color: {{tx2}}">{{c.desc}}</span></span>
+          <sc-if value="{{c.locked}}" hint-placeholder-val="{{ false }}"><span style="font-size: 15px; color: {{tx2}}; flex: 0 0 auto">Always On</span></sc-if>
+          <sc-if value="{{c.free}}" hint-placeholder-val="{{ true }}"><button class="sw" role="switch" aria-checked="{{c.on}}" aria-label="{{c.title}}" onClick="{{c.toggle}}" style="background: {{c.swBg}}"><i style="left: {{c.knob}}"></i></button></sc-if>
+        </div>
+        </sc-for>
+      </div>
+      <span style="font-size: 13px; line-height: 1.45; color: {{tx2}}; padding: 4px 16px 8px">Strictly necessary cookies keep the site secure and working, so they can't be turned off. <a href="#" style="color: {{accentTx}}; text-decoration: none">Cookie Policy</a></span>
+    </div>
+    <div class="s-foot" style="padding: 12px 20px 20px; display: flex; gap: 8px; align-items: center; border-top: 0.5px solid {{sep}}">
+      <button class="cap" onClick="{{rejectAll}}" style="background: {{fill}}; color: {{tx}}">Reject All</button>
+      <span style="flex: 1 1 auto"></span>
+      <button class="cap" onClick="{{acceptAll}}" style="background: {{tint}}; color: {{accentTx}}">Accept All</button>
+      <button class="cap" onClick="{{save}}" style="background: {{accent}}; color: {{onAccent}}">Save Choices</button>
+    </div>
+  </section>
+  </sc-if>
+
+  <sc-if value="{{showDone}}" hint-placeholder-val="{{ false }}">
+    <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div role="status" class="glass" style="position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); height: 44px; padding: 0 18px 0 14px; border-radius: 22px; background: {{glass}}; box-shadow: 0 0 0 0.5px {{hair}}, 0 10px 30px rgba(0,0,0,.15); display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; white-space: nowrap"><span style="width: 22px; height: 22px; border-radius: 11px; background: #34C759; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>{{toastText}}</div></sc-if>
+    <button onClick="{{openPrefs}}" aria-label="Cookie settings" title="Cookie settings" class="glass" style="position: absolute; left: 20px; bottom: 20px; width: 44px; height: 44px; border-radius: 22px; border: 0; background: {{glass}}; box-shadow: 0 0 0 0.5px {{hair}}, 0 8px 24px rgba(0,0,0,.14); color: {{tx}}; cursor: pointer; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 3 3 0 0 1-3.5-3A3 3 0 0 1 14 5.5 3 3 0 0 1 12 3z"/><circle cx="8.5" cy="10.5" r="1" fill="currentColor" stroke="none"/><circle cx="14" cy="15" r="1" fill="currentColor" stroke="none"/><circle cx="9" cy="16" r="1" fill="currentColor" stroke="none"/></svg></button>
+  </sc-if>
+</div>
+</template><div id="mount"></div>
+<script>const W = {};
+class DCLogic { constructor(props, rerender) { this.props = props; this.state = null; this._r = rerender; }
+  setState(p) { p = typeof p === 'function' ? p(this.state) : p; this.state = { ...(this.state || {}), ...p }; this._r(); }
+  forceUpdate() { this._r(); } }
+const get = (sc, path) => path.trim().split('.').reduce((o, k) => o == null ? undefined : o[k], sc);
+const lit = (p) => p === 'true' ? true : p === 'false' ? false : undefined;
+const val = (sc, p) => { p = p.trim(); const l = lit(p); return l !== undefined ? l : get(sc, p); };
+const interp = (str, sc) => str.replace(/\{\{([^}]+)\}\}/g, (_, p) => { const v = val(sc, p); return v == null ? '' : v; });
+const EV = { onclick: 'click', onchange: 'input' };
+function render(node, sc, out) {
+  for (const n of [...node.childNodes]) {
+    if (n.nodeType === 3) { out.appendChild(document.createTextNode(interp(n.textContent, sc))); continue; }
+    if (n.nodeType !== 1) continue;
+    const tag = n.tagName.toLowerCase();
+    if (tag === 'sc-for') { const list = val(sc, n.getAttribute('list').replace(/[{}]/g, '')) || []; const as = n.getAttribute('as');
+      list.forEach((it, i) => render(n, { ...sc, [as]: it, $index: i }, out)); continue; }
+    if (tag === 'sc-if') { if (val(sc, n.getAttribute('value').replace(/[{}]/g, ''))) render(n, sc, out); continue; }
+    const el = document.createElement(tag === 'svg' || n.namespaceURI !== 'http://www.w3.org/1999/xhtml' ? tag : tag);
+    let e = n.namespaceURI === 'http://www.w3.org/2000/svg' ? document.createElementNS(n.namespaceURI, n.tagName) : el;
+    for (const a of n.attributes) {
+      const whole = a.value.match(/^\{\{\s*([^}]+?)\s*\}\}$/);
+      const an = a.name.toLowerCase();
+      if (EV[an] && whole) { const fn = val(sc, whole[1]); if (fn) e.addEventListener(EV[an], fn); continue; }
+      if (an === 'ref' && whole) { const fn = val(sc, whole[1]); if (fn) requestAnimationFrame(() => fn(e)); continue; }
+      e.setAttribute(a.name, interp(a.value, sc));
+    }
+    render(n.content || n, sc, e); out.appendChild(e);
+  }
+}
+
+let inst; function draw(){ const f=document.createDocumentFragment(); render(document.getElementById('t0').content, inst.renderVals(), f); document.getElementById('mount').replaceChildren(f); }
+</script><script>W[0] = class extends DCLogic {
+  renderVals() {
+    const st = this.state || {};
+    const dark = (this.props.theme ?? 'Light') === 'Dark';
+    const accent = this.props.accent ?? '#0071E3';
+    const pos = this.props.position ?? 'Bottom center';
+    const screen = st.screen ?? (this.props.start ?? 'Banner');
+    const prev = st.prevScreen ?? 'Banner';
+    const choice = st.choice || { functional: false, analytics: false, marketing: false };
+    const hex = accent.replace('#', ''); const r = parseInt(hex.slice(0, 2), 16) / 255, g = parseInt(hex.slice(2, 4), 16) / 255, b = parseInt(hex.slice(4, 6), 16) / 255;
+    const lin = (v) => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    const L = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+    const onAccent = 1.05 / (L + 0.05) >= 3 ? '#FFFFFF' : '#1D1D1F';
+    const rgba = (a) => 'rgba(' + Math.round(r * 255) + ',' + Math.round(g * 255) + ',' + Math.round(b * 255) + ',' + a + ')';
+    const T = dark
+      ? { pageBg: '#000000', tx: '#F5F5F7', tx2: 'rgba(235,235,245,0.62)', sep: 'rgba(84,84,88,0.6)', glass: 'rgba(30,30,32,0.74)', hair: 'rgba(255,255,255,0.12)', fill: 'rgba(118,118,128,0.28)', groupBg: '#1C1C1E', cell: '#2C2C2E', grab: 'rgba(235,235,245,0.3)', shadowA: '.5', scrimA: '.55', swOff: 'rgba(120,120,128,0.36)', accentTx: 'rgb(' + [r, g, b].map((v) => Math.round((v + (1 - v) * 0.35) * 255)).join(',') + ')' }
+      : { pageBg: '#FFFFFF', tx: '#1D1D1F', tx2: '#6E6E73', sep: 'rgba(60,60,67,0.18)', glass: 'rgba(255,255,255,0.78)', hair: 'rgba(0,0,0,0.08)', fill: 'rgba(120,120,128,0.12)', groupBg: '#F2F2F7', cell: '#FFFFFF', grab: 'rgba(60,60,67,0.3)', shadowA: '.14', scrimA: '.32', swOff: 'rgba(120,120,128,0.16)', accentTx: L > 0.35 ? '#1D1D1F' : accent };
+    const C = [
+      { key: 'necessary', title: 'Strictly Necessary', desc: 'Keep the site secure, remember your cart and your cookie choice.', locked: true, icon: 0, bg: '#8E8E93' },
+      { key: 'functional', title: 'Functional', desc: 'Remember things like your language and store location.', icon: 1, bg: '#0A84FF' },
+      { key: 'analytics', title: 'Analytics', desc: 'Help us see which pages people visit so we can make the site better.', icon: 2, bg: '#FF9F0A' },
+      { key: 'marketing', title: 'Marketing', desc: 'Show you relevant offers on other sites and measure our ads.', icon: 3, bg: '#FF375F' } ];
+    const cats = C.map((c, i) => { const on = c.locked ? true : !!choice[c.key];
+      return { ...c, on, locked: !!c.locked, free: !c.locked, iconBg: c.bg, i0: c.icon === 0, i1: c.icon === 1, i2: c.icon === 2, i3: c.icon === 3, topSep: i === 0 ? 'transparent' : T.sep,
+        swBg: on ? '#34C759' : T.swOff, knob: on ? '22px' : '2px', toggle: () => this.setState({ choice: { ...choice, [c.key]: !on } }) }; });
+    const all = (v) => ({ functional: v, analytics: v, marketing: v });
+    const finish = (ch, msg) => this.setState({ choice: ch, screen: 'Done', toastText: msg, toast: true });
+    const tilesL = [['Sourdough', 'Baked at 5 AM', '#F3EDE4', '#1D1D1F', '#6E6E73'], ['Croissants', 'Butter from Vermont', '#E9EEF5', '#1D1D1F', '#6E6E73'], ['Coffee', 'Roasted down the street', '#1D1D1F', '#F5F5F7', 'rgba(235,235,245,0.62)']];
+    const tilesD = [['Sourdough', 'Baked at 5 AM', '#1C1C1E', '#F5F5F7', 'rgba(235,235,245,0.62)'], ['Croissants', 'Butter from Vermont', '#2C2C2E', '#F5F5F7', 'rgba(235,235,245,0.62)'], ['Coffee', 'Roasted down the street', '#F5F5F7', '#1D1D1F', '#6E6E73']];
+    const tiles = (dark ? tilesD : tilesL).map(([name, sub, bg, fg, fg2]) => ({ name, sub, bg, fg, fg2 }));
+    return { ...T, accent, onAccent, tint: rgba(dark ? 0.22 : 0.1), tiles,
+      posClass: pos === 'Bottom left' ? 'left' : '', rowWrap: pos === 'Bottom left' ? 'b-left' : '',
+      showBanner: screen === 'Banner', showPrefs: screen === 'Prefs', showDone: screen === 'Done', dimmed: screen === 'Prefs' ? 'true' : 'false',
+      toast: !!st.toast, toastText: st.toastText || 'Preferences saved', cats,
+      openPrefs: () => this.setState({ screen: 'Prefs', prevScreen: screen === 'Prefs' ? prev : screen, toast: false }),
+      closePrefs: () => this.setState({ screen: prev === 'Prefs' ? 'Banner' : prev }),
+      acceptAll: () => finish(all(true), 'All cookies allowed'),
+      rejectAll: () => finish(all(false), 'Only necessary cookies'),
+      save: () => finish(choice, 'Preferences saved') };
+  }
+}
+
+inst = new W[0]({}, draw); draw();</script></body></html>

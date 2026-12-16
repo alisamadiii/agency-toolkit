@@ -1,0 +1,116 @@
+{
+  "name": "site-widgets",
+  "version": "0.1.1",
+  "description": "Tiny, dependency-free cookie consent banner (Google Consent Mode v2) and accessibility widget for Astro, Vite, React and Next.js.",
+  "license": "MIT",
+  "author": "Ali Samadi",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alisamadiii/agency-toolkit.git",
+    "directory": "packages/site-widgets"
+  },
+  "homepage": "https://github.com/alisamadiii/agency-toolkit/tree/main/packages/site-widgets#readme",
+  "bugs": "https://github.com/alisamadiii/agency-toolkit/issues",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "consent": [
+        "./dist/consent/index.d.ts"
+      ],
+      "a11y": [
+        "./dist/a11y/index.d.ts"
+      ],
+      "head": [
+        "./dist/head.d.ts"
+      ],
+      "react": [
+        "./dist/react/index.d.ts"
+      ],
+      "next": [
+        "./dist/next/index.d.ts"
+      ],
+      "astro": [
+        "./dist/astro/index.d.ts"
+      ]
+    }
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./consent": {
+      "types": "./dist/consent/index.d.ts",
+      "import": "./dist/consent/index.js"
+    },
+    "./a11y": {
+      "types": "./dist/a11y/index.d.ts",
+      "import": "./dist/a11y/index.js"
+    },
+    "./head": {
+      "types": "./dist/head.d.ts",
+      "import": "./dist/head.js"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react/index.js"
+    },
+    "./next": {
+      "types": "./dist/next/index.d.ts",
+      "import": "./dist/next/index.js"
+    },
+    "./astro": {
+      "types": "./dist/astro/index.d.ts",
+      "import": "./dist/astro/index.js"
+    }
+  },
+  "unpkg": "./dist/site-widgets.iife.js",
+  "jsdelivr": "./dist/site-widgets.iife.js",
+  "keywords": [
+    "cookie consent",
+    "cookie banner",
+    "gdpr",
+    "consent mode",
+    "accessibility",
+    "a11y widget",
+    "astro",
+    "react",
+    "nextjs",
+    "vite"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsup",
+    "dev": "tsup --watch",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "size": "node scripts/size.mjs"
+  },
+  "peerDependencies": {
+    "astro": ">=4",
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "astro": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "astro": "^5.1.1",
+    "happy-dom": "^15.11.7",
+    "react": "^18.3.1",
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

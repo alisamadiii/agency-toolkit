@@ -1,0 +1,25 @@
+export const TEXT = {
+  title: "We value your privacy",
+  body: "We use cookies to run this site, see how it's used and improve your visit. Choose what you're comfortable with.",
+  privacy: "Privacy Policy",
+  manage: "Manage",
+  reject: "Reject All",
+  accept: "Accept All",
+  save: "Save Choices",
+  prefsTitle: "Cookie Preferences",
+  prefsBody: "Choose which cookies this site can use. You can change this anytime from Cookie Settings at the bottom of the page.",
+  alwaysOn: "Always On",
+  note: "Strictly necessary cookies keep the site secure and working, so they can't be turned off.",
+  cookiePolicy: "Cookie Policy",
+  close: "Close",
+  settings: "Cookie settings",
+  toastAll: "All cookies allowed",
+  toastNone: "Only necessary cookies",
+  toastSaved: "Preferences saved",
+  necessary: ["Strictly Necessary", "Keep the site secure, remember your cart and your cookie choice."],
+  functional: ["Functional", "Remember things like your language and store location."],
+  analytics: ["Analytics", "Help us see which pages people visit so we can make the site better."],
+  marketing: ["Marketing", "Show you relevant offers on other sites and measure our ads."],
+};
+
+export type ConsentText = typeof TEXT;

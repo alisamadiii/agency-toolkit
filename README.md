@@ -12,6 +12,13 @@ The self-hosted tools I use to run a small web agency: finding leads, calling th
 | [email-tracker](apps/email-tracker) | Tracks which email address you used for which service, plus subscriptions and renewal dates. | Next.js, Drizzle, Better Auth |
 | [clients-browser](apps/clients-browser) | A native macOS browser with one isolated profile per client, and an encrypted backup to iCloud Drive. | Swift, SwiftUI, WebKit |
 | [agency](apps/agency) | A native iOS hub of business tools. First tool: Review Cards, which turns a Google place into a review link and writes or verifies it on NFC cards. | Swift, SwiftUI, Core NFC, SwiftData |
+| [prompter](apps/prompter) | A teleprompter camera with an editor: records you while your script scrolls under the front lens, then cuts pauses, adds captions from your voice, reframes with a blurred background and saves to Photos. | Swift, SwiftUI, AVFoundation, SwiftData |
+
+## Packages
+
+| Package | What it does | Stack |
+|---|---|---|
+| [site-widgets](packages/site-widgets) | A cookie consent banner (Google Consent Mode v2, script blocking) and an accessibility widget for client sites, on npm as `site-widgets`. About 8 KB gzip, no dependencies; works in Astro, Next.js, React, Vite or plain HTML. | TypeScript |
 
 ## Getting started
 

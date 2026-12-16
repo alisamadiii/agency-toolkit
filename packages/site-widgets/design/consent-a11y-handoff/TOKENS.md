@@ -1,0 +1,11 @@
+# Tokens (Apple look)
+- Font: `-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif`
+- Light: text #1D1D1F · secondary #6E6E73 · grouped bg #F2F2F7 · cell #FFFFFF · separator rgba(60,60,67,.18) · fill rgba(120,120,128,.12)
+- Dark: text #F5F5F7 · secondary rgba(235,235,245,.62) · grouped bg #1C1C1E · cell #2C2C2E · separator rgba(84,84,88,.6) · fill rgba(118,118,128,.28)
+- Accent default #0071E3 (per client) · switch on #34C759 · destructive #FF3B30 · link #0066CC
+- Glass: rgba(255,255,255,.78) / rgba(30,30,32,.74), blur 30px saturate 180%
+- Radii: banner/sheets 22 · grouped cells 12 · icon squares 7–10 · buttons are capsules (height/2)
+- Buttons: 44px desktop, 50px phone; 15/600 (17 on phone)
+- Switch 51×31, knob 27
+- Motion: banner rise .45s, sheet pop .35s, panel slide .35s, cubic-bezier(.2,.8,.2,1); all off with prefers-reduced-motion
+- Breakpoint: container ≤ 600px = phone layout

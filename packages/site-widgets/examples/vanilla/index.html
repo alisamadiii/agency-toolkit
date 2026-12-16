@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fieldstone Bakery · site-widgets demo</title>
+<!-- CDN build: load sync in <head>, run the head part before any Google tag. -->
+<script src="../../dist/site-widgets.iife.js"></script>
+<script>
+  window.WIDGETS = { accent: "#0071E3", theme: new URLSearchParams(location.search).get("theme") || "light",
+    consent: { position: new URLSearchParams(location.search).get("pos") || "center", privacyUrl: "/privacy", cookiePolicyUrl: "/cookies" },
+    a11y: { launcher: new URLSearchParams(location.search).get("launcher") || "circle-right", statementUrl: "/accessibility" } };
+  SiteWidgets.runHead(WIDGETS);
+</script>
+<!-- Blocked until the visitor allows Analytics -->
+<script type="text/plain" data-consent="analytics">window.__analyticsRan = true; console.log("analytics ran");</script>
+<style>
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Inter","Helvetica Neue",Arial,sans-serif;color:#1D1D1F;background:#fff}
+  a{color:#0066CC;text-decoration:none}
+  header{height:64px;padding:0 clamp(20px,5vw,64px);display:flex;align-items:center;gap:32px;border-bottom:1px solid #E5E5EA}
+  header b{font-size:19px;letter-spacing:-.02em} nav{display:flex;gap:28px;font-size:15px} nav a{color:#424245}
+  .cta{margin-left:auto;height:36px;padding:0 16px;border-radius:18px;background:#1D1D1F;color:#fff;font-size:14px;font-weight:600;display:inline-flex;align-items:center}
+  main{padding:clamp(32px,6vw,72px) clamp(20px,5vw,64px) 140px;display:flex;flex-direction:column;gap:56px;max-width:1200px}
+  .hero{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center}
+  .pill{align-self:flex-start;height:30px;padding:0 12px;border-radius:15px;background:#FFF4E5;color:#8A4B00;font-size:.8125rem;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+  .pill i{width:8px;height:8px;border-radius:4px;background:#FF9500;animation:p 1.6s ease-in-out infinite}@keyframes p{50%{opacity:.25;transform:scale(1.6)}}
+  h1{margin:0;font-size:3.5rem;line-height:1.05;letter-spacing:-.035em} h2{margin:0;font-size:1.875rem} h3{margin:0;font-size:1.1875rem}
+  p{margin:0;font-size:1.125rem;line-height:1.5;color:#424245}
+  img{width:100%;display:block;border-radius:18px;object-fit:cover}
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.grid>div{display:flex;flex-direction:column;gap:12px}
+  @media (max-width:600px){nav{display:none}.hero{display:flex;flex-direction:column}h1{font-size:2.4rem}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><b>Fieldstone Bakery</b><nav><a href="#">Menu</a><a href="#">Catering</a><a href="#">Visit</a><a href="#">About</a></nav><a class="cta" href="#">Order ahead</a></header>
+<main>
+  <section class="hero">
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <span class="pill"><i></i>Fresh out of the oven</span>
+      <h1>Bread baked before sunrise. Every day.</h1>
+      <p>Sourdough, croissants and coffee from a small neighborhood bakery in Jacksonville. <a href="#">See today's menu</a> or <a href="#">order ahead</a> and skip the line.</p>
+    </div>
+    <img alt="Three sourdough loaves cooling on a wooden board" height="320" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 220'%3E%3Crect width='320' height='220' fill='%23F3EDE4'/%3E%3Cpath d='M50 170C50 95 110 70 160 70s110 25 110 100Z' fill='%23C98B4B'/%3E%3C/svg%3E">
+  </section>
+  <section style="display:flex;flex-direction:column;gap:20px">
+    <h2>Today's bakes</h2>
+    <div class="grid">
+      <div><img alt="A round country loaf with a scored top" height="200" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 220'%3E%3Crect width='320' height='220' fill='%23EFE7DA'/%3E%3Cpath d='M50 170C50 95 110 70 160 70s110 25 110 100Z' fill='%23B97A3E'/%3E%3C/svg%3E"><h3>Country sourdough</h3><p>48-hour ferment, crisp crust, soft inside.</p></div>
+      <div><img alt="A golden butter croissant on a white plate" height="200" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 220'%3E%3Crect width='320' height='220' fill='%23E9EEF5'/%3E%3Cpath d='M60 150C80 80 240 80 260 150 230 130 200 125 160 125s-70 5-100 25Z' fill='%23D9A55B'/%3E%3C/svg%3E"><h3>Butter croissant</h3><p>Laminated by hand with Vermont butter.</p></div>
+      <div><img alt="A cup of black coffee with steam rising" height="200" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 220'%3E%3Crect width='320' height='220' fill='%231D1D1F'/%3E%3Cpath d='M110 90h100v50a50 40 0 0 1-100 0z' fill='%23F5F5F7'/%3E%3C/svg%3E"><h3>House coffee</h3><p>Roasted down the street. <a href="#">Meet the roaster</a></p></div>
+    </div>
+  </section>
+</main>
+<script>SiteWidgets.init(WIDGETS);</script>
+</body>
+</html>

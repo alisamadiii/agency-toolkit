@@ -1,0 +1,19 @@
+/* Reference — scope everything to the site, never the widget (#a11y-root). */
+html { font-size: calc(100% * var(--a11y-scale, 1)); }
+.a11y-read body > :not(#a11y-root), .a11y-read body > :not(#a11y-root) * { font-family: "Atkinson Hyperlegible", Verdana, sans-serif !important; }
+.a11y-space body > :not(#a11y-root) * { letter-spacing: .05em !important; word-spacing: .12em !important; line-height: 1.75 !important; }
+.a11y-dark body > :not(#a11y-root) { filter: invert(.93) hue-rotate(180deg); }
+.a11y-dark body > :not(#a11y-root) :is(img, video, picture, svg[role="img"]) { filter: invert(1) hue-rotate(180deg); }
+.a11y-high body > :not(#a11y-root), .a11y-high body > :not(#a11y-root) * { background-color: #000 !important; color: #fff !important; border-color: #fff !important; }
+.a11y-high body > :not(#a11y-root) a { color: #FFE14D !important; text-decoration: underline !important; }
+.a11y-mono body > :not(#a11y-root) { filter: grayscale(1); }
+.a11y-noimg body > :not(#a11y-root) :is(img, picture, video) { display: none !important; }
+.a11y-noimg .a11y-alt { display: flex !important; } /* injected placeholder: "Image: {alt}" */
+.a11y-alt { display: none; border: 1.5px dashed #AEAEB2; border-radius: 12px; padding: 16px; align-items: center; justify-content: center; text-align: center; }
+.a11y-text body > :not(#a11y-root) :is(img, picture, video, svg, iframe, .a11y-alt) { display: none !important; }
+.a11y-text body > :not(#a11y-root) * { background: transparent !important; color: #1D1D1F !important; box-shadow: none !important; }
+.a11y-text main { max-width: 680px !important; margin-inline: auto !important; }
+.a11y-still body > :not(#a11y-root) * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+.a11y-links body > :not(#a11y-root) a { text-decoration: underline !important; text-underline-offset: 3px; background: #FFF3B0 !important; color: #1D1D1F !important; outline: 2px solid #1D1D1F; border-radius: 4px; }
+.a11y-high.a11y-links body > :not(#a11y-root) a { background: #FFE14D !important; color: #000 !important; }
+.a11y-heads body > :not(#a11y-root) :is(h1, h2, h3, h4, h5, h6) { outline: 3px dashed var(--a11y-accent, #0071E3); outline-offset: 6px; border-radius: 4px; }
