@@ -12,6 +12,9 @@ struct AgencyApp: App {
     if let token = ProcessInfo.processInfo.environment["CLOUDFLARE_TOKEN"], !token.isEmpty {
       Keychain.set(.cloudflareToken, token)
     }
+    if let key = ProcessInfo.processInfo.environment["PLACES_API_KEY"], !key.isEmpty {
+      Keychain.set(.placesAPIKey, key)
+    }
     // Plain S3 keys (e.g. the uploader's) for testing without a real token.
     let env = ProcessInfo.processInfo.environment
     if let id = env["R2_ACCESS_KEY_ID"], let secret = env["R2_SECRET_ACCESS_KEY"], let account = env["R2_ACCOUNT_ID"] {

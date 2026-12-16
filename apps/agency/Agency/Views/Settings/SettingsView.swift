@@ -14,6 +14,9 @@ struct SettingsView: View {
   @State private var siteStats: SiteCache.Stats?
   @State private var confirmClearSites = false
   @AppStorage(RouteSettings.visitMinutesKey) private var visitMinutes = RouteSettings.defaultVisitMinutes
+  @AppStorage(RankSettings.gridSizeKey) private var rankGridSize = RankSettings.defaultGridSize
+  @AppStorage(RankSettings.spacingMetersKey) private var rankSpacing = RankSettings.defaultSpacingMeters
+  @State private var rankTest: TestState = .idle
 
   private enum TestState: Equatable {
     case idle, testing, ok(String), failed(String)
@@ -54,7 +57,7 @@ struct SettingsView: View {
             switch testState {
             case .ok(let name): Text("Key works. Looked up “\(name)”.")
             case .failed(let message): Text(message).foregroundStyle(.red)
-            default: Text("Used to search businesses, look up place IDs and order Smart Route stops. Enable “Places API (New)” and “Routes API” on the key in Google Cloud.")
+            default: Text("Used to search businesses, look up place IDs, order Smart Route stops and run Local Rank scans. Enable “Places API (New)” and “Routes API” on the key in Google Cloud.")
             }
             Link("Open Google Cloud credentials", destination: URL(string: "https://console.cloud.google.com/google/maps-apis/credentials")!)
               .font(.footnote)
@@ -90,6 +93,8 @@ struct SettingsView: View {
           }
         }
 
+        localRankSection
+
         clientWebsitesSection
 
         Section("About") {
@@ -104,6 +109,52 @@ struct SettingsView: View {
           Button("Done") { dismiss() }
         }
       }
+    }
+  }
+
+  private var localRankSection: some View {
+    Section {
+      Picker("Grid", selection: $rankGridSize) {
+        ForEach(RankService.gridSizes, id: \.self) { Text("\($0)×\($0)").tag($0) }
+      }
+      Picker("Spacing", selection: $rankSpacing) {
+        ForEach(RankService.spacingOptions, id: \.meters) { Text($0.label).tag($0.meters) }
+      }
+      Button {
+        Task { await testRank() }
+      } label: {
+        HStack {
+          Text("Test Places search")
+          Spacer()
+          switch rankTest {
+          case .idle: EmptyView()
+          case .testing: ProgressView()
+          case .ok: Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+          case .failed: Image(systemName: "xmark.circle.fill").foregroundStyle(.red)
+          }
+        }
+      }
+      .disabled(apiKey.isEmpty || rankTest == .testing)
+    } header: {
+      Text("Local Rank")
+    } footer: {
+      switch rankTest {
+      case .ok(let summary): Text(summary)
+      case .failed(let message): Text(message).foregroundStyle(.red)
+      default:
+        let calls = rankGridSize * rankGridSize
+        Text("Defaults for new scans. \(calls) Google searches per scan, up to \((Double(calls) * RankService.maxCostPerCall).formatted(.currency(code: "USD"))). Searches ask for place IDs only, the cheapest Places SKU.")
+      }
+    }
+  }
+
+  private func testRank() async {
+    rankTest = .testing
+    do {
+      let count = try await RankService.testSearch()
+      rankTest = .ok("Text Search works. \(count) places near the Googleplex for “coffee”.")
+    } catch {
+      rankTest = .failed(error.localizedDescription)
     }
   }
 

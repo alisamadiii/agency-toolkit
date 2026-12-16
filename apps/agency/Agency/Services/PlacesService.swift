@@ -34,7 +34,8 @@ nonisolated enum PlacesService {
   private static let fields =
     "id,displayName,formattedAddress,rating,userRatingCount,location,primaryType,nationalPhoneNumber,googleMapsUri"
 
-  static func search(_ query: String) async throws -> [PlaceResult] {
+  /// `near` biases results to a small circle around a point (e.g. a pin from a Maps link).
+  static func search(_ query: String, near: Coordinate? = nil) async throws -> [PlaceResult] {
     let key = try apiKey()
     var request = URLRequest(url: URL(string: "https://places.googleapis.com/v1/places:searchText")!)
     request.httpMethod = "POST"
@@ -42,7 +43,11 @@ nonisolated enum PlacesService {
     request.setGoogleAPIKey(key)
     request.setValue(fields.split(separator: ",").map { "places.\($0)" }.joined(separator: ","),
                      forHTTPHeaderField: "X-Goog-FieldMask")
-    request.httpBody = try JSONEncoder().encode(["textQuery": query])
+    request.httpBody = try JSONEncoder().encode(SearchBody(
+      textQuery: query,
+      locationBias: near.map { .init(circle: .init(center: .init(latitude: $0.lat, longitude: $0.lng),
+                                                   radius: 500)) }
+    ))
     let data = try await send(request)
     let decoded = try decode(SearchResponse.self, from: data)
     return (decoded.places ?? []).map(PlaceResult.init)
@@ -81,6 +86,21 @@ nonisolated enum PlacesService {
 
   private static func decode<T: Decodable>(_ type: T.Type, from data: Data) throws -> T {
     do { return try JSONDecoder().decode(type, from: data) } catch { throw PlacesError.decoding }
+  }
+
+  private struct SearchBody: Encodable {
+    let textQuery: String
+    let locationBias: LocationBias?
+
+    struct LocationBias: Encodable { let circle: Circle }
+    struct Circle: Encodable {
+      let center: Center
+      let radius: Double
+    }
+    struct Center: Encodable {
+      let latitude: Double
+      let longitude: Double
+    }
   }
 
   fileprivate struct SearchResponse: Decodable { let places: [Place]? }

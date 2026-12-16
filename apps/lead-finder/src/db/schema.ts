@@ -18,6 +18,8 @@ export const LEAD_STATUSES = [
   'new',
   'designing',
   'design_ready',
+  // Visited in person, owner wasn't in. Come back later.
+  'owner_away',
   'contacted',
   'won',
   'lost',
@@ -136,6 +138,58 @@ export const routeStops = pgTable(
   ]
 );
 
+// ---------- Local Rank (Agency iOS app) ----------
+// Geo-grid Google Places rank audits: one scan per (business, keyword, time), one point per
+// grid cell. The phone owns these tables; the dashboard doesn't read them.
+
+export const rankScans = pgTable(
+  'rank_scans',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    placeId: text('place_id')
+      .notNull()
+      .references(() => leads.placeId, { onDelete: 'cascade' }),
+    keyword: text('keyword').notNull(),
+    // 3, 5 or 7 cells per side.
+    gridSize: integer('grid_size').notNull(),
+    spacingMeters: integer('spacing_meters').notNull(),
+    centerLat: doublePrecision('center_lat').notNull(),
+    centerLng: doublePrecision('center_lng').notNull(),
+    // Null when the business was found at no point.
+    avgRank: real('avg_rank'),
+    // Share of points (0..1) where the business ranked 1-3.
+    top3Share: real('top3_share').notNull(),
+    // Points where the business was in the top 20.
+    foundCount: integer('found_count').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [index('rank_scans_place_keyword_idx').on(t.placeId, t.keyword, t.createdAt)]
+);
+
+export const rankPoints = pgTable(
+  'rank_points',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    scanId: uuid('scan_id')
+      .notNull()
+      .references(() => rankScans.id, { onDelete: 'cascade' }),
+    // Row 0 is the north edge, col 0 the west edge.
+    row: integer('row').notNull(),
+    col: integer('col').notNull(),
+    lat: doublePrecision('lat').notNull(),
+    lng: doublePrecision('lng').notNull(),
+    // 1..20; null = not in the top 20 ("20+") or the request failed (see `error`).
+    rank: integer('rank'),
+    error: text('error'),
+  },
+  (t) => [
+    unique('rank_points_scan_cell').on(t.scanId, t.row, t.col),
+    index('rank_points_scan_idx').on(t.scanId),
+  ]
+);
+
 // One row per (grid point × category). Each run searches the stalest cells first.
 export const searchCells = pgTable(
   'search_cells',
@@ -242,4 +296,6 @@ export type Run = typeof runs.$inferSelect;
 export type Settings = typeof settings.$inferSelect;
 export type Route = typeof routes.$inferSelect;
 export type RouteStop = typeof routeStops.$inferSelect;
+export type RankScan = typeof rankScans.$inferSelect;
+export type RankPoint = typeof rankPoints.$inferSelect;
 export type NotificationChannel = typeof notificationChannels.$inferSelect;

@@ -38,7 +38,7 @@ If Ali gives a place ID (copied from the dashboard's Leads table), design that l
 2. The claim above already sets `status = 'designing'` and `claimed_at`.
 3. When the design is done: `pnpm lead:status <place_id> design-ready`. This sets `design_ready = true` and `status = 'design_ready'`.
 
-Status flow: `new` → `designing` → `design_ready` → `contacted` → `won` / `lost` / `skipped`. `hidden` = Ali hid it from the dashboard; never design a hidden lead (the query above only picks `new`).
+Status flow: `new` → `designing` → `design_ready` → `owner_away` / `contacted` → `won` / `lost` / `skipped`. `owner_away` = Ali visited in person but the owner wasn't in; he'll come back, so keep its `details`. `hidden` = Ali hid it from the dashboard; never design a hidden lead (the query above only picks `new`).
 
 Ali also changes `status` from his phone with the Agency iOS app (`apps/agency`), so a lead he already designed elsewhere or ruled out will not be `new`. Trust the status in the database.
 
@@ -47,5 +47,7 @@ NFC review cards: `review_link` holds the Google "write a review" link (filled o
 Distance: the dashboard and the iOS app sort leads nearest to home first, with miles computed live in SQL from `lat`/`lng` and `settings.home_lat/home_lng` (`milesFromHome()` in `src/lib/distance-sql.ts`). The stored `distance_miles` is measured from the home set when the lead was found and is stale for older leads; don't sort or filter on it.
 
 Smart Route: `routes` and `route_stops` (migration 0003) belong to the Agency iOS app. It builds a day's visiting route from picked leads, orders stops with the Google Routes API and marks each stop visited/failed. The dashboard doesn't read them; don't change them from lead-finder code.
+
+Local Rank: `rank_scans` and `rank_points` (migration 0004) also belong to the Agency iOS app. Each scan is a geo-grid Google Places Text Search audit for one lead and keyword; the migration grants the role `agency_ios` full access to both tables. The dashboard doesn't read them; don't change them from lead-finder code.
 
 `details` holds the full Place Details response: `reviews`, `photos` (photo `name`s, which are served locally by `/api/photo/<name>`), `regularOpeningHours`, `editorialSummary`, `types` and `priceLevel`. Use it for copy, hours and imagery in the design.

@@ -1,6 +1,6 @@
 # Agency (native iOS)
 
-A personal iOS app that collects the small tools I use to run the agency. The first screen lists the tools; each one is a plain SwiftUI screen using system components only.
+A personal iOS app that collects the small tools I use to run the agency: Leads, Smart Route, Local Rank and NFC Cards. The first screen lists the tools; each one is a plain SwiftUI screen using system components only.
 
 ## Tools
 
@@ -50,6 +50,20 @@ Routes live in Lead Tracker's `routes` and `route_stops` tables (schema in lead-
 
 Simulator: `SIMCTL_CHILD_AGENCY_OPEN=smartRoute` (add `SIMCTL_CHILD_AGENCY_ROUTE=<route uuid>` to open a route), with `xcrun simctl location booted set <lat>,<lng>`.
 
+### Local Rank
+
+A geo-grid rank audit to sell and prove a Local SEO retainer: where a business shows up on Google at points around its shop.
+
+- **New Scan:** pick a lead (any status, so won clients too), type a keyword the way a customer would ("barber", not "barber near me"; "near me" is dropped because Google then ranks around your phone), choose the grid (3×3, 5×5 or 7×7) and the spacing (¼, ½ or 1 mi).
+- **Scan:** one Google **Places Text Search** per grid point, biased to that spot with `locationBias`, asking for `places.id` only (the cheapest Places SKU). The business's 1-based position in the 20 results is its rank there; absent means **20+**. Four searches run at a time; a failed point shows **!** and doesn't stop the scan. Cancelling saves nothing.
+- **Grid:** green 1–3, yellow 4–10, red 11–20, grey 20+. The panel shows average rank (over the points where it was found), the share of points in the top 3, and found-of-total.
+- **Compare With:** an earlier scan of the same keyword and grid. **Change** colours each cell by positions gained or lost (20+ counts as 21), **Before** shows the old grid, and the panel shows the deltas. The history list shows each scan's move against the one before it.
+- **Share Summary:** plain text for the owner. **Scan Again** runs the same scan now.
+
+This is a Google Places ranking, a proxy for the Maps local pack, not a screenshot of it. Scans live in Lead Tracker's `rank_scans` and `rank_points` tables (schema in lead-finder, migration 0004, which also grants them to `agency_ios`). Settings → Local Rank sets the default grid and tests Text Search on the key.
+
+Simulator: `SIMCTL_CHILD_AGENCY_OPEN=localRank`, plus `SIMCTL_CHILD_AGENCY_RANK_SCAN=<scan uuid>` to open a saved scan (`SIMCTL_CHILD_AGENCY_RANK_COMPARE=1` compares it with the one before), `SIMCTL_CHILD_AGENCY_RANK_BUSINESS=<placeId>` for a lead's history, or `SIMCTL_CHILD_AGENCY_RANK_NEW='<placeId>|<keyword>'` (`SIMCTL_CHILD_AGENCY_RANK_GRID=3`) to run a scan. `SIMCTL_CHILD_PLACES_API_KEY=…` seeds the Google key.
+
 ### Client website preview
 
 On a route's current stop (the **Website** button under "arriving") and on a lead's page (**Preview Website**), the app opens the website designed for that client, full screen. The site comes first; **Presentation** (`presentation.html`) and **Video** (`preview.mp4`) show up when the folder has them, plus a Pages menu.
@@ -85,9 +99,12 @@ Agency/
   Models/       Business, NFCCard (SwiftData), LeadStatus
   Services/     ReviewLink, PlacesService, NFCService, NeonClient, LeadTracker, Keychain,
                 RoutePlanner (routes tables), RoutesService (Google Routes + polyline), LocationService, MapsLauncher,
+                RankService (grid + Text Search per point), RankStore (rank tables),
                 R2Client (Cloudflare REST), SiteCache (offline sites), SiteSchemeHandler (WKWebView serving)
-  ViewModels/   CardProgrammer (write/verify + card records), LeadSync (Neon ↔ SwiftData), RouteSession (open route)
-  Views/        Settings, ReviewCards (list, add, detail), SmartRoute (list, new, map), ClientSite (viewer, buttons)
+  ViewModels/   CardProgrammer (write/verify + card records), LeadSync (Neon ↔ SwiftData), RouteSession (open route),
+                RankScanSession (one scan: run, save, compare)
+  Views/        Settings, ReviewCards (list, add, detail), SmartRoute (list, new, map), LocalRank (home, new, grid, history),
+                ClientSite (viewer, buttons)
   Resources/    Info.plist, entitlements, asset catalog
 tools/make-icon.swift   renders the app icon (make icon)
 ```

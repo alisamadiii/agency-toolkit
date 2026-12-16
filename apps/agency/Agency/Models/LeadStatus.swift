@@ -5,6 +5,8 @@ enum LeadStatus: String, CaseIterable, Identifiable {
   case new
   case designing
   case designReady = "design_ready"
+  /// Visited in person, owner wasn't in. Come back later.
+  case ownerAway = "owner_away"
   case contacted
   case won
   case lost
@@ -18,6 +20,7 @@ enum LeadStatus: String, CaseIterable, Identifiable {
     case .new: "New"
     case .designing: "Designing"
     case .designReady: "Design Ready"
+    case .ownerAway: "Owner Away"
     case .contacted: "Contacted"
     case .won: "Won"
     case .lost: "Lost"
@@ -31,6 +34,7 @@ enum LeadStatus: String, CaseIterable, Identifiable {
     case .new: "sparkle"
     case .designing: "paintbrush"
     case .designReady: "checkmark.seal"
+    case .ownerAway: "person.slash"
     case .contacted: "phone"
     case .won: "trophy"
     case .lost: "xmark.circle"
@@ -44,6 +48,7 @@ enum LeadStatus: String, CaseIterable, Identifiable {
     case .new: .blue
     case .designing: .orange
     case .designReady: .teal
+    case .ownerAway: .brown
     case .contacted: .indigo
     case .won: .green
     case .lost: .red

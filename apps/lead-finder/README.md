@@ -64,7 +64,7 @@ All other settings live in the database and are edited in the dashboard.
 | `pnpm scheduler` | The production service: cron + `/health` |
 | `pnpm worker` | One full run now |
 | `pnpm worker --dry-run` | Search and print results; nothing is written or sent |
-| `pnpm lead:status <place_id> <status>` | `new`, `designing`, `design_ready`, `contacted`, `won`, `lost`, `skipped`, `hidden`, `design-ready`, `not-design-ready` |
+| `pnpm lead:status <place_id> <status>` | `new`, `designing`, `design_ready`, `owner_away`, `contacted`, `won`, `lost`, `skipped`, `hidden`, `design-ready`, `not-design-ready` |
 | `pnpm lead:refresh <place_id>` | Fetch fresh Place Details for one lead |
 | `pnpm db:generate` / `pnpm db:migrate` | Drizzle migrations. To change the schema: edit `src/db/schema.ts` → generate → commit → migrate. Never use `push`. |
 | `pnpm test` | Vitest: social detection, haversine, grid, filter, timezone |
