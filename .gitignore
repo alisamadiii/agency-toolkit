@@ -19,3 +19,5 @@ apps/call-tracker/recordings/
 apps/cron-jobs/sites.json
 
 .DS_Store
+
+apps/prompter/build-device
