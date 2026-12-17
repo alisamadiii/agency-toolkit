@@ -1,0 +1,1187 @@
+{
+ "note": "Made-up sample data from the design. Use it only for tests and empty states in development.",
+ "sites": {
+  "riverside": {
+   "name": "Riverside Auto",
+   "status": "Needs you",
+   "color": "#ff7a72",
+   "slope": -0.9,
+   "summary": "Google clicks are down this week because the brake repair page is hidden from search.",
+   "data": {
+    "clicks": [
+     [
+      42,
+      61
+     ],
+     [
+      215,
+      232
+     ],
+     [
+      702,
+      648
+     ]
+    ],
+    "visitors": [
+     [
+      118,
+      150
+     ],
+     [
+      560,
+      585
+     ],
+     [
+      1810,
+      1720
+     ]
+    ],
+    "leads": [
+     [
+      5,
+      5
+     ],
+     [
+      21,
+      20
+     ],
+     [
+      66,
+      61
+     ]
+    ]
+   },
+   "searches": [
+    [
+     "riverside auto",
+     18,
+     1
+    ],
+    [
+     "oil change jacksonville",
+     9,
+     8
+    ],
+    [
+     "brake repair jacksonville",
+     4,
+     31,
+     "#ff7a72"
+    ],
+    [
+     "auto shop near me",
+     3,
+     14
+    ]
+   ],
+   "tips": [
+    {
+     "id": "r1",
+     "who": [
+      "fixer"
+     ],
+     "when": "Fix now",
+     "color": "#ff7a72",
+     "title": "Let Google show the brake repair page again",
+     "why": "A hidden \"noindex\" setting took it out of search. It lost 15 of its 19 weekly clicks.",
+     "by": "Found by Fixer"
+    },
+    {
+     "id": "ra",
+     "who": [
+      "atlas"
+     ],
+     "when": "Quick win",
+     "color": "#ffb340",
+     "title": "Add brake repair to the Google Business services list",
+     "why": "Riverside drops out of the top 10 on the west side for \"brake repair near me\", and the service is not on the profile.",
+     "by": "Found by Atlas"
+    },
+    {
+     "id": "r2",
+     "who": [
+      "scout",
+      "penny"
+     ],
+     "when": "Quick win",
+     "color": "#ffb340",
+     "title": "Give the oil change page a clearer title",
+     "why": "People saw it 410 times this week, but only 9 clicked.",
+     "before": "Services 2",
+     "after": "Oil Change in Jacksonville | Riverside Auto",
+     "by": "Found by Scout, written by Penny"
+    },
+    {
+     "id": "r3",
+     "who": [
+      "fixer"
+     ],
+     "when": "When you have time",
+     "color": "#a1a1a6",
+     "title": "Shrink 3 large photos on the home page",
+     "why": "The page takes 5.1 seconds to load on a phone.",
+     "by": "Found by Fixer"
+    }
+   ]
+  },
+  "palm": {
+   "name": "Palm Donuts",
+   "status": "Quick win",
+   "color": "#ffb340",
+   "slope": 0.35,
+   "summary": "Clicks, visitors and calls are up, and one search is close to page one.",
+   "data": {
+    "clicks": [
+     [
+      64,
+      60
+     ],
+     [
+      248,
+      226
+     ],
+     [
+      735,
+      610
+     ]
+    ],
+    "visitors": [
+     [
+      171,
+      160
+     ],
+     [
+      660,
+      618
+     ],
+     [
+      1980,
+      1742
+     ]
+    ],
+    "leads": [
+     [
+      9,
+      7
+     ],
+     [
+      33,
+      29
+     ],
+     [
+      98,
+      84
+     ]
+    ]
+   },
+   "searches": [
+    [
+     "palm donuts",
+     31,
+     1
+    ],
+    [
+     "donuts near me",
+     14,
+     7
+    ],
+    [
+     "fresh donuts jacksonville",
+     8,
+     5
+    ],
+    [
+     "custom donuts near me",
+     2,
+     11,
+     "#ffb340"
+    ]
+   ],
+   "tips": [
+    {
+     "id": "p1",
+     "who": [
+      "scout",
+      "penny"
+     ],
+     "when": "Quick win",
+     "color": "#ffb340",
+     "title": "Add a custom orders page",
+     "why": "The site is at position 11 for \"custom donuts near me\", just off page one. Nothing on it answers that search yet.",
+     "by": "Found by Scout, written by Penny"
+    },
+    {
+     "id": "pa",
+     "who": [
+      "atlas"
+     ],
+     "when": "Quick win",
+     "color": "#ffb340",
+     "title": "Ask regular customers for a Google review",
+     "why": "Golden Ring Donuts leads \"donuts near me\" with 212 reviews. Palm has 96.",
+     "by": "Found by Atlas"
+    },
+    {
+     "id": "p2",
+     "who": [
+      "pulse"
+     ],
+     "when": "When you have time",
+     "color": "#a1a1a6",
+     "title": "Move the order button to the top on phones",
+     "why": "Most visitors use a phone, and the button sits below the full menu.",
+     "by": "Found by Pulse"
+    }
+   ]
+  },
+  "oakleaf": {
+   "name": "Oakleaf Landscaping",
+   "status": "All good",
+   "color": "#30d158",
+   "slope": 0.3,
+   "summary": "Clicks and visitors are up a little. Nothing needs you today.",
+   "data": {
+    "clicks": [
+     [
+      38,
+      35
+     ],
+     [
+      146,
+      131
+     ],
+     [
+      421,
+      338
+     ]
+    ],
+    "visitors": [
+     [
+      96,
+      90
+     ],
+     [
+      372,
+      350
+     ],
+     [
+      1105,
+      960
+     ]
+    ],
+    "leads": [
+     [
+      4,
+      4
+     ],
+     [
+      15,
+      14
+     ],
+     [
+      44,
+      38
+     ]
+    ]
+   },
+   "searches": [
+    [
+     "oakleaf landscaping",
+     15,
+     1
+    ],
+    [
+     "landscaper jacksonville",
+     10,
+     6
+    ],
+    [
+     "sod installation",
+     5,
+     9
+    ],
+    [
+     "paver patio jacksonville",
+     2,
+     18
+    ]
+   ],
+   "tips": [
+    {
+     "id": "o1",
+     "who": [
+      "scout"
+     ],
+     "when": "When you have time",
+     "color": "#a1a1a6",
+     "title": "Link to the patio page from the home page",
+     "why": "No other page links to it, so visitors and Google rarely find it.",
+     "by": "Found by Scout"
+    },
+    {
+     "id": "oa",
+     "who": [
+      "atlas"
+     ],
+     "when": "When you have time",
+     "color": "#a1a1a6",
+     "title": "Post 3 finished patio jobs on the Google profile",
+     "why": "Oakleaf ranks lowest for \"paver patio\", and the profile has no patio photos.",
+     "by": "Found by Atlas"
+    }
+   ]
+  }
+ },
+ "searchConsole": {
+  "riverside": {
+   "says": "Riverside was seen less this week, and the brake repair page fell to position 31.",
+   "seen": [
+    [
+     2140,
+     2480
+    ],
+    [
+     9300,
+     9050
+    ],
+    [
+     33100,
+     29400
+    ]
+   ],
+   "spot": [
+    [
+     13.4,
+     11
+    ],
+    [
+     12.2,
+     12.6
+    ],
+    [
+     12.5,
+     14.1
+    ]
+   ],
+   "queries": [
+    [
+     "riverside auto",
+     18,
+     62,
+     1
+    ],
+    [
+     "oil change jacksonville",
+     9,
+     410,
+     8
+    ],
+    [
+     "brake repair jacksonville",
+     4,
+     380,
+     31
+    ],
+    [
+     "auto shop near me",
+     3,
+     290,
+     14
+    ]
+   ],
+   "pages": [
+    [
+     "Home",
+     22,
+     900,
+     9
+    ],
+    [
+     "/oil-change",
+     11,
+     520,
+     8
+    ],
+    [
+     "/contact",
+     5,
+     310,
+     6
+    ],
+    [
+     "/brake-repair",
+     4,
+     410,
+     31
+    ]
+   ],
+   "countries": [
+    [
+     "United States",
+     41,
+     2080,
+     13
+    ],
+    [
+     "Canada",
+     1,
+     34,
+     22
+    ],
+    [
+     "India",
+     0,
+     26,
+     41
+    ]
+   ],
+   "devices": [
+    [
+     "Phone",
+     29,
+     1430,
+     14
+    ],
+    [
+     "Computer",
+     12,
+     650,
+     12
+    ],
+    [
+     "Tablet",
+     1,
+     60,
+     15
+    ]
+   ],
+   "looks": [
+    [
+     "Review stars",
+     9,
+     420,
+     8
+    ],
+    [
+     "Translated result",
+     0,
+     14,
+     38
+    ]
+   ]
+  },
+  "palm": {
+   "says": "Palm was seen 760 times for \"donuts near me\", but only 14 people clicked.",
+   "seen": [
+    [
+     3050,
+     2870
+    ],
+    [
+     11900,
+     10800
+    ],
+    [
+     36200,
+     30100
+    ]
+   ],
+   "spot": [
+    [
+     9.1,
+     9.6
+    ],
+    [
+     9.4,
+     10.2
+    ],
+    [
+     10.1,
+     12.3
+    ]
+   ],
+   "queries": [
+    [
+     "palm donuts",
+     31,
+     88,
+     1
+    ],
+    [
+     "donuts near me",
+     14,
+     760,
+     7
+    ],
+    [
+     "fresh donuts jacksonville",
+     8,
+     190,
+     5
+    ],
+    [
+     "custom donuts near me",
+     2,
+     320,
+     11
+    ]
+   ],
+   "pages": [
+    [
+     "Home",
+     38,
+     1700,
+     8
+    ],
+    [
+     "/menu",
+     17,
+     820,
+     7
+    ],
+    [
+     "/catering",
+     6,
+     330,
+     12
+    ],
+    [
+     "/visit",
+     3,
+     200,
+     5
+    ]
+   ],
+   "countries": [
+    [
+     "United States",
+     62,
+     2960,
+     9
+    ],
+    [
+     "Canada",
+     2,
+     61,
+     19
+    ],
+    [
+     "United Kingdom",
+     0,
+     29,
+     33
+    ]
+   ],
+   "devices": [
+    [
+     "Phone",
+     49,
+     2300,
+     9
+    ],
+    [
+     "Computer",
+     14,
+     690,
+     10
+    ],
+    [
+     "Tablet",
+     1,
+     60,
+     11
+    ]
+   ],
+   "looks": [
+    [
+     "Review stars",
+     16,
+     610,
+     6
+    ],
+    [
+     "Product result",
+     5,
+     240,
+     9
+    ]
+   ]
+  },
+  "oakleaf": {
+   "says": "A steady week. The patio page is seen, but people rarely click it.",
+   "seen": [
+    [
+     1120,
+     1060
+    ],
+    [
+     4450,
+     4080
+    ],
+    [
+     13600,
+     11100
+    ]
+   ],
+   "spot": [
+    [
+     10.3,
+     10.6
+    ],
+    [
+     10.5,
+     11.2
+    ],
+    [
+     11,
+     13.4
+    ]
+   ],
+   "queries": [
+    [
+     "oakleaf landscaping",
+     15,
+     40,
+     1
+    ],
+    [
+     "landscaper jacksonville",
+     10,
+     240,
+     6
+    ],
+    [
+     "sod installation",
+     5,
+     150,
+     9
+    ],
+    [
+     "paver patio jacksonville",
+     2,
+     130,
+     18
+    ]
+   ],
+   "pages": [
+    [
+     "Home",
+     21,
+     520,
+     8
+    ],
+    [
+     "/sod",
+     8,
+     260,
+     9
+    ],
+    [
+     "/contact",
+     6,
+     150,
+     5
+    ],
+    [
+     "/patio",
+     3,
+     190,
+     18
+    ]
+   ],
+   "countries": [
+    [
+     "United States",
+     38,
+     1098,
+     10
+    ],
+    [
+     "Canada",
+     0,
+     22,
+     27
+    ]
+   ],
+   "devices": [
+    [
+     "Phone",
+     24,
+     700,
+     10
+    ],
+    [
+     "Computer",
+     13,
+     390,
+     11
+    ],
+    [
+     "Tablet",
+     1,
+     30,
+     12
+    ]
+   ],
+   "looks": [
+    [
+     "Review stars",
+     7,
+     210,
+     7
+    ],
+    [
+     "Translated result",
+     0,
+     8,
+     44
+    ]
+   ]
+  }
+ },
+ "local": {
+  "riverside": {
+   "reviews": 64,
+   "rivals": [
+    [
+     "Bayline Motors",
+     188
+    ],
+    [
+     "Northgate Auto Care",
+     131
+    ],
+    [
+     "Mill Road Garage",
+     75
+    ]
+   ],
+   "words": [
+    [
+     "brake repair near me",
+     1900,
+     3,
+     2.6,
+     1.9,
+     0,
+     -4.1,
+     [
+      2.1,
+      3.4,
+      8.7
+     ]
+    ],
+    [
+     "auto repair near me",
+     5400,
+     1,
+     1.8,
+     0.6,
+     0.2,
+     0.6,
+     [
+      2.4,
+      4.9,
+      6.8
+     ]
+    ],
+    [
+     "oil change near me",
+     3600,
+     2,
+     2.1,
+     0.4,
+     -0.5,
+     0.3,
+     [
+      1.8,
+      5.2,
+      9.1
+     ]
+    ],
+    [
+     "check engine light",
+     720,
+     1,
+     0.9,
+     0,
+     0.3,
+     0,
+     [
+      3.6,
+      4.4,
+      7.5
+     ]
+    ]
+   ]
+  },
+  "palm": {
+   "reviews": 96,
+   "rivals": [
+    [
+     "Golden Ring Donuts",
+     212
+    ],
+    [
+     "Corner Oven Bakery",
+     154
+    ],
+    [
+     "Dawn Street Coffee",
+     88
+    ]
+   ],
+   "words": [
+    [
+     "donuts near me",
+     8100,
+     1,
+     2.2,
+     -0.4,
+     0.6,
+     0.8,
+     [
+      1.9,
+      4.6,
+      7.2
+     ]
+    ],
+    [
+     "coffee and donuts",
+     1300,
+     2,
+     1.7,
+     0.2,
+     0.2,
+     0.4,
+     [
+      2.6,
+      5.1,
+      3.8
+     ]
+    ],
+    [
+     "custom donuts near me",
+     480,
+     6,
+     2.4,
+     0.5,
+     -0.8,
+     1.2,
+     [
+      2.2,
+      3.1,
+      12.4
+     ]
+    ],
+    [
+     "donut catering",
+     390,
+     4,
+     2,
+     0,
+     0.5,
+     -0.5,
+     [
+      1.7,
+      5.8,
+      14.3
+     ]
+    ]
+   ]
+  },
+  "oakleaf": {
+   "reviews": 118,
+   "rivals": [
+    [
+     "Tidewater Lawns",
+     143
+    ],
+    [
+     "Palmetto Yard Co",
+     97
+    ],
+    [
+     "Stone and Sod",
+     61
+    ]
+   ],
+   "words": [
+    [
+     "landscaper near me",
+     2900,
+     1,
+     1.1,
+     0.2,
+     0,
+     0.5,
+     [
+      3.2,
+      4.8,
+      6.6
+     ]
+    ],
+    [
+     "lawn care",
+     4400,
+     2,
+     1.5,
+     0,
+     0.4,
+     0.2,
+     [
+      1.9,
+      3.7,
+      10.2
+     ]
+    ],
+    [
+     "sod installation",
+     880,
+     1,
+     1.4,
+     -0.3,
+     0.2,
+     0,
+     [
+      4.1,
+      6.9,
+      2.8
+     ]
+    ],
+    [
+     "paver patio",
+     720,
+     7,
+     2.3,
+     0.6,
+     0.6,
+     -0.4,
+     [
+      5.5,
+      9.3,
+      1.8
+     ]
+    ]
+   ]
+  }
+ },
+ "blogs": {
+  "riverside": [
+   [
+    "How to Tell If Your Brakes Need Replacing",
+    "brakes squeaking when stopping",
+    "1,600",
+    "It leads readers to the brake repair page, which needs help right now. None of the top 3 shops nearby covers it.",
+    [
+     "The 5 sounds and what each one means",
+     "How long brake pads last",
+     "What a brake check includes",
+     "Link to book a brake repair"
+    ]
+   ],
+   [
+    "How Often to Change Your Oil in Florida Heat",
+    "how often to change oil",
+    "2,400",
+    "The oil change page is already at position 8, so a helpful article can lift it.",
+    [
+     "What heat does to oil",
+     "Miles or months, which comes first",
+     "Signs you waited too long"
+    ]
+   ]
+  ],
+  "palm": [
+   [
+    "How Many Donuts to Order for 10, 20 or 50 People",
+    "how many donuts for 20 people",
+    "590",
+    "People who search this are planning an order, and it leads to the custom orders page.",
+    [
+     "A simple table by group size",
+     "A good mix of flavors",
+     "How far ahead to order",
+     "Link to custom orders"
+    ]
+   ],
+   [
+    "Cake Donut or Yeast Donut: What Is the Difference?",
+    "cake donut vs yeast donut",
+    "1,300",
+    "An easy question that the nearby shops do not answer.",
+    [
+     "How each one is made",
+     "Taste and texture",
+     "Which ones Palm makes every morning"
+    ]
+   ]
+  ],
+  "oakleaf": [
+   [
+    "When to Lay Sod in North Florida",
+    "when to lay sod in florida",
+    "720",
+    "Oakleaf already ranks for sod installation, and this catches people a step earlier.",
+    [
+     "The best months, and the ones to avoid",
+     "Getting the ground ready",
+     "Watering in the first 3 weeks",
+     "Link to a free quote"
+    ]
+   ],
+   [
+    "Pavers or Concrete: Which Patio Lasts Longer?",
+    "pavers vs concrete patio",
+    "1,000",
+    "It sends readers to the patio page, which is seen but rarely clicked.",
+    [
+     "Cost over 10 years",
+     "Cracks, weeds and repairs",
+     "Photos of finished Oakleaf patios"
+    ]
+   ]
+  ]
+ },
+ "drafts": [
+  {
+   "id": "d1",
+   "shop": "riverside",
+   "face": "fixer",
+   "by": "Riverside Auto. Prepared by Fixer",
+   "title": "Show the brake repair page on Google again",
+   "kind": "Website fix",
+   "note": "This removes one hidden setting called \"noindex\". Google usually needs a few days to bring a page back.",
+   "result": {
+    "url": "riversideauto.example › brake-repair",
+    "oldTitle": "Not shown on Google",
+    "oldColor": "#ff7a72",
+    "oldText": "The page tells Google to leave it out.",
+    "newTitle": "Brake Repair in Jacksonville | Riverside Auto",
+    "newText": "Brake pads, rotors and checks at our shop in Jacksonville. Call or book online."
+   }
+  },
+  {
+   "id": "d2",
+   "shop": "riverside",
+   "face": "penny",
+   "by": "Riverside Auto. Written by Penny",
+   "title": "A clearer title for the oil change page",
+   "kind": "New title",
+   "note": "People saw this page 410 times this week, but only 9 clicked. \"Services 2\" does not tell them what it is.",
+   "result": {
+    "url": "riversideauto.example › oil-change",
+    "oldTitle": "Services 2",
+    "oldColor": "#8ab4f8",
+    "oldText": "Welcome to our services page.",
+    "newTitle": "Oil Change in Jacksonville | Riverside Auto",
+    "newText": "Regular and synthetic oil changes for most cars. See prices and book a time."
+   }
+  },
+  {
+   "id": "d3",
+   "shop": "palm",
+   "face": "penny",
+   "by": "Palm Donuts. Written by Penny",
+   "title": "How Many Donuts to Order for 10, 20 or 50 People",
+   "kind": "Blog post",
+   "post": true
+  }
+ ],
+ "foundWebsites": [
+  [
+   "Harbor Plumbing",
+   "harborplumbing.example",
+   "harborplumbing.example (whole domain)",
+   "Harbor Plumbing website"
+  ],
+  [
+   "Southbank Barbers",
+   "southbankbarbers.example",
+   "southbankbarbers.example (whole domain)",
+   "Southbank Barbers 2026"
+  ],
+  [
+   "Coastal Pest Control",
+   "coastalpest.example",
+   "www.coastalpest.example",
+   "Not connected"
+  ],
+  [
+   "Fifth Street Gym",
+   "fifthstreetgym.example",
+   "https://fifthstreetgym.example/",
+   "Fifth Street Gym"
+  ]
+ ],
+ "visitorSources": {
+  "riverside": [
+   [
+    "Google search",
+    44
+   ],
+   [
+    "Google Maps",
+    31
+   ],
+   [
+    "Typed the address",
+    27
+   ],
+   [
+    "Facebook",
+    16
+   ]
+  ],
+  "palm": [
+   [
+    "Google search",
+    66
+   ],
+   [
+    "Google Maps",
+    52
+   ],
+   [
+    "Typed the address",
+    30
+   ],
+   [
+    "Instagram",
+    23
+   ]
+  ],
+  "oakleaf": [
+   [
+    "Google search",
+    40
+   ],
+   [
+    "Typed the address",
+    25
+   ],
+   [
+    "Google Maps",
+    22
+   ],
+   [
+    "Facebook",
+    9
+   ]
+  ]
+ },
+ "checks": {
+  "riverside": [
+   1,
+   5.1
+  ],
+  "palm": [
+   0,
+   2.2
+  ],
+  "oakleaf": [
+   0,
+   1.9
+  ]
+ }
+}

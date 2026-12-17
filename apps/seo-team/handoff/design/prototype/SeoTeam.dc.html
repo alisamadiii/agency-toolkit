@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Client analytics</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#161617}
+button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.p{transition:transform 180ms ease-out,background-color 180ms ease-out}
+.p:active{transform:scale(.97);transition-duration:60ms}
+.p:focus-visible{outline:3px solid #409cff;outline-offset:2px}
+.bar{background:rgba(22,22,23,.72);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%)}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.97)}}
+.sw{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:32px;margin:0;border-radius:16px;background:#636366;position:relative;cursor:pointer;transition:background-color 200ms ease-out}.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform 220ms cubic-bezier(.2,.8,.2,1)}
+.sw:checked{background:#248a3d}.sw:checked::after{transform:translateX(20px)}.sw:focus-visible{outline:3px solid #409cff;outline-offset:2px}
+.sheet{animation:rise 260ms cubic-bezier(.2,.8,.2,1)}
+.dot{transition:background-color 220ms ease-out}
+.q tbody tr:last-child>*{border-bottom:0!important}
+@media (max-width:760px){
+.root{align-content:flex-start}.mi{display:none}.totals{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.four{grid-template-columns:repeat(2,minmax(0,1fr))!important}.g table{font-size:.875rem!important}.list{scrollbar-width:none}.list::-webkit-scrollbar{display:none}
+.rail{flex:1 1 100%!important;min-width:0;max-width:100%;flex-direction:row!important;overflow-x:auto;padding:10px!important;scrollbar-width:none}.rail::-webkit-scrollbar{display:none}
+.side{flex:1 1 100%!important;min-width:0;max-width:100%;padding:14px 16px!important;gap:10px!important}
+.list{flex-direction:row!important;overflow-x:auto}.list>button{flex:none;width:auto!important}
+.hide{display:none!important}.pad{padding-left:16px!important;padding-right:16px!important}
+.act{width:100%}.act>button{flex:1}.num{font-size:26px!important}.tile{padding:12px 10px!important}
+}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}.sw,.sw::after{transition:none}.dot,.p{transition:none}.p:active{transform:none}}
+@media (prefers-reduced-transparency:reduce){.bar{background:#161617;backdrop-filter:none;-webkit-backdrop-filter:none}}
+</style>
+</helmet>
+<div class="root" style="min-height: 100vh; display: flex; flex-wrap: wrap; background: #161617; color: #f5f5f7; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', sans-serif; font-size: 1rem; line-height: 1.45">
+<svg width="0" height="0" aria-hidden="true" style="position: absolute">
+<defs><radialGradient id="gSun" cx="0.35" cy="0.3" r="0.75"><stop offset="0" stop-color="#fff6b0"></stop><stop offset="0.5" stop-color="#ffd02e"></stop><stop offset="1" stop-color="#f7941d"></stop></radialGradient><linearGradient id="gRay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc83a"></stop><stop offset="1" stop-color="#f07d16"></stop></linearGradient><linearGradient id="gCloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"></stop><stop offset="1" stop-color="#c3d3ee"></stop></linearGradient><linearGradient id="gSteel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7f9fc"></stop><stop offset="0.5" stop-color="#c3ccd9"></stop><stop offset="1" stop-color="#8793a6"></stop></linearGradient><radialGradient id="gGlass" cx="0.35" cy="0.3" r="0.75"><stop offset="0" stop-color="#e9f8ff"></stop><stop offset="0.5" stop-color="#8fd3fb"></stop><stop offset="1" stop-color="#3f9be6"></stop></radialGradient><linearGradient id="gGrip" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff9d4d"></stop><stop offset="1" stop-color="#d9480f"></stop></linearGradient><linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe28a"></stop><stop offset="1" stop-color="#d79a1e"></stop></linearGradient><linearGradient id="gPaper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"></stop><stop offset="1" stop-color="#d5dcea"></stop></linearGradient><linearGradient id="gGreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ee08f"></stop><stop offset="1" stop-color="#1f9d55"></stop></linearGradient><linearGradient id="gBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#79bdff"></stop><stop offset="1" stop-color="#1f6fe0"></stop></linearGradient><linearGradient id="gAmber" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd968"></stop><stop offset="1" stop-color="#f0951c"></stop></linearGradient><linearGradient id="gRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a7a"></stop><stop offset="1" stop-color="#d92d3a"></stop></linearGradient><linearGradient id="gPink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffa9c9"></stop><stop offset="1" stop-color="#e0447f"></stop></linearGradient><radialGradient id="gPin" cx="0.35" cy="0.3" r="0.75"><stop offset="0" stop-color="#ffa195"></stop><stop offset="0.5" stop-color="#f2483f"></stop><stop offset="1" stop-color="#b3141f"></stop></radialGradient><linearGradient id="gMapA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a6e3a1"></stop><stop offset="1" stop-color="#57b877"></stop></linearGradient><linearGradient id="gMapB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd0f5"></stop><stop offset="1" stop-color="#4b9fe0"></stop></linearGradient><linearGradient id="gMapC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdeab2"></stop><stop offset="1" stop-color="#edc566"></stop></linearGradient><linearGradient id="gWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3b8"></stop><stop offset="1" stop-color="#e3ae6d"></stop></linearGradient></defs>
+<symbol id="sunny" viewBox="-1 -1 66 66"><g transform="translate(-3 -2)"><path d="M32 3.5q2.2 0 3.2 2.4l2 5.3q-5.2-1.4-10.4 0l2-5.3q1-2.4 3.2-2.4z" fill="url(#gRay)" transform="rotate(0 32 32)"></path><path d="M32 3.5q2.2 0 3.2 2.4l2 5.3q-5.2-1.4-10.4 0l2-5.3q1-2.4 3.2-2.4z" fill="url(#gRay)" transform="rotate(45 32 32)"></path><path d="M32 3.5q2.2 0 3.2 2.4l2 5.3q-5.2-1.4-10.4 0l2-5.3q1-2.4 3.2-2.4z" fill="url(#gRay)" transform="rotate(90 32 32)"></path><path d="M32 3.5q2.2 0 3.2 2.4l2 5.3q-5.2-1.4-10.4 0l2-5.3q1-2.4 3.2-2.4z" fill="url(#gRay)" transform="rotate(135 32 32)"></path><path d="M32 3.5q2.2 0 3.2 2.4l2 5.3q-5.2-1.4-10.4 0l2-5.3q1-2.4 3.2-2.4z" fill="url(#gRay)" transform="rotate(180 32 32)"></path><path d="M32 3.5q2.2 0 3.2 2.4l2 5.3q-5.2-1.4-10.4 0l2-5.3q1-2.4 3.2-2.4z" fill="url(#gRay)" transform="rotate(225 32 32)"></path><path d="M32 3.5q2.2 0 3.2 2.4l2 5.3q-5.2-1.4-10.4 0l2-5.3q1-2.4 3.2-2.4z" fill="url(#gRay)" transform="rotate(270 32 32)"></path><path d="M32 3.5q2.2 0 3.2 2.4l2 5.3q-5.2-1.4-10.4 0l2-5.3q1-2.4 3.2-2.4z" fill="url(#gRay)" transform="rotate(315 32 32)"></path><circle cx="32" cy="32" r="17" fill="url(#gSun)"></circle><path d="M20.5 27a13 13 0 0 1 9.5-8" fill="none" stroke="#fffbe0" stroke-width="3" stroke-linecap="round" opacity=".85"></path></g><path d="M29 59.5a8.5 8.5 0 0 1-.8-17 12 12 0 0 1 22.6-1.7 9.5 9.5 0 0 1 1.7 18.7z" fill="url(#gCloud)"></path><path d="M31.5 43.5a9 9 0 0 1 8-5.5" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"></path></symbol>
+<symbol id="scout" viewBox="-1 -1 66 66"><g transform="rotate(-45 27 27)"><rect x="22" y="47" width="10" height="7" rx="1.5" fill="url(#gGold)"></rect><rect x="20.5" y="52" width="13" height="25" rx="6" fill="url(#gGrip)"></rect><rect x="23" y="55" width="3" height="18" rx="1.5" fill="#ffd3ac" opacity=".8"></rect></g><circle cx="27" cy="27" r="23.5" fill="url(#gSteel)"></circle><circle cx="27" cy="27" r="18" fill="#4a5a72"></circle><circle cx="27" cy="27" r="16.8" fill="url(#gGlass)"></circle><path d="M15.5 25a12.5 12.5 0 0 1 10-10.3" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".95"></path><circle cx="36" cy="36" r="2.2" fill="#fff" opacity=".7"></circle></symbol>
+<symbol id="pulse" viewBox="-1 -1 66 66"><rect x="5" y="7" width="54" height="52" rx="10" fill="#9aa8c0"></rect><rect x="5" y="5" width="54" height="51" rx="10" fill="url(#gPaper)"></rect><g stroke="#b9c4d8" stroke-width="1.3"><path d="M12 17h40M12 27h40M12 37h40"></path></g><rect x="13" y="33" width="10" height="16" rx="3" fill="url(#gBlue)"></rect><rect x="27" y="24" width="10" height="25" rx="3" fill="url(#gAmber)"></rect><rect x="41" y="12" width="10" height="37" rx="3" fill="url(#gGreen)"></rect><g fill="#fff" opacity=".5"><rect x="15" y="35.5" width="2.4" height="10" rx="1.2"></rect><rect x="29" y="26.5" width="2.4" height="18" rx="1.2"></rect><rect x="43" y="14.5" width="2.4" height="28" rx="1.2"></rect></g></symbol>
+<symbol id="atlas" viewBox="-1 -1 66 66"><path d="M4 31l18-6 20 6 18-6v28l-18 6-20-6-18 6z" fill="#7b8ba5"></path><path d="M4 28.5l18-6v28l-18 6z" fill="url(#gMapA)"></path><path d="M22 22.5l20 6v28l-20-6z" fill="url(#gMapC)"></path><path d="M42 28.5l18-6v28l-18 6z" fill="url(#gMapB)"></path><path d="M4 45q10-8 18-3t20 5 18-6" fill="none" stroke="#fff" stroke-width="2.6" opacity=".9"></path><ellipse cx="32" cy="46.5" rx="7" ry="2.5" fill="#4c3b20" opacity=".35"></ellipse><path d="M32 46C22 33.5 16.5 27 16.5 19a15.5 15.5 0 0 1 31 0c0 8-5.5 14.5-15.5 27z" fill="url(#gPin)"></path><circle cx="32" cy="18.7" r="6.2" fill="#fff"></circle><path d="M21 18a11 11 0 0 1 7-9.3" fill="none" stroke="#ffd9d4" stroke-width="2.8" stroke-linecap="round" opacity=".9"></path></symbol>
+<symbol id="penny" viewBox="-1 -1 66 66"><path d="M8 57q8-5 14-1t14-1 18 0" fill="none" stroke="#79bdff" stroke-width="3.6" stroke-linecap="round"></path><g transform="rotate(42 32 32)"><path d="M25 1.5q0-4 4-4h6q4 0 4 4V6H25z" fill="url(#gPink)"></path><rect x="24.5" y="5" width="15" height="7" rx="1" fill="url(#gSteel)"></rect><path d="M24.5 7.5h15M24.5 9.8h15" stroke="#7d899b" stroke-width=".9"></path><path d="M25 12h4.7v31H25z" fill="#ffd95a"></path><path d="M29.7 12h4.8v31h-4.8z" fill="#fbb829"></path><path d="M34.5 12H39v31h-4.5z" fill="#e08a12"></path><path d="M25 43l2.4-1.8 2.3 1.8 2.4-1.8 2.4 1.8 2.2-1.8L39 43l-7 15z" fill="url(#gWood)"></path><path d="M29.3 52.2h5.4L32 58z" fill="#2c3340"></path><path d="M26.8 14v25" stroke="#fff3c0" stroke-width="1.5" stroke-linecap="round"></path></g></symbol>
+<symbol id="fixer" viewBox="-1 -1 66 66"><g transform="rotate(-20 20 20)"><path d="M16 33V14.5a7.5 7.5 0 0 1-3-11v6.8l4 2.4h3l4-2.4V3.5a7.5 7.5 0 0 1-3 11V33z" fill="url(#gSteel)"></path></g><g transform="rotate(18 45 20)"><rect x="42" y="3" width="7" height="14" rx="3.2" fill="url(#gBlue)"></rect><rect x="44.2" y="17" width="2.6" height="16" fill="url(#gSteel)"></rect></g><path d="M23 33v-4q0-4.5 4.5-4.5h9q4.5 0 4.5 4.5v4" fill="none" stroke="#3a4250" stroke-width="4.5"></path><rect x="4" y="31" width="56" height="29" rx="6" fill="#8e1822"></rect><rect x="4" y="30" width="56" height="28" rx="6" fill="url(#gRed)"></rect><path d="M4 43h56" stroke="#9c1c28" stroke-width="2"></path><path d="M9.5 34.5h45" stroke="#ffc2b8" stroke-width="2.4" stroke-linecap="round" opacity=".85"></path><rect x="13" y="39" width="8" height="9" rx="2" fill="url(#gGold)"></rect><rect x="43" y="39" width="8" height="9" rx="2" fill="url(#gGold)"></rect></symbol>
+<symbol id="dash" viewBox="-1 -1 66 66"><rect x="5" y="6.5" width="25" height="25" rx="7" fill="#000" opacity=".3"></rect><rect x="5" y="5" width="25" height="25" rx="7" fill="url(#gBlue)"></rect><path d="M11 9.5h11" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".6"></path><rect x="34" y="6.5" width="25" height="25" rx="7" fill="#000" opacity=".3"></rect><rect x="34" y="5" width="25" height="25" rx="7" fill="url(#gAmber)"></rect><path d="M40 9.5h11" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".6"></path><rect x="5" y="34.5" width="25" height="25" rx="7" fill="#000" opacity=".3"></rect><rect x="5" y="33" width="25" height="25" rx="7" fill="url(#gGreen)"></rect><path d="M11 37.5h11" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".6"></path><rect x="34" y="34.5" width="25" height="25" rx="7" fill="#000" opacity=".3"></rect><rect x="34" y="33" width="25" height="25" rx="7" fill="url(#gPink)"></rect><path d="M40 37.5h11" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".6"></path></symbol>
+<symbol id="drafts" viewBox="-1 -1 66 66"><path d="M12 8.5a6 6 0 0 1 6-6h20l14 14V54a6 6 0 0 1-6 6H18a6 6 0 0 1-6-6z" fill="#93a2bd"></path><path d="M12 7a6 6 0 0 1 6-6h20l14 14v37.5a6 6 0 0 1-6 6H18a6 6 0 0 1-6-6z" fill="url(#gPaper)"></path><path d="M38 1l14 14H42a4 4 0 0 1-4-4z" fill="#aebbd2"></path><path d="M19 13h12" stroke="#1f6fe0" stroke-width="3.6" stroke-linecap="round"></path><path d="M19 23h25M19 31h25M19 39h14" stroke="#a5b3ca" stroke-width="3" stroke-linecap="round"></path><circle cx="47" cy="49" r="13" fill="#12703b"></circle><circle cx="47" cy="48" r="13" fill="url(#gGreen)"></circle><path d="M41 48.5l4.3 4.3 8-8.6" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+<symbol id="settings" viewBox="-1 -1 66 66"><g fill="#5b6577"><rect x="25.5" y="4.5" width="13" height="16" rx="3.5" transform="rotate(0 32 33.5)"></rect><rect x="25.5" y="4.5" width="13" height="16" rx="3.5" transform="rotate(45 32 33.5)"></rect><rect x="25.5" y="4.5" width="13" height="16" rx="3.5" transform="rotate(90 32 33.5)"></rect><rect x="25.5" y="4.5" width="13" height="16" rx="3.5" transform="rotate(135 32 33.5)"></rect><rect x="25.5" y="4.5" width="13" height="16" rx="3.5" transform="rotate(180 32 33.5)"></rect><rect x="25.5" y="4.5" width="13" height="16" rx="3.5" transform="rotate(225 32 33.5)"></rect><rect x="25.5" y="4.5" width="13" height="16" rx="3.5" transform="rotate(270 32 33.5)"></rect><rect x="25.5" y="4.5" width="13" height="16" rx="3.5" transform="rotate(315 32 33.5)"></rect></g><g fill="url(#gSteel)"><rect x="25.5" y="2.5" width="13" height="16" rx="3.5" transform="rotate(0 32 32)"></rect><rect x="25.5" y="2.5" width="13" height="16" rx="3.5" transform="rotate(45 32 32)"></rect><rect x="25.5" y="2.5" width="13" height="16" rx="3.5" transform="rotate(90 32 32)"></rect><rect x="25.5" y="2.5" width="13" height="16" rx="3.5" transform="rotate(135 32 32)"></rect><rect x="25.5" y="2.5" width="13" height="16" rx="3.5" transform="rotate(180 32 32)"></rect><rect x="25.5" y="2.5" width="13" height="16" rx="3.5" transform="rotate(225 32 32)"></rect><rect x="25.5" y="2.5" width="13" height="16" rx="3.5" transform="rotate(270 32 32)"></rect><rect x="25.5" y="2.5" width="13" height="16" rx="3.5" transform="rotate(315 32 32)"></rect><circle cx="32" cy="32" r="21"></circle></g><circle cx="32" cy="32" r="12.5" fill="#5b6577"></circle><circle cx="32" cy="32.8" r="10.5" fill="url(#gBlue)"></circle><path d="M17 28a16.5 16.5 0 0 1 9-10.5" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" opacity=".9"></path></symbol>
+<symbol id="logo-riverside" viewBox="0 0 60 60"><rect width="60" height="60" rx="14" fill="#fff"></rect><path d="M20 38V13h12.500a8 8 0 0 1 1.500 15.800L41 38h-7.600l-6-8.500H26V38zM26 18.500v6h6a3 3 0 0 0 0-6z" fill="#16325c"></path><path d="M11 47q6.300-5 12.700 0t12.600 0T49 47" fill="none" stroke="#2f8fd6" stroke-width="4" stroke-linecap="round"></path></symbol>
+<symbol id="logo-palm" viewBox="0 0 60 60"><rect width="60" height="60" rx="14" fill="#fff1e2"></rect><circle cx="30" cy="30" r="17.500" fill="none" stroke="#e8558f" stroke-width="9"></circle><g fill="none" stroke="#2b7d4f" stroke-width="2.800" stroke-linecap="round"><path d="M30 39V27"></path><path d="M30 27q-6-4-8.500 1.500M30 27q6-4 8.500 1.500M30 27q-3-5.500-7-4M30 27q3-5.500 7-4"></path></g></symbol>
+<symbol id="logo-n0" viewBox="0 0 60 60"><rect width="60" height="60" rx="14" fill="#14395b"></rect><g fill="none" stroke="#fff" stroke-width="3.800" stroke-linecap="round" stroke-linejoin="round"><circle cx="30" cy="15.500" r="4"></circle><path d="M30 19.500V47M22 26h16M13.500 34.500C14.500 42 21 47 30 47s15.500-5 16.500-12.500"></path></g></symbol>
+</svg>
+
+<nav class="rail" aria-label="Clients" style="flex: 0 0 92px; box-sizing: border-box; background: #0c0c0d; padding: 22px 6px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+<sc-for list="{{ rail }}" as="n" hint-placeholder-count="4">
+<button class="p" onClick="{{ n.open }}" aria-pressed="{{ n.on }}" aria-label="{{ n.label }}" style="flex: none; position: relative; width: 80px; padding: 8px 0; border: 0; border-radius: 16px; background: {{ n.bg }}; color: {{ n.color }}; font: inherit; font-size: 0.8125rem; font-weight: 500; line-height: 1.2; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer">
+<sc-if value="{{ n.ref }}" hint-placeholder-val="{{ true }}"><svg width="46" height="46" aria-hidden="true"><use href="{{ n.ref }}"></use></svg></sc-if><span style="padding: {{ n.pad }}">{{ n.name }}</span>
+<sc-if value="{{ n.badge }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: 2px; right: 10px; width: 20px; height: 20px; border-radius: 50%; background: #ff7a72; color: #1c1c1e; box-shadow: 0 0 0 3px #0c0c0d; font-size: 0.8125rem; font-weight: 700; display: grid; place-items: center">{{ n.badge }}</span></sc-if>
+</button>
+</sc-for>
+<button class="p" onClick="{{ openAdd }}" style="flex: none; width: 80px; padding: 8px 0; border: 0; border-radius: 16px; background: transparent; color: #a1a1a6; font: inherit; font-size: 0.8125rem; font-weight: 500; line-height: 1.2; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer"><svg width="46" height="46" viewBox="0 0 60 60" aria-hidden="true"><rect x="1.5" y="1.5" width="57" height="57" rx="13" fill="none" stroke="#6e6e73" stroke-width="2" stroke-dasharray="5 4"></rect><path d="M30 20v20M20 30h20" stroke="#f5f5f7" stroke-width="3" stroke-linecap="round"></path></svg>Add client</button>
+<button class="p" onClick="{{ openSettings }}" aria-pressed="{{ isSettings }}" style="flex: none; width: 80px; padding: 8px 0; border: 0; border-radius: 16px; background: {{ setBg }}; color: {{ setColor }}; font: inherit; font-size: 0.8125rem; font-weight: 500; line-height: 1.2; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer"><svg width="46" height="46" aria-hidden="true"><use href="#settings"></use></svg>Settings</button>
+</nav>
+
+<sc-if value="{{ client }}" hint-placeholder-val="{{ false }}">
+<nav class="side" aria-label="{{ client.label }}" style="flex: 0 0 248px; box-sizing: border-box; background: #232325; padding: 24px 12px 20px; display: flex; flex-direction: column; gap: 14px">
+<div class="hide" style="padding: 0 10px"><div style="font-size: 1.25rem; line-height: 1.25; font-weight: 700; letter-spacing: -0.015em">{{ client.name }}</div><div style="margin-top: 2px; font-size: 0.9375rem; color: {{ client.color }}">{{ client.status }}</div></div>
+<div class="list" style="display: flex; flex-direction: column; gap: 2px">
+<sc-for list="{{ team }}" as="n" hint-placeholder-count="4">
+<button class="p" onClick="{{ n.open }}" aria-pressed="{{ n.on }}" style="display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 7px 10px; border: 0; border-radius: 12px; background: {{ n.bg }}; color: #f5f5f7; font: inherit; text-align: left; cursor: pointer">
+<svg width="38" height="38" aria-hidden="true" style="flex: none"><use href="{{ n.ref }}"></use></svg>
+<span style="display: flex; flex-direction: column; line-height: 1.3"><span style="font-weight: 600; white-space: nowrap">{{ n.name }}</span><span style="font-size: 0.875rem; color: {{ n.color }}; white-space: nowrap">{{ n.sub }}</span></span>
+</button>
+</sc-for>
+</div>
+<div class="hide" style="margin-top: auto; padding: 0 10px; font-size: 0.875rem; color: #a1a1a6">Checked today at 7:00 AM.<br>Google data to Dec 14.<br>Sample data.</div>
+</nav>
+</sc-if>
+
+<main style="flex: 999 1 560px; min-width: 0; max-width: 100%">
+<div class="bar pad" style="position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; min-height: 68px; box-sizing: border-box; padding: 12px 36px">
+<span style="font-weight: 600">{{ barTitle }}</span>
+<sc-if value="{{ showRange }}" hint-placeholder-val="{{ true }}">
+<div role="group" aria-label="Time range" style="display: flex; padding: 2px; border-radius: 11px; background: #39393c">
+<sc-for list="{{ ranges }}" as="r" hint-placeholder-count="3">
+<button class="p" onClick="{{ r.pick }}" aria-pressed="{{ r.on }}" style="min-height: 40px; padding: 0 16px; border: 0; border-radius: 9px; background: {{ r.bg }}; color: #f5f5f7; font: inherit; font-size: 0.9375rem; font-weight: 500; cursor: pointer">{{ r.label }}</button>
+</sc-for>
+</div>
+</sc-if>
+</div>
+
+<div class="pad" style="max-width: 1400px; margin: 0 auto; box-sizing: border-box; padding: 20px 36px 56px; display: flex; flex-direction: column; gap: 28px">
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px 22px">
+<sc-if value="{{ hero }}" hint-placeholder-val="{{ true }}"><svg width="84" height="84" aria-hidden="true" style="flex: none"><use href="{{ hero }}"></use></svg></sc-if>
+<div style="flex: 1 1 260px; min-width: 0">
+<h1 style="margin: 0; font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1.08; font-weight: 700; letter-spacing: -0.022em">{{ title }}</h1>
+<p style="margin: 8px 0 0; max-width: 680px; font-size: 1.1875rem; line-height: 1.4; color: #a1a1a6">{{ summary }}</p>
+</div>
+<sc-if value="{{ isSunny }}" hint-placeholder-val="{{ false }}"><button class="p" onClick="{{ toAtlas }}" style="min-height: 44px; padding: 0 20px 0 12px; border: 0; border-radius: 22px; background: #3f3f42; color: #f5f5f7; font: inherit; font-weight: 500; display: flex; align-items: center; gap: 8px; cursor: pointer"><svg width="28" height="28" aria-hidden="true"><use href="#atlas"></use></svg>See local rankings</button></sc-if>
+</header>
+
+<sc-if value="{{ draft }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section aria-label="Drafts" style="flex: 1 1 min(320px, 100%); min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{ draftList }}" as="d" hint-placeholder-count="3">
+<button class="p" onClick="{{ d.open }}" aria-pressed="{{ d.on }}" style="display: flex; align-items: center; gap: 14px; width: 100%; min-height: 84px; box-sizing: border-box; padding: 12px 16px; border: 0; border-radius: 20px; background: {{ d.bg }}; color: #f5f5f7; font: inherit; text-align: left; line-height: 1.3; cursor: pointer">
+<svg width="46" height="46" aria-hidden="true" style="flex: none"><use href="{{ d.ref }}"></use></svg>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-weight: 600">{{ d.title }}</span><span style="display: block; margin-top: 2px; font-size: 0.9375rem; color: {{ d.color }}">{{ d.sub }}</span></span>
+</button>
+</sc-for>
+</section>
+<section style="flex: 2.4 1 min(520px, 100%); min-width: 0; box-sizing: border-box; border-radius: 22px; background: #2c2c2e; padding: 26px 26px 24px">
+<div style="display: flex; align-items: center; gap: 10px; font-size: 0.9375rem; color: #a1a1a6"><svg width="28" height="28" aria-hidden="true"><use href="{{ draft.face }}"></use></svg>{{ draft.by }}</div>
+<h2 style="margin: 12px 0 16px; font-size: 1.75rem; line-height: 1.18; font-weight: 700; letter-spacing: -0.02em">{{ draft.title }}</h2>
+<sc-if value="{{ draft.result }}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; gap: 12px">
+<div style="border-radius: 16px; background: #1c1c1e; padding: 16px 18px"><div style="font-size: 0.9375rem; color: #a1a1a6">On Google now</div><div style="margin-top: 8px; font-size: 0.875rem; color: #c7c7cc; overflow-wrap: anywhere">{{ draft.result.url }}</div><div style="margin: 2px 0; font-size: 1.1875rem; color: {{ draft.result.oldColor }}">{{ draft.result.oldTitle }}</div><div style="color: #a1a1a6">{{ draft.result.oldText }}</div></div>
+<div style="border-radius: 16px; background: #1c1c1e; padding: 16px 18px; box-shadow: 0 0 0 2px #2f7fd6"><div style="font-size: 0.9375rem; color: #7cb8ff">After you publish</div><div style="margin-top: 8px; font-size: 0.875rem; color: #c7c7cc; overflow-wrap: anywhere">{{ draft.result.url }}</div><div style="margin: 2px 0; font-size: 1.1875rem; color: #8ab4f8">{{ draft.result.newTitle }}</div><div style="color: #d1d1d6">{{ draft.result.newText }}</div></div>
+</div>
+<p style="margin: 16px 0 0; color: #d1d1d6">{{ draft.note }}</p>
+</sc-if>
+<sc-if value="{{ draft.post }}" hint-placeholder-val="{{ false }}">
+<div style="max-width: 640px; font-size: 1.0625rem; line-height: 1.6; color: #e5e5ea">
+<p style="margin: 0 0 16px">Ordering for a group is easy to get wrong. Too few and someone misses out. Too many and you take a box home. A good rule is one and a half donuts per person.</p>
+<h3 style="margin: 0 0 8px; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.012em; color: #f5f5f7">How many to order</h3>
+<table class="q" style="width: 100%; max-width: 440px; border-collapse: separate; border-spacing: 0; overflow: clip; font-size: 1rem">
+<thead><tr><th scope="col" style="width: 50%; padding: 8px 0; text-align: left; font-weight: 400; color: #a1a1a6; border-bottom: 1px solid #48484a">People</th><th scope="col" style="width: 50%; padding: 8px 0; text-align: right; font-weight: 400; color: #a1a1a6; border-bottom: 1px solid #48484a">Donuts</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="padding: 10px 0; text-align: left; font-weight: 500; border-bottom: 1px solid #48484a">10</th><td style="padding: 10px 0; text-align: right; border-bottom: 1px solid #48484a">1 and a half dozen</td></tr>
+<tr><th scope="row" style="padding: 10px 0; text-align: left; font-weight: 500; border-bottom: 1px solid #48484a">20</th><td style="padding: 10px 0; text-align: right; border-bottom: 1px solid #48484a">2 and a half dozen</td></tr>
+<tr><th scope="row" style="padding: 10px 0; text-align: left; font-weight: 500; border-bottom: 1px solid #48484a">50</th><td style="padding: 10px 0; text-align: right; border-bottom: 1px solid #48484a">6 and a half dozen</td></tr>
+</tbody>
+</table>
+<h3 style="margin: 22px 0 8px; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.012em; color: #f5f5f7">Pick a mix everyone likes</h3>
+<p style="margin: 0 0 16px">Make half the box glazed, because it goes first. Split the rest between chocolate, filled and one fun flavor.</p>
+<h3 style="margin: 0 0 8px; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.012em; color: #f5f5f7">Order a day ahead</h3>
+<p style="margin: 0 0 16px">For two dozen or more, order the day before so your box is ready when you walk in.</p>
+</div>
+<div data-picture-slot style="width: 100%; max-width: 640px; aspect-ratio: 16 / 9; border-radius: 16px; background: #3a3a3c; color: #d1d1d6; display: grid; place-items: center">Photo of a real order</div>
+<p style="margin: 14px 0 0; color: #ffb340">! Before you publish, add a real photo and ask the shop if these numbers match what they tell customers.</p>
+</sc-if>
+<sc-if value="{{ draft.waiting }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px"><button class="p" onClick="{{ draft.publish }}" style="min-height: 46px; padding: 0 20px; border: 0; border-radius: 23px; background: #0071e3; color: #fff; font: inherit; font-weight: 600; cursor: pointer">Publish to website</button><button class="p" onClick="{{ draft.change }}" style="min-height: 46px; padding: 0 20px; border: 0; border-radius: 23px; background: #48484a; color: #fff; font: inherit; font-weight: 500; cursor: pointer">Ask for a change</button><button class="p" onClick="{{ draft.discard }}" style="min-height: 46px; padding: 0 20px; border: 0; border-radius: 23px; background: #48484a; color: #fff; font: inherit; font-weight: 500; cursor: pointer">Discard</button></div>
+<sc-if value="{{ draft.asking }}" hint-placeholder-val="{{ false }}">
+<div style="margin-top: 16px"><label for="change" style="display: block; margin-bottom: 6px; font-size: 0.9375rem; color: #d1d1d6">What should change?</label><textarea id="change" rows="3" value="{{ changeText }}" onChange="{{ typeChange }}" placeholder="Make it shorter and mention free parking" style="width: 100%; box-sizing: border-box; padding: 12px 14px; border: 1px solid #77777c; border-radius: 14px; background: #1c1c1e; color: #f5f5f7; font: inherit; resize: vertical"></textarea><div style="margin-top: 10px"><button class="p" onClick="{{ draft.sendChange }}" style="min-height: 46px; padding: 0 20px; border: 0; border-radius: 23px; background: #636366; color: #fff; font: inherit; font-weight: 600; cursor: pointer">Send</button></div></div>
+</sc-if>
+</sc-if>
+<sc-if value="{{ draft.result2 }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 22px"><span style="font-weight: 500; color: {{ draft.doneColor }}">{{ draft.result2 }}</span><button class="p" onClick="{{ draft.undo }}" style="min-height: 46px; padding: 0 20px; border: 0; border-radius: 23px; background: #48484a; color: #fff; font: inherit; font-weight: 500; cursor: pointer">Undo</button></div>
+</sc-if>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 28px 24px; align-items: start">
+<section><h2 style="margin: 0 0 10px; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.015em">Morning report</h2><div style="border-radius: 22px; background: #2c2c2e; padding: 4px 20px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 24px; min-height: 48px; padding: 14px 0; border-top: 0"><div style="flex: 1 1 150px; min-width: 0"><label for="set-time" style="font-weight: 600">Ready at</label><div style="font-size: 0.9375rem; color: #a1a1a6">Florida time, every day</div></div><span style="position: relative; display: block; max-width: 100%"><select id="set-time" value="{{ set.time }}" onChange="{{ set.setTime }}" style="appearance: none; -webkit-appearance: none; min-height: 44px; max-width: 100%; padding: 0 46px 0 14px; border: 1px solid #77777c; border-radius: 12px; background: #1c1c1e; color: #f5f5f7; font: inherit; color-scheme: dark"><option value="6:00 AM">6:00 AM</option><option value="7:00 AM">7:00 AM</option><option value="8:00 AM">8:00 AM</option><option value="9:00 AM">9:00 AM</option></select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d1d1d6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: 18px; top: 50%; margin-top: -8px; pointer-events: none"><path d="m6 9 6 6 6-6"></path></svg></span></div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 24px; min-height: 48px; padding: 14px 0; border-top: 1px solid #48484a"><div style="flex: 1 1 150px; min-width: 0"><label for="set-dis" style="font-weight: 600">Send to Discord</label><div style="font-size: 0.9375rem; color: #a1a1a6">The link, with problem clients first</div></div><input id="set-dis" type="checkbox" role="switch" class="sw" checked="{{ set.discord }}" onChange="{{ set.setDiscord }}"></div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 24px; min-height: 48px; padding: 14px 0; border-top: 1px solid #48484a"><div style="flex: 1 1 150px; min-width: 0"><label for="set-mail" style="font-weight: 600">Send by email</label><div style="font-size: 0.9375rem; color: #a1a1a6">The same summary in your inbox</div></div><input id="set-mail" type="checkbox" role="switch" class="sw" checked="{{ set.email }}" onChange="{{ set.setEmail }}"></div>
+</div></section>
+<section><h2 style="margin: 0 0 10px; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.015em">Connections</h2><div style="border-radius: 22px; background: #2c2c2e; padding: 4px 20px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 24px; min-height: 48px; padding: 14px 0; border-top: 0"><div style="flex: 1 1 150px; min-width: 0"><div style="font-weight: 600">Google account</div><div style="font-size: 0.9375rem; color: #a1a1a6">Search Console and Analytics, read only</div></div><span style="color: #30d158">✓ Connected</span></div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 24px; min-height: 48px; padding: 14px 0; border-top: 1px solid #48484a"><div style="flex: 1 1 150px; min-width: 0"><div style="font-weight: 600">Claude on your VPS</div><div style="font-size: 0.9375rem; color: #a1a1a6">Token lasts until December 2027</div></div><span style="color: #30d158">✓ Connected</span></div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 24px; min-height: 48px; padding: 14px 0; border-top: 1px solid #48484a"><div style="flex: 1 1 150px; min-width: 0"><div style="font-weight: 600">DataForSEO</div><div style="font-size: 0.9375rem; color: #a1a1a6">Atlas uses it for Maps rankings</div></div><span style="color: #ffb340">! Not connected</span></div>
+</div></section>
+<section><h2 style="margin: 0 0 10px; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.015em">Weekly jobs</h2><div style="border-radius: 22px; background: #2c2c2e; padding: 4px 20px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 24px; min-height: 48px; padding: 14px 0; border-top: 0"><div style="flex: 1 1 150px; min-width: 0"><label for="set-day" style="font-weight: 600">Check local rankings</label><div style="font-size: 0.9375rem; color: #a1a1a6">Positions move slowly, so weekly is enough</div></div><span style="position: relative; display: block; max-width: 100%"><select id="set-day" value="{{ set.day }}" onChange="{{ set.setDay }}" style="appearance: none; -webkit-appearance: none; min-height: 44px; max-width: 100%; padding: 0 46px 0 14px; border: 1px solid #77777c; border-radius: 12px; background: #1c1c1e; color: #f5f5f7; font: inherit; color-scheme: dark"><option value="Monday">Monday</option><option value="Wednesday">Wednesday</option><option value="Friday">Friday</option></select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d1d1d6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: 18px; top: 50%; margin-top: -8px; pointer-events: none"><path d="m6 9 6 6 6-6"></path></svg></span></div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 24px; min-height: 48px; padding: 14px 0; border-top: 1px solid #48484a"><div style="flex: 1 1 150px; min-width: 0"><label for="set-blog" style="font-weight: 600">Suggest a blog for each client</label><div style="font-size: 0.9375rem; color: #a1a1a6">Atlas picks the topic, Penny writes it</div></div><input id="set-blog" type="checkbox" role="switch" class="sw" checked="{{ set.blog }}" onChange="{{ set.setBlog }}"></div>
+</div></section>
+<section><h2 style="margin: 0 0 10px; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.015em">Safety</h2><div style="border-radius: 22px; background: #2c2c2e; padding: 4px 20px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 24px; min-height: 48px; padding: 14px 0; border-top: 0"><div style="flex: 1 1 150px; min-width: 0"><div style="font-weight: 600">You approve everything</div><div style="font-size: 0.9375rem; color: #a1a1a6">The team can never publish without you</div></div><span style="color: #30d158">✓ Always on</span></div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 24px; min-height: 48px; padding: 14px 0; border-top: 1px solid #48484a"><div style="flex: 1 1 150px; min-width: 0"><div style="font-weight: 600">Page password</div><div style="font-size: 0.9375rem; color: #a1a1a6">Protects this dashboard</div></div><button class="p" onClick="{{ set.none }}" style="min-height: 46px; padding: 0 20px; border: 0; border-radius: 23px; background: #48484a; color: #fff; font: inherit; font-weight: 500; cursor: pointer">Change</button></div>
+</div></section>
+</div>
+</sc-if>
+
+<sc-if value="{{ setup }}" hint-placeholder-val="{{ false }}">
+<section style="border-radius: 22px; background: #2c2c2e; padding: 8px 20px; max-width: 640px">
+<sc-for list="{{ setup }}" as="u" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 14px; padding: 14px 0; border-top: {{ u.line }}"><span style="flex: none; width: 40px; height: 40px"><sc-if value="{{ u.ref }}" hint-placeholder-val="{{ true }}"><svg width="40" height="40" aria-hidden="true" style="display: block"><use href="{{ u.ref }}"></use></svg></sc-if></span><span style="flex: 1; min-width: 0"><span style="display: block; font-weight: 600">{{ u.name }}</span><span style="color: #a1a1a6; overflow-wrap: anywhere">{{ u.sub }}</span></span><span style="color: {{ u.color }}">{{ u.state }}</span></div>
+</sc-for>
+</section>
+</sc-if>
+
+<sc-if value="{{ isDash }}" hint-placeholder-val="{{ true }}">
+<section aria-label="All clients together" class="totals" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+<sc-for list="{{ totals }}" as="t" hint-placeholder-count="4">
+<div style="border-radius: 22px; background: #2c2c2e; padding: 18px 20px; line-height: 1.25"><div style="font-size: 0.9375rem; color: #d1d1d6">{{ t.label }}</div><div style="margin: 4px 0; font-size: 2.25rem; font-weight: 700; letter-spacing: -0.02em">{{ t.now }}</div><div style="font-size: 0.9375rem; color: {{ t.color }}">{{ t.move }}</div></div>
+</sc-for>
+</section>
+<section>
+<h2 style="margin: 0 0 12px; font-size: 1.5rem; line-height: 1.2; font-weight: 700; letter-spacing: -0.017em">Your clients</h2>
+<div style="border-radius: 22px; background: #2c2c2e; padding: 6px 20px">
+<table class="q" style="width: 100%; border-collapse: separate; border-spacing: 0; overflow: clip">
+<thead><tr style="font-size: 0.9375rem">
+<th scope="col" style="width: 30%; padding: 12px 0; text-align: left; font-weight: 400; color: #a1a1a6; border-bottom: 1px solid #48484a">Client</th>
+<th scope="col" style="width: 14%; padding: 12px 0; text-align: right; font-weight: 400; color: #a1a1a6; border-bottom: 1px solid #48484a">Google clicks</th>
+<th scope="col" class="hide" style="width: 12%; padding: 12px 0; text-align: right; font-weight: 400; color: #a1a1a6; border-bottom: 1px solid #48484a">Visitors</th>
+<th scope="col" class="hide" style="width: 14%; padding: 12px 0; text-align: right; font-weight: 400; color: #a1a1a6; border-bottom: 1px solid #48484a">Calls and forms</th>
+<th scope="col" class="hide" style="width: 12%; padding: 12px 0; text-align: right; font-weight: 400; color: #a1a1a6; border-bottom: 1px solid #48484a">Maps spot</th>
+<th scope="col" style="width: 18%; padding: 12px 0; text-align: right; font-weight: 400; color: #a1a1a6; border-bottom: 1px solid #48484a">To approve</th>
+</tr></thead>
+<tbody>
+<sc-for list="{{ rows }}" as="c" hint-placeholder-count="3">
+<tr>
+<th scope="row" style="padding: 8px 8px 8px 0; text-align: left; font-weight: 400; border-bottom: 1px solid #48484a"><button class="p" onClick="{{ c.open }}" style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 4px 12px 4px 4px; border: 0; border-radius: 14px; background: transparent; color: #f5f5f7; font: inherit; text-align: left; line-height: 1.3; cursor: pointer"><span style="flex: none; width: 44px; height: 44px"><sc-if value="{{ c.ref }}" hint-placeholder-val="{{ true }}"><svg width="44" height="44" aria-hidden="true" style="display: block"><use href="{{ c.ref }}"></use></svg></sc-if></span><span><span style="display: block; font-weight: 600">{{ c.name }}</span><span style="font-size: 0.9375rem; color: {{ c.color }}">{{ c.status }}</span></span></button></th>
+<td style="padding: 10px 0; text-align: right; font-variant-numeric: tabular-nums; border-bottom: 1px solid #48484a"><span style="display: block; font-weight: 600">{{ c.clicks.now }}</span><span style="display: block; white-space: nowrap; font-size: 0.875rem; color: {{ c.clicks.color }}">{{ c.clicks.move }}</span></td>
+<td class="hide" style="padding: 10px 0; text-align: right; font-variant-numeric: tabular-nums; border-bottom: 1px solid #48484a"><span style="display: block; font-weight: 600">{{ c.visitors.now }}</span><span style="display: block; white-space: nowrap; font-size: 0.875rem; color: {{ c.visitors.color }}">{{ c.visitors.move }}</span></td>
+<td class="hide" style="padding: 10px 0; text-align: right; font-variant-numeric: tabular-nums; border-bottom: 1px solid #48484a"><span style="display: block; font-weight: 600">{{ c.leads.now }}</span><span style="display: block; white-space: nowrap; font-size: 0.875rem; color: {{ c.leads.color }}">{{ c.leads.move }}</span></td>
+<td class="hide" style="padding: 10px 0; text-align: right; font-variant-numeric: tabular-nums; border-bottom: 1px solid #48484a"><span style="font-weight: 600">{{ c.spot }}</span></td>
+<td style="padding: 10px 0; text-align: right; font-variant-numeric: tabular-nums; border-bottom: 1px solid #48484a"><span style="font-weight: 600">{{ c.wait }}</span></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<p class="hide" style="margin: 10px 4px 0; font-size: 0.875rem; color: #a1a1a6">Maps spot is the average Google Maps position across the searches Atlas follows. Google data to Dec 14. Sample data.</p>
+</section>
+</sc-if>
+
+<sc-if value="{{ isChart }}" hint-placeholder-val="{{ false }}">
+<section aria-label="Analytics" style="border-radius: 22px; background: #2c2c2e; padding: 10px 10px 20px">
+<div class="{{ tileClass }}" style="display: grid; grid-template-columns: {{ tileCols }}; gap: 6px">
+<sc-for list="{{ tiles }}" as="t" hint-placeholder-count="3">
+<button class="p tile" onClick="{{ t.pick }}" aria-pressed="{{ t.on }}" style="border: 0; border-radius: 14px; background: {{ t.bg }}; color: #f5f5f7; font: inherit; text-align: left; padding: 14px 16px; cursor: pointer; line-height: 1.25">
+<span style="display: block; font-size: 0.9375rem; color: #d1d1d6">{{ t.label }}</span>
+<span class="num" style="display: block; margin: 2px 0; font-size: 2.125rem; font-weight: 700; letter-spacing: -0.02em">{{ t.now }}</span>
+<span style="display: block; font-size: 0.9375rem; color: {{ t.color }}">{{ t.delta }}</span>
+</button>
+</sc-for>
+</div>
+<div style="padding: 18px 12px 0">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; font-size: 0.9375rem"><span style="font-weight: 600">{{ readout }}</span><span style="display: flex; gap: 16px; color: #d1d1d6"><span><span style="display: inline-block; width: 16px; height: 3px; border-radius: 2px; background: #409cff; vertical-align: middle; margin-right: 6px"></span>Now</span><span><span style="display: inline-block; width: 16px; height: 3px; border-radius: 2px; background: #8e8e93; vertical-align: middle; margin-right: 6px"></span>Before</span></span></div>
+<div onPointerMove="{{ scrub }}" onPointerDown="{{ scrub }}" onPointerLeave="{{ unscrub }}" style="position: relative; height: 220px; margin-top: 26px; touch-action: pan-y; cursor: crosshair">
+<svg role="img" aria-label="{{ chartLabel }}" viewBox="0 0 1000 220" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible">
+<g stroke="#48484a" stroke-width="1"><path d="M0 1H1000" vector-effect="non-scaling-stroke"></path><path d="M0 110H1000" vector-effect="non-scaling-stroke"></path><path d="M0 219H1000" vector-effect="non-scaling-stroke"></path></g>
+<path d="{{ area }}" fill="#409cff" fill-opacity="0.14"></path>
+<path d="{{ before }}" fill="none" stroke="#8e8e93" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>
+<path d="{{ now }}" fill="none" stroke="#409cff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+</svg>
+<span style="position: absolute; right: 0; top: -21px; font-size: 0.8125rem; color: #a1a1a6">{{ peak }}</span>
+<sc-if value="{{ dot }}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; left: {{ dot.x }}; top: 0; bottom: 0; width: 1px; background: #8e8e93; pointer-events: none"></span>
+<span style="position: absolute; left: {{ dot.x }}; top: {{ dot.y }}; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #409cff; box-shadow: 0 0 0 3px #2c2c2e; pointer-events: none"></span>
+</sc-if>
+</div>
+<div style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 0.875rem; color: #a1a1a6"><span>{{ first }}</span><span>{{ last }}</span></div>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{ sources }}" hint-placeholder-val="{{ false }}">
+<section style="border-radius: 22px; background: #2c2c2e; padding: 20px">
+<h2 style="margin: 0 0 14px; font-size: 1.25rem; line-height: 1.25; font-weight: 700; letter-spacing: -0.015em">Where visitors came from, last 7 days</h2>
+<sc-for list="{{ sources }}" as="v" hint-placeholder-count="4">
+<div style="padding: 8px 0"><div style="display: flex; justify-content: space-between; gap: 16px"><span>{{ v.name }}</span><span style="font-weight: 600; font-variant-numeric: tabular-nums">{{ v.n }}</span></div><div aria-hidden="true" style="margin-top: 6px; height: 10px; border-radius: 5px; background: #409cff; width: {{ v.w }}"></div></div>
+</sc-for>
+</section>
+</sc-if>
+
+<sc-if value="{{ isScout }}" hint-placeholder-val="{{ false }}">
+<section aria-label="Search Console reports" class="g" style="border-radius: 22px; background: #2c2c2e; padding: 10px 20px 8px">
+<div role="group" aria-label="Report" class="list" style="display: flex; gap: 4px; margin: 0 -10px">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="6">
+<button class="p" onClick="{{ t.pick }}" aria-pressed="{{ t.on }}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: {{ t.bg }}; color: #f5f5f7; font: inherit; font-size: 0.9375rem; font-weight: 500; white-space: nowrap; cursor: pointer">{{ t.label }}</button>
+</sc-for>
+</div>
+<table class="q" style="width: 100%; border-collapse: separate; border-spacing: 0; overflow: clip; font-size: 0.9375rem">
+<thead><tr>
+<th scope="col" style="width: 40%; padding: 14px 0 10px; text-align: left; font-weight: 400; color: #a1a1a6; border-bottom: 1px solid #48484a">{{ tabHead }}</th>
+<th scope="col" style="width: 14%; padding: 14px 0 10px; text-align: right; font-weight: 400; color: #a1a1a6; border-bottom: 1px solid #48484a">Clicks</th>
+<th scope="col" style="width: 16%; padding: 14px 0 10px; text-align: right; font-weight: 400; color: #a1a1a6; border-bottom: 1px solid #48484a">Seen</th>
+<th scope="col" style="width: 14%; padding: 14px 0 10px; text-align: right; font-weight: 400; color: #a1a1a6; border-bottom: 1px solid #48484a">CTR</th>
+<th scope="col" style="width: 16%; padding: 14px 0 10px; text-align: right; font-weight: 400; color: #a1a1a6; border-bottom: 1px solid #48484a">Spot</th>
+</tr></thead>
+<tbody>
+<sc-for list="{{ report }}" as="k" hint-placeholder-count="4">
+<tr>
+<th scope="row" style="padding: 13px 8px 13px 0; text-align: left; font-weight: 500; border-bottom: 1px solid #48484a">{{ k.name }}</th>
+<td style="padding: 13px 0; text-align: right; font-variant-numeric: tabular-nums; border-bottom: 1px solid #48484a">{{ k.clicks }}</td>
+<td style="padding: 13px 0; text-align: right; font-variant-numeric: tabular-nums; border-bottom: 1px solid #48484a">{{ k.seen }}</td>
+<td style="padding: 13px 0; text-align: right; font-variant-numeric: tabular-nums; border-bottom: 1px solid #48484a">{{ k.ctr }}</td>
+<td style="padding: 13px 0; text-align: right; font-variant-numeric: tabular-nums; border-bottom: 1px solid #48484a"><span style="color: {{ k.color }}">{{ k.spot }}</span></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+<p style="margin: 4px 0 12px; font-size: 0.875rem; color: #a1a1a6">Seen means how often it showed up in Google. CTR is the share of those that got a click.</p>
+</section>
+</sc-if>
+
+<sc-if value="{{ isFixer }}" hint-placeholder-val="{{ false }}">
+<section aria-label="Website checks" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 16px">
+<sc-for list="{{ checks }}" as="c" hint-placeholder-count="4">
+<div style="border-radius: 22px; background: #2c2c2e; padding: 18px 20px"><div style="font-size: 0.9375rem; color: #d1d1d6">{{ c.label }}</div><div style="margin-top: 4px; font-size: 1.375rem; font-weight: 700; letter-spacing: -0.015em; color: {{ c.color }}">{{ c.value }}</div></div>
+</sc-for>
+</section>
+</sc-if>
+
+<sc-if value="{{ isAtlas }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section style="flex: 1 1 min(420px, 100%); min-width: 0; box-sizing: border-box; border-radius: 22px; background: #2c2c2e; padding: 20px">
+<h2 style="margin: 0; font-size: 1.25rem; line-height: 1.25; font-weight: 700; letter-spacing: -0.015em">{{ kwTitle }}</h2>
+<p style="margin: 4px 0 12px; color: #a1a1a6">Google Maps position at 25 spots around the shop</p>
+<div role="img" aria-label="{{ gridLabel }}" style="position: relative; width: 100%; max-width: 520px; margin: 0 auto; aspect-ratio: 1 / 1">
+<svg viewBox="0 0 100 100" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%"><circle cx="50" cy="50" r="40" fill="#343437" stroke="#58585c" stroke-width="0.4"></circle><circle cx="50" cy="50" r="20" fill="#3c3c40" stroke="#58585c" stroke-width="0.4"></circle></svg>
+<span class="mi" style="position: absolute; left: 60%; top: 32.7%; transform: translate(-50%, -50%); font-size: 0.8125rem; color: #d1d1d6; white-space: nowrap">2 mi</span>
+<span class="mi" style="position: absolute; left: 60%; top: 11.3%; transform: translate(-50%, -50%); font-size: 0.8125rem; color: #d1d1d6; white-space: nowrap">4 mi</span>
+<sc-for list="{{ dots }}" as="d" hint-placeholder-count="25">
+<span class="dot" style="position: absolute; left: {{ d.x }}; top: {{ d.y }}; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: {{ d.color }}; box-shadow: {{ d.ring }}; color: #1c1c1e; display: grid; place-items: center; font-weight: 700; font-variant-numeric: tabular-nums">{{ d.rank }}</span>
+</sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; margin-top: 14px; font-size: 0.9375rem">
+<sc-for list="{{ legend }}" as="l" hint-placeholder-count="3"><span style="display: inline-flex; align-items: center; gap: 8px"><span style="width: 12px; height: 12px; border-radius: 50%; background: {{ l.color }}"></span>{{ l.text }}</span></sc-for>
+</div>
+<p style="margin: 12px 0 0; text-align: center; font-size: 0.875rem; color: #a1a1a6">The white ring marks the shop. Dots are 2 miles apart, north is up.</p>
+</section>
+
+<div style="flex: 1 1 min(400px, 100%); min-width: 0; display: flex; flex-direction: column; gap: 24px">
+<section style="border-radius: 22px; background: #2c2c2e; padding: 20px 20px 8px">
+<h2 style="margin: 0; font-size: 1.25rem; line-height: 1.25; font-weight: 700; letter-spacing: -0.015em">What people search nearby</h2>
+<p style="margin: 4px 0 6px; color: #a1a1a6">Pick one to see it on the map</p>
+<table class="q" style="width: 100%; border-collapse: separate; border-spacing: 0; overflow: clip; font-size: 0.9375rem">
+<thead><tr>
+<th scope="col" style="width: 48%; padding: 10px 0; text-align: left; font-weight: 400; color: #a1a1a6; border-bottom: 1px solid #48484a">Search</th>
+<th scope="col" style="width: 22%; padding: 10px 0; text-align: right; font-weight: 400; color: #a1a1a6; border-bottom: 1px solid #48484a">A month</th>
+<th scope="col" style="width: 30%; padding: 10px 0; text-align: right; font-weight: 400; color: #a1a1a6; border-bottom: 1px solid #48484a">Avg. spot</th>
+</tr></thead>
+<tbody>
+<sc-for list="{{ words }}" as="k" hint-placeholder-count="4">
+<tr>
+<th scope="row" style="padding: 4px 8px 4px 0; text-align: left; font-weight: 500; border-bottom: 1px solid #48484a"><button class="p" onClick="{{ k.pick }}" aria-pressed="{{ k.on }}" style="min-height: 44px; padding: 6px 10px; border: 0; border-radius: 12px; background: {{ k.bg }}; color: #f5f5f7; font: inherit; text-align: left; cursor: pointer">{{ k.q }}</button></th>
+<td style="padding: 4px 0; text-align: right; font-variant-numeric: tabular-nums; border-bottom: 1px solid #48484a">{{ k.vol }}</td>
+<td style="padding: 4px 0; text-align: right; font-variant-numeric: tabular-nums; border-bottom: 1px solid #48484a"><span style="display: block; font-weight: 600">{{ k.avg }}</span><span style="display: block; font-size: 0.8125rem; color: {{ k.color }}">{{ k.move }}</span></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</section>
+<section style="border-radius: 22px; background: #2c2c2e; padding: 20px 20px 8px">
+<h2 style="margin: 0 0 6px; font-size: 1.25rem; line-height: 1.25; font-weight: 700; letter-spacing: -0.015em">Who ranks best for this search</h2>
+<table class="q" style="width: 100%; border-collapse: separate; border-spacing: 0; overflow: clip; font-size: 0.9375rem">
+<thead><tr>
+<th scope="col" style="width: 48%; padding: 10px 0; text-align: left; font-weight: 400; color: #a1a1a6; border-bottom: 1px solid #48484a">Business</th>
+<th scope="col" style="width: 22%; padding: 10px 0; text-align: right; font-weight: 400; color: #a1a1a6; border-bottom: 1px solid #48484a">Reviews</th>
+<th scope="col" style="width: 30%; padding: 10px 0; text-align: right; font-weight: 400; color: #a1a1a6; border-bottom: 1px solid #48484a">Avg. spot</th>
+</tr></thead>
+<tbody>
+<sc-for list="{{ board }}" as="b" hint-placeholder-count="4">
+<tr>
+<th scope="row" style="padding: 12px 8px 12px 0; text-align: left; font-weight: 500; border-bottom: 1px solid #48484a"><span style="color: {{ b.color }}; font-weight: {{ b.weight }}">{{ b.name }}</span></th>
+<td style="padding: 12px 0; text-align: right; font-variant-numeric: tabular-nums; border-bottom: 1px solid #48484a">{{ b.reviews }}</td>
+<td style="padding: 12px 0; text-align: right; font-variant-numeric: tabular-nums; border-bottom: 1px solid #48484a"><span style="color: {{ b.color }}; font-weight: {{ b.weight }}">{{ b.avg }}</span></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</section>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ blogs }}" hint-placeholder-val="{{ false }}">
+<section>
+<h2 style="margin: 0 0 12px; font-size: 1.5rem; line-height: 1.2; font-weight: 700; letter-spacing: -0.017em">{{ blogHead }}</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px">
+<sc-for list="{{ blogs }}" as="b" hint-placeholder-count="1">
+<article style="border-radius: 22px; background: #2c2c2e; padding: 22px 20px; display: flex; flex-wrap: wrap; gap: 20px 40px">
+<div style="flex: 2 1 300px; min-width: 0">
+<div style="font-size: 0.9375rem; color: #c3adff">{{ b.owner }}</div>
+<h3 style="margin: 4px 0 6px; font-size: 1.375rem; line-height: 1.25; font-weight: 700; letter-spacing: -0.015em">{{ b.title }}</h3>
+<p style="margin: 0; color: #d1d1d6">{{ b.why }}</p>
+<p style="margin: 10px 0 0; color: #a1a1a6">People search "{{ b.word }}" about {{ b.vol }} times a month.</p>
+<div class="act" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px">
+<sc-if value="{{ b.open }}" hint-placeholder-val="{{ true }}">
+<button class="p" onClick="{{ b.write }}" style="min-height: 44px; padding: 0 20px 0 14px; border: 0; border-radius: 22px; background: #636366; color: #fff; font: inherit; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; cursor: pointer"><svg width="26" height="26" aria-hidden="true"><use href="#penny"></use></svg>Write a draft</button>
+<button class="p" onClick="{{ b.next }}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: #48484a; color: #f5f5f7; font: inherit; font-weight: 500; cursor: pointer">Another idea</button>
+</sc-if>
+<sc-if value="{{ b.closed }}" hint-placeholder-val="{{ false }}">
+<span style="color: #30d158">✓ Penny is writing a draft</span>
+<button class="p" onClick="{{ b.undo }}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: #48484a; color: #f5f5f7; font: inherit; font-weight: 500; cursor: pointer">Undo</button>
+</sc-if>
+</div>
+</div>
+<div style="flex: 1 1 240px; min-width: 0">
+<div style="font-weight: 600">What it would cover</div>
+<ul style="margin: 8px 0 0; padding-left: 20px; color: #d1d1d6">
+<sc-for list="{{ b.points }}" as="pt" hint-placeholder-count="3"><li style="margin: 6px 0">{{ pt }}</li></sc-for>
+</ul>
+</div>
+</article>
+</sc-for>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{ showTips }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; gap: 28px 24px; align-items: flex-start">
+<section style="flex: 3 1 min(460px, 100%); min-width: 0">
+<h2 style="margin: 0 0 12px; font-size: 1.5rem; line-height: 1.2; font-weight: 700; letter-spacing: -0.017em">{{ tipHead }}</h2>
+<div style="border-radius: 22px; background: #2c2c2e; padding: 0 20px">
+<sc-if value="{{ noTips }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 22px 0; color: #30d158">✓ All clear. Nothing to approve here.</p></sc-if>
+<sc-for list="{{ tips }}" as="s" hint-placeholder-count="3">
+<article style="padding: 20px 0; border-top: {{ s.line }}; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px">
+<div style="flex: 1 1 280px; min-width: 0">
+<div style="font-size: 0.9375rem; color: {{ s.color }}">{{ s.when }}</div>
+<h3 style="margin: 2px 0 4px; font-size: 1.125rem; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em">{{ s.title }}</h3>
+<p style="margin: 0; color: #d1d1d6">{{ s.why }}</p>
+<sc-if value="{{ s.after }}" hint-placeholder-val="{{ false }}"><p style="margin: 8px 0 0; color: #a1a1a6">Now: {{ s.before }}<br><span style="color: #f5f5f7">New: {{ s.after }}</span></p></sc-if>
+<div style="display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 0.875rem; color: #a1a1a6"><svg width="28" height="28" aria-hidden="true" style="flex: none"><use href="{{ s.face }}"></use></svg>{{ s.by }}</div>
+</div>
+<sc-if value="{{ s.open }}" hint-placeholder-val="{{ true }}">
+<div class="act" style="display: flex; gap: 8px">
+<button class="p" onClick="{{ s.skip }}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: #48484a; color: #f5f5f7; font: inherit; font-weight: 500; cursor: pointer">Not now</button>
+<button class="p" onClick="{{ s.approve }}" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 22px; background: {{ s.btn }}; color: #fff; font: inherit; font-weight: 600; cursor: pointer">Approve</button>
+</div>
+</sc-if>
+<sc-if value="{{ s.closed }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 12px"><span style="color: {{ s.doneColor }}">{{ s.result }}</span><button class="p" onClick="{{ s.undo }}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: #48484a; color: #f5f5f7; font: inherit; font-weight: 500; cursor: pointer">Undo</button></div>
+</sc-if>
+</article>
+</sc-for>
+</div>
+<sc-if value="{{ moreLabel }}" hint-placeholder-val="{{ false }}"><button class="p" onClick="{{ toggleMore }}" style="margin-top: 12px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 22px; background: #3f3f42; color: #f5f5f7; font: inherit; font-weight: 500; cursor: pointer">{{ moreLabel }}</button></sc-if>
+<p style="margin: 10px 4px 0; font-size: 0.875rem; color: #a1a1a6">Approving only prepares a draft. Nothing goes live until you publish it.</p>
+</section>
+
+<sc-if value="{{ hasSearches }}" hint-placeholder-val="{{ false }}">
+<section style="flex: 2 1 min(340px, 100%); min-width: 0">
+<h2 style="margin: 0 0 12px; font-size: 1.5rem; line-height: 1.2; font-weight: 700; letter-spacing: -0.017em">Top searches</h2>
+<div style="border-radius: 22px; background: #2c2c2e; padding: 6px 20px">
+<table class="q" style="width: 100%; border-collapse: separate; border-spacing: 0; overflow: clip; font-size: 0.9375rem">
+<thead><tr>
+<th scope="col" style="width: 58%; padding: 12px 0; text-align: left; font-weight: 400; color: #a1a1a6; border-bottom: 1px solid #48484a">Last 7 days</th>
+<th scope="col" style="width: 20%; padding: 12px 0; text-align: right; font-weight: 400; color: #a1a1a6; border-bottom: 1px solid #48484a">Clicks</th>
+<th scope="col" style="width: 22%; padding: 12px 0; text-align: right; font-weight: 400; color: #a1a1a6; border-bottom: 1px solid #48484a">Position</th>
+</tr></thead>
+<tbody>
+<sc-for list="{{ searches }}" as="k" hint-placeholder-count="4">
+<tr>
+<th scope="row" style="padding: 14px 8px 14px 0; text-align: left; font-weight: 500; border-bottom: 1px solid #48484a">{{ k.q }}<sc-if value="{{ k.owner }}" hint-placeholder-val="{{ false }}"><span style="display: block; font-size: 0.8125rem; font-weight: 400; color: #a1a1a6">{{ k.owner }}</span></sc-if></th>
+<td style="padding: 14px 0; text-align: right; font-variant-numeric: tabular-nums; border-bottom: 1px solid #48484a">{{ k.clicks }}</td>
+<td style="padding: 14px 0; text-align: right; font-variant-numeric: tabular-nums; border-bottom: 1px solid #48484a"><span style="color: {{ k.color }}">{{ k.pos }}</span></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<p style="margin: 10px 4px 0; font-size: 0.875rem; color: #a1a1a6">Positions 1 to 10 are usually on page one.</p>
+</section>
+</sc-if>
+</div>
+</sc-if>
+</div>
+</main>
+<sc-if value="{{ isSignin }}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; inset: 0; z-index: 20; overflow-y: auto; background: #161617; display: flex; box-sizing: border-box; padding: 40px 20px">
+<form onSubmit="{{ signIn }}" style="margin: auto; width: 100%; max-width: 400px; text-align: center">
+<div aria-hidden="true" style="display: flex; justify-content: center; gap: 10px"><svg width="54" height="54"><use href="#scout"></use></svg><svg width="54" height="54"><use href="#pulse"></use></svg><svg width="54" height="54"><use href="#atlas"></use></svg><svg width="54" height="54"><use href="#penny"></use></svg><svg width="54" height="54"><use href="#fixer"></use></svg></div>
+<h1 style="margin: 26px 0 6px; font-size: 2.25rem; line-height: 1.1; font-weight: 700; letter-spacing: -0.022em">Your SEO team</h1>
+<p style="margin: 0 0 26px; font-size: 1.0625rem; color: #a1a1a6">Sign in to see how your clients are doing.</p>
+<label for="pw" style="display: block; margin-bottom: 6px; text-align: left; font-size: 0.9375rem; color: #d1d1d6">Password</label>
+<input id="pw" type="password" autocomplete="current-password" style="width: 100%; box-sizing: border-box; height: 50px; padding: 0 16px; border: 1px solid #77777c; border-radius: 14px; background: #2c2c2e; color: #f5f5f7; font: inherit">
+<button class="p" type="submit" style="width: 100%; height: 50px; margin-top: 14px; border: 0; border-radius: 25px; background: #0071e3; color: #fff; font: inherit; font-weight: 600; cursor: pointer">Sign in</button>
+</form>
+</div>
+</sc-if>
+
+<sc-if value="{{ adding }}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; inset: 0; z-index: 10; box-sizing: border-box; padding: 72px 16px 24px; overflow-y: auto; background: rgba(0,0,0,0.6)">
+<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="add-title" onKeyDown="{{ addKey }}" style="max-width: 560px; margin: 0 auto; box-sizing: border-box; border-radius: 26px; background: #2c2c2e; box-shadow: 0 30px 80px rgba(0,0,0,0.55); padding: 26px 24px 24px">
+<h2 id="add-title" style="margin: 0; font-size: 1.625rem; line-height: 1.2; font-weight: 700; letter-spacing: -0.018em">Add a client</h2>
+<p style="margin: 6px 0 18px; color: #a1a1a6">These websites are in your Google account and not in your dashboard yet.</p>
+<div role="radiogroup" aria-label="Website" style="display: flex; flex-direction: column; gap: 4px; margin: 0 -8px">
+<sc-for list="{{ found }}" as="f" hint-placeholder-count="4">
+<label style="position: relative; display: flex; align-items: center; gap: 14px; min-height: 60px; box-sizing: border-box; padding: 8px 12px; border-radius: 14px; background: {{ f.bg }}; cursor: pointer">
+<span style="flex: none; width: 42px; height: 42px"><sc-if value="{{ f.ref }}" hint-placeholder-val="{{ true }}"><svg width="42" height="42" aria-hidden="true" style="display: block"><use href="{{ f.ref }}"></use></svg></sc-if></span>
+<span style="flex: 1; min-width: 0; line-height: 1.3"><span style="display: block; font-weight: 600">{{ f.name }}</span><span style="display: block; font-size: 0.9375rem; color: #a1a1a6; overflow-wrap: anywhere">{{ f.site }}</span></span>
+<input type="radio" name="add-site" checked="{{ f.on }}" onChange="{{ f.pick }}" style="flex: none; width: 22px; height: 22px; margin: 0; accent-color: #0a84ff">
+</label>
+</sc-for>
+</div>
+<div style="display: grid; gap: 14px; margin-top: 18px">
+<label for="add-sc" style="display: block"><span style="display: block; margin-bottom: 6px; font-size: 0.9375rem; color: #d1d1d6">Google Search Console</span><span style="position: relative; display: block; max-width: 100%"><select id="add-sc" value="{{ addSc }}" onChange="{{ setSc }}" style="appearance: none; -webkit-appearance: none; width: 100%; min-height: 46px; box-sizing: border-box; padding: 0 46px 0 14px; border: 1px solid #77777c; border-radius: 12px; background: #1c1c1e; color: #f5f5f7; font: inherit; color-scheme: dark"><sc-for list="{{ scList }}" as="o" hint-placeholder-count="3"><option value="{{ o }}">{{ o }}</option></sc-for></select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d1d1d6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: 18px; top: 50%; margin-top: -8px; pointer-events: none"><path d="m6 9 6 6 6-6"></path></svg></span></label>
+<label for="add-ga" style="display: block"><span style="display: block; margin-bottom: 6px; font-size: 0.9375rem; color: #d1d1d6">Google Analytics</span><span style="position: relative; display: block; max-width: 100%"><select id="add-ga" value="{{ addGa }}" onChange="{{ setGa }}" style="appearance: none; -webkit-appearance: none; width: 100%; min-height: 46px; box-sizing: border-box; padding: 0 46px 0 14px; border: 1px solid #77777c; border-radius: 12px; background: #1c1c1e; color: #f5f5f7; font: inherit; color-scheme: dark"><sc-for list="{{ gaList }}" as="o" hint-placeholder-count="3"><option value="{{ o }}">{{ o }}</option></sc-for></select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d1d1d6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: 18px; top: 50%; margin-top: -8px; pointer-events: none"><path d="m6 9 6 6 6-6"></path></svg></span></label>
+</div>
+<p style="margin: 12px 0 0; min-height: 1.45em; font-size: 0.9375rem; color: {{ addColor }}">{{ addNote }}</p>
+<div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px">
+<button class="p" onClick="{{ closeAdd }}" style="min-height: 46px; padding: 0 20px; border: 0; border-radius: 23px; background: #48484a; color: #f5f5f7; font: inherit; font-weight: 500; cursor: pointer">Cancel</button>
+<button class="p" onClick="{{ confirmAdd }}" style="min-height: 46px; padding: 0 22px; border: 0; border-radius: 23px; background: #0071e3; color: #fff; font: inherit; font-weight: 600; cursor: pointer">Add client</button>
+</div>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["signin","dashboard","add","setup","drafts","blog","settings","sunny","scout","pulse","atlas","penny","fixer"],"default":"dashboard"},"$preview":{"width":1440,"height":1745}}'>
+const RED = '#ff7a72', GREEN = '#30d158', AMBER = '#ffb340', GREY = '#a1a1a6';
+const LINE = '1px solid #48484a';
+const SITES = {
+  riverside: { name: 'Riverside Auto', status: 'Needs you', color: RED, slope: -0.9,
+    summary: 'Google clicks are down this week because the brake repair page is hidden from search.',
+    data: { clicks: [[42, 61], [215, 232], [702, 648]], visitors: [[118, 150], [560, 585], [1810, 1720]], leads: [[5, 5], [21, 20], [66, 61]] },
+    searches: [['riverside auto', 18, 1], ['oil change jacksonville', 9, 8], ['brake repair jacksonville', 4, 31, RED], ['auto shop near me', 3, 14]],
+    tips: [
+      { id: 'r1', who: ['fixer'], when: 'Fix now', color: RED, title: 'Let Google show the brake repair page again', why: 'A hidden "noindex" setting took it out of search. It lost 15 of its 19 weekly clicks.', by: 'Found by Fixer' },
+      { id: 'ra', who: ['atlas'], when: 'Quick win', color: AMBER, title: 'Add brake repair to the Google Business services list', why: 'Riverside drops out of the top 10 on the west side for "brake repair near me", and the service is not on the profile.', by: 'Found by Atlas' },
+      { id: 'r2', who: ['scout', 'penny'], when: 'Quick win', color: AMBER, title: 'Give the oil change page a clearer title', why: 'People saw it 410 times this week, but only 9 clicked.', before: 'Services 2', after: 'Oil Change in Jacksonville | Riverside Auto', by: 'Found by Scout, written by Penny' },
+      { id: 'r3', who: ['fixer'], when: 'When you have time', color: GREY, title: 'Shrink 3 large photos on the home page', why: 'The page takes 5.1 seconds to load on a phone.', by: 'Found by Fixer' }
+    ] },
+  palm: { name: 'Palm Donuts', status: 'Quick win', color: AMBER, slope: 0.35,
+    summary: 'Clicks, visitors and calls are up, and one search is close to page one.',
+    data: { clicks: [[64, 60], [248, 226], [735, 610]], visitors: [[171, 160], [660, 618], [1980, 1742]], leads: [[9, 7], [33, 29], [98, 84]] },
+    searches: [['palm donuts', 31, 1], ['donuts near me', 14, 7], ['fresh donuts jacksonville', 8, 5], ['custom donuts near me', 2, 11, AMBER]],
+    tips: [
+      { id: 'p1', who: ['scout', 'penny'], when: 'Quick win', color: AMBER, title: 'Add a custom orders page', why: 'The site is at position 11 for "custom donuts near me", just off page one. Nothing on it answers that search yet.', by: 'Found by Scout, written by Penny' },
+      { id: 'pa', who: ['atlas'], when: 'Quick win', color: AMBER, title: 'Ask regular customers for a Google review', why: 'Golden Ring Donuts leads "donuts near me" with 212 reviews. Palm has 96.', by: 'Found by Atlas' },
+      { id: 'p2', who: ['pulse'], when: 'When you have time', color: GREY, title: 'Move the order button to the top on phones', why: 'Most visitors use a phone, and the button sits below the full menu.', by: 'Found by Pulse' }
+    ] },
+  oakleaf: { name: 'Oakleaf Landscaping', status: 'All good', color: GREEN, slope: 0.3,
+    summary: 'Clicks and visitors are up a little. Nothing needs you today.',
+    data: { clicks: [[38, 35], [146, 131], [421, 338]], visitors: [[96, 90], [372, 350], [1105, 960]], leads: [[4, 4], [15, 14], [44, 38]] },
+    searches: [['oakleaf landscaping', 15, 1], ['landscaper jacksonville', 10, 6], ['sod installation', 5, 9], ['paver patio jacksonville', 2, 18]],
+    tips: [
+      { id: 'o1', who: ['scout'], when: 'When you have time', color: GREY, title: 'Link to the patio page from the home page', why: 'No other page links to it, so visitors and Google rarely find it.', by: 'Found by Scout' },
+      { id: 'oa', who: ['atlas'], when: 'When you have time', color: GREY, title: 'Post 3 finished patio jobs on the Google profile', why: 'Oakleaf ranks lowest for "paver patio", and the profile has no patio photos.', by: 'Found by Atlas' }
+    ] }
+};
+const IDS = Object.keys(SITES);
+const AGENTS = {
+  sunny: ['Sunny', 'Overview', 'sunny'], scout: ['Scout', 'Google searches', 'scout'], pulse: ['Pulse', 'Website visitors', 'pulse'],
+  atlas: ['Atlas', 'Local rankings', 'atlas'], penny: ['Penny', 'Titles and pages', 'penny'], fixer: ['Fixer', 'Website problems', 'fixer']
+};
+const GSC = {
+  riverside: { says: 'Riverside was seen less this week, and the brake repair page fell to position 31.',
+    seen: [[2140, 2480], [9300, 9050], [33100, 29400]], spot: [[13.4, 11], [12.2, 12.6], [12.5, 14.1]],
+    queries: [['riverside auto', 18, 62, 1], ['oil change jacksonville', 9, 410, 8], ['brake repair jacksonville', 4, 380, 31], ['auto shop near me', 3, 290, 14]],
+    pages: [['Home', 22, 900, 9], ['/oil-change', 11, 520, 8], ['/contact', 5, 310, 6], ['/brake-repair', 4, 410, 31]],
+    countries: [['United States', 41, 2080, 13], ['Canada', 1, 34, 22], ['India', 0, 26, 41]],
+    devices: [['Phone', 29, 1430, 14], ['Computer', 12, 650, 12], ['Tablet', 1, 60, 15]],
+    looks: [['Review stars', 9, 420, 8], ['Translated result', 0, 14, 38]] },
+  palm: { says: 'Palm was seen 760 times for "donuts near me", but only 14 people clicked.',
+    seen: [[3050, 2870], [11900, 10800], [36200, 30100]], spot: [[9.1, 9.6], [9.4, 10.2], [10.1, 12.3]],
+    queries: [['palm donuts', 31, 88, 1], ['donuts near me', 14, 760, 7], ['fresh donuts jacksonville', 8, 190, 5], ['custom donuts near me', 2, 320, 11]],
+    pages: [['Home', 38, 1700, 8], ['/menu', 17, 820, 7], ['/catering', 6, 330, 12], ['/visit', 3, 200, 5]],
+    countries: [['United States', 62, 2960, 9], ['Canada', 2, 61, 19], ['United Kingdom', 0, 29, 33]],
+    devices: [['Phone', 49, 2300, 9], ['Computer', 14, 690, 10], ['Tablet', 1, 60, 11]],
+    looks: [['Review stars', 16, 610, 6], ['Product result', 5, 240, 9]] },
+  oakleaf: { says: 'A steady week. The patio page is seen, but people rarely click it.',
+    seen: [[1120, 1060], [4450, 4080], [13600, 11100]], spot: [[10.3, 10.6], [10.5, 11.2], [11, 13.4]],
+    queries: [['oakleaf landscaping', 15, 40, 1], ['landscaper jacksonville', 10, 240, 6], ['sod installation', 5, 150, 9], ['paver patio jacksonville', 2, 130, 18]],
+    pages: [['Home', 21, 520, 8], ['/sod', 8, 260, 9], ['/contact', 6, 150, 5], ['/patio', 3, 190, 18]],
+    countries: [['United States', 38, 1098, 10], ['Canada', 0, 22, 27]],
+    devices: [['Phone', 24, 700, 10], ['Computer', 13, 390, 11], ['Tablet', 1, 30, 12]],
+    looks: [['Review stars', 7, 210, 7], ['Translated result', 0, 8, 44]] }
+};
+const TABS = [['queries', 'Queries', 'Search'], ['pages', 'Pages', 'Page'], ['countries', 'Countries', 'Country'], ['devices', 'Devices', 'Device'], ['looks', 'Search appearance', 'How it looked'], ['days', 'Days', 'Day']];
+const GMETRICS = [['clicks', 'Clicks'], ['seen', 'Times seen'], ['ctr', 'Click rate (CTR)'], ['spot', 'Average position']];
+const BLOGS = {
+  riverside: [['How to Tell If Your Brakes Need Replacing', 'brakes squeaking when stopping', '1,600', 'It leads readers to the brake repair page, which needs help right now. None of the top 3 shops nearby covers it.', ['The 5 sounds and what each one means', 'How long brake pads last', 'What a brake check includes', 'Link to book a brake repair']],
+    ['How Often to Change Your Oil in Florida Heat', 'how often to change oil', '2,400', 'The oil change page is already at position 8, so a helpful article can lift it.', ['What heat does to oil', 'Miles or months, which comes first', 'Signs you waited too long']]],
+  palm: [['How Many Donuts to Order for 10, 20 or 50 People', 'how many donuts for 20 people', '590', 'People who search this are planning an order, and it leads to the custom orders page.', ['A simple table by group size', 'A good mix of flavors', 'How far ahead to order', 'Link to custom orders']],
+    ['Cake Donut or Yeast Donut: What Is the Difference?', 'cake donut vs yeast donut', '1,300', 'An easy question that the nearby shops do not answer.', ['How each one is made', 'Taste and texture', 'Which ones Palm makes every morning']]],
+  oakleaf: [['When to Lay Sod in North Florida', 'when to lay sod in florida', '720', 'Oakleaf already ranks for sod installation, and this catches people a step earlier.', ['The best months, and the ones to avoid', 'Getting the ground ready', 'Watering in the first 3 weeks', 'Link to a free quote']],
+    ['Pavers or Concrete: Which Patio Lasts Longer?', 'pavers vs concrete patio', '1,000', 'It sends readers to the patio page, which is seen but rarely clicked.', ['Cost over 10 years', 'Cracks, weeds and repairs', 'Photos of finished Oakleaf patios']]]
+};
+// websites in the Google account that are not clients yet: name, website, Search Console site, Analytics property
+const FOUND = [
+  ['Harbor Plumbing', 'harborplumbing.example', 'harborplumbing.example (whole domain)', 'Harbor Plumbing website'],
+  ['Southbank Barbers', 'southbankbarbers.example', 'southbankbarbers.example (whole domain)', 'Southbank Barbers 2026'],
+  ['Coastal Pest Control', 'coastalpest.example', 'www.coastalpest.example', 'Not connected'],
+  ['Fifth Street Gym', 'fifthstreetgym.example', 'https://fifthstreetgym.example/', 'Fifth Street Gym']
+];
+const DRAFTS = [
+  { id: 'd1', shop: 'riverside', face: 'fixer', by: 'Riverside Auto. Prepared by Fixer', title: 'Show the brake repair page on Google again', kind: 'Website fix', note: 'This removes one hidden setting called "noindex". Google usually needs a few days to bring a page back.',
+    result: { url: 'riversideauto.example › brake-repair', oldTitle: 'Not shown on Google', oldColor: '#ff7a72', oldText: 'The page tells Google to leave it out.', newTitle: 'Brake Repair in Jacksonville | Riverside Auto', newText: 'Brake pads, rotors and checks at our shop in Jacksonville. Call or book online.' } },
+  { id: 'd2', shop: 'riverside', face: 'penny', by: 'Riverside Auto. Written by Penny', title: 'A clearer title for the oil change page', kind: 'New title', note: 'People saw this page 410 times this week, but only 9 clicked. "Services 2" does not tell them what it is.',
+    result: { url: 'riversideauto.example › oil-change', oldTitle: 'Services 2', oldColor: '#8ab4f8', oldText: 'Welcome to our services page.', newTitle: 'Oil Change in Jacksonville | Riverside Auto', newText: 'Regular and synthetic oil changes for most cars. See prices and book a time.' } },
+  { id: 'd3', shop: 'palm', face: 'penny', by: 'Palm Donuts. Written by Penny', title: 'How Many Donuts to Order for 10, 20 or 50 People', kind: 'Blog post', post: true }
+];
+const CHECKS = { riverside: [1, 5.1], palm: [0, 2.2], oakleaf: [0, 1.9] };
+const SOURCES = { riverside: [['Google search', 44], ['Google Maps', 31], ['Typed the address', 27], ['Facebook', 16]], palm: [['Google search', 66], ['Google Maps', 52], ['Typed the address', 30], ['Instagram', 23]], oakleaf: [['Google search', 40], ['Typed the address', 25], ['Google Maps', 22], ['Facebook', 9]] };
+// search, searches a month, spot at the shop, drop per 2 miles, west and north lean, change since last week, rivals' average spots
+const LOCAL = {
+  riverside: { reviews: 64, rivals: [['Bayline Motors', 188], ['Northgate Auto Care', 131], ['Mill Road Garage', 75]], words: [
+    ['brake repair near me', 1900, 3, 2.6, 1.9, 0, -4.1, [2.1, 3.4, 8.7]], ['auto repair near me', 5400, 1, 1.8, 0.6, 0.2, 0.6, [2.4, 4.9, 6.8]],
+    ['oil change near me', 3600, 2, 2.1, 0.4, -0.5, 0.3, [1.8, 5.2, 9.1]], ['check engine light', 720, 1, 0.9, 0, 0.3, 0, [3.6, 4.4, 7.5]]] },
+  palm: { reviews: 96, rivals: [['Golden Ring Donuts', 212], ['Corner Oven Bakery', 154], ['Dawn Street Coffee', 88]], words: [
+    ['donuts near me', 8100, 1, 2.2, -0.4, 0.6, 0.8, [1.9, 4.6, 7.2]], ['coffee and donuts', 1300, 2, 1.7, 0.2, 0.2, 0.4, [2.6, 5.1, 3.8]],
+    ['custom donuts near me', 480, 6, 2.4, 0.5, -0.8, 1.2, [2.2, 3.1, 12.4]], ['donut catering', 390, 4, 2.0, 0, 0.5, -0.5, [1.7, 5.8, 14.3]]] },
+  oakleaf: { reviews: 118, rivals: [['Tidewater Lawns', 143], ['Palmetto Yard Co', 97], ['Stone and Sod', 61]], words: [
+    ['landscaper near me', 2900, 1, 1.1, 0.2, 0, 0.5, [3.2, 4.8, 6.6]], ['lawn care', 4400, 2, 1.5, 0, 0.4, 0.2, [1.9, 3.7, 10.2]],
+    ['sod installation', 880, 1, 1.4, -0.3, 0.2, 0, [4.1, 6.9, 2.8]], ['paver patio', 720, 7, 2.3, 0.6, 0.6, -0.4, [5.5, 9.3, 1.8]]] }
+};
+const grid = (w) => {
+  const out = [];
+  for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) {
+    const wobble = x || y ? Math.sin(x * 2.3 + y * 1.7 + w[2]) * 0.9 : 0;
+    out.push({ x, y, rank: Math.max(1, Math.round(w[2] + w[3] * Math.hypot(x, y) - w[4] * x * 1.2 + w[5] * y + wobble)) });
+  }
+  return out;
+};
+const mean = (g) => g.reduce((t, d) => t + d.rank, 0) / g.length;
+const tone = (k) => k <= 3 ? GREEN : k <= 10 ? AMBER : RED;
+const SENT = { yes: ['✓ Published to the website', GREEN], no: ['Discarded', GREY], change: ['Being changed', '#7cb8ff'] };
+// a client's own logo; a client that is not listed here shows only its name
+const LOGO = { riverside: '#logo-riverside', palm: '#logo-palm', n0: '#logo-n0' };
+const HOME = ['dashboard', 'setup', 'drafts', 'settings', 'signin'];
+const METRICS = [['clicks', 'Google clicks'], ['visitors', 'Visitors'], ['leads', 'Calls and forms']];
+const RANGES = [{ label: '7 days', n: 7, step: 1 }, { label: '28 days', n: 28, step: 1 }, { label: '3 months', n: 13, step: 7 }];
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { view: props.start && props.start !== 'add' ? (props.start === 'blog' ? 'drafts' : props.start) : 'dashboard', add: props.start === 'add' ? { i: 0, sc: FOUND[0][2], ga: FOUND[0][3] } : null, added: props.start === 'setup' ? [{ i: 0, sc: FOUND[0][2], ga: FOUND[0][3] }] : [], fresh: 0, open: props.start === 'blog' ? 'd3' : 'd2', sent: {}, asking: false, change: '', set: { time: '7:00 AM', day: 'Monday', discord: true, email: false, blog: true }, range: 0, metric: 'clicks', done: {}, at: null, frame: 0, shop: 'riverside', word: 0, more: false, gm: 'clicks', tab: 'queries', idea: {}, asked: {} };
+    this.live = null;
+  }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); }
+  series(total, n, slope, seed) {
+    const w = [];
+    for (let i = 0; i < n; i++) w.push(Math.max(0.2, 1 + 0.28 * Math.sin(i * 1.9 + seed) + slope * (i / (n - 1) - 0.5)));
+    const sum = w.reduce((a, b) => a + b, 0);
+    const raw = w.map((x) => x / sum * total), out = raw.map(Math.floor);
+    let left = total - out.reduce((a, b) => a + b, 0);
+    raw.map((x, i) => [x - out[i], i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (left > 0) { out[i]++; left--; } });
+    return out;
+  }
+  chart(s) {
+    if (s.view === 'scout') {
+      const g = GSC[s.shop], base = { ...s, view: 'sunny' }, N = RANGES[s.range].n;
+      const clicks = this.chart({ ...base, metric: 'clicks' });
+      if (s.gm === 'clicks') return clicks;
+      const seen = this.chart({ ...base, metric: 'seen' });
+      if (s.gm === 'seen') return seen;
+      const [now, was] = g.spot[s.range], wave = (v, k) => Array.from({ length: N }, (_, i) => Math.round((v + Math.sin(i * 1.9 + k) * 0.9) * 10) / 10);
+      const rate = (c, v) => c.map((x, i) => v[i] ? Math.round(x / v[i] * 1000) / 10 : 0);
+      const a = s.gm === 'ctr' ? rate(clicks.a, seen.a) : wave(now, 1), b = s.gm === 'ctr' ? rate(clicks.b, seen.b) : wave(was, 2);
+      const max = Math.ceil(Math.max(...a, ...b) / (s.gm === 'ctr' ? 1 : 5)) * (s.gm === 'ctr' ? 1 : 5);
+      return { a, b, max, n: N, top: s.gm === 'ctr' ? max + '%' : 'Position 1', goal: a.concat(b).map((v) => s.gm === 'ctr' ? v / max : 1 - (v - 1) / (max - 1)) };
+    }
+    if (HOME.includes(s.view)) return null;
+    const site = SITES[s.shop];
+    const { n } = RANGES[s.range], all = s.metric === 'seen' ? GSC[s.shop].seen : site.data[s.metric], [, was] = all[s.range];
+    const seed = IDS.indexOf(s.shop) * 2 + s.metric.length;
+    const d = all, sum = (xs) => xs.reduce((x, y) => x + y, 0);
+    const week = this.series(d[0][0], 7, site.slope, seed), prior = this.series(d[0][1], 7, 0.1, seed + 1);
+    const month = this.series(d[1][0] - d[0][0] - d[0][1], 14, 0.1, seed + 2).concat(prior, week);
+    const a = s.range === 0 ? week : s.range === 1 ? month
+      : this.series(d[2][0] - d[1][0], 9, 0.2, seed + 3).concat([0, 7, 14, 21].map((i) => sum(month.slice(i, i + 7))));
+    const b = s.range === 0 ? prior : this.series(was, n, 0.1, seed + 4);
+    const top = Math.max(...a, ...b), unit = top > 1000 ? 500 : top > 100 ? 50 : top > 20 ? 10 : top > 5 ? 5 : 2;
+    const max = Math.ceil(top / unit) * unit;
+    return { a, b, max, n, goal: a.concat(b).map((v) => v / max) };
+  }
+  go(change) {
+    const old = this.chart(this.state), c = this.chart({ ...this.state, ...change });
+    cancelAnimationFrame(this.raf);
+    const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const from = this.live || (old && { x: old.goal.slice(), v: old.goal.map(() => 0) });
+    const move = c && from && !still && from.x.length === c.goal.length;
+    this.live = move ? from : null;
+    this.setState({ ...change, at: null });
+    if (!move) return;
+    let t0 = performance.now();
+    const k = 2 * Math.PI / 0.36;
+    const tick = (t) => {
+      const l = this.live;
+      if (!l) return;
+      const dt = Math.max(0, Math.min(0.032, (t - t0) / 1000)) / 4;
+      t0 = t;
+      let far = 0;
+      for (let h = 0; h < 4; h++) l.x.forEach((x, i) => {
+        l.v[i] += (k * k * (c.goal[i] - x) - 2 * k * l.v[i]) * dt;
+        l.x[i] = x + l.v[i] * dt;
+      });
+      l.x.forEach((x, i) => { far = Math.max(far, Math.abs(c.goal[i] - x) + Math.abs(l.v[i]) / 20); });
+      if (far < 0.002) this.live = null; else this.raf = requestAnimationFrame(tick);
+      this.setState((p) => ({ frame: p.frame + 1 }));
+    };
+    this.raf = requestAnimationFrame(tick);
+  }
+  renderVals() {
+    const s = this.state, R = RANGES[s.range], mine = SITES[s.shop], site = ['sunny', 'pulse'].includes(s.view) ? mine : null;
+    const day = (back) => new Date(Date.UTC(2026, 11, 14 - back)).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+    const path = (xs, w, h) => xs.map((v, i) => (i ? 'L' : 'M') + (i / (xs.length - 1) * w).toFixed(1) + ' ' + ((1 - v) * h).toFixed(1)).join('');
+    const tip = (t, i, owner) => {
+      const d = s.done[t.id], set = (v) => () => this.setState((p) => ({ done: { ...p.done, [t.id]: v } }));
+      return { ...t, by: owner ? owner + '. ' + t.by : t.by, line: i ? LINE : '0', open: !d, closed: !!d,
+        btn: i === 0 ? '#0071e3' : '#636366',
+        result: d === 'yes' ? '✓ Preparing a draft' : 'Skipped', doneColor: d === 'yes' ? GREEN : GREY,
+        approve: set('yes'), skip: set('no'), undo: set(null) };
+    };
+    const all = ['Fix now', 'Quick win', 'When you have time'].flatMap((w) => IDS.flatMap((id) => SITES[id].tips.filter((t) => t.when === w).map((t) => [t, SITES[id].name])));
+    const dash = s.view === 'dashboard', name = mine.name, own = mine.tips, wait = (id) => SITES[id].tips.filter((t) => !s.done[t.id]).length;
+    let list = dash ? all : s.view === 'sunny' ? own.map((t) => [t]) : own.filter((t) => t.who.includes(s.view)).map((t) => [t]);
+    const extra = dash ? list.length - 5 : 0;
+    if (extra > 0 && !s.more) list = list.slice(0, 5);
+    const fmt = (v) => v.toLocaleString('en-US');
+    const cmp = (n, w) => ({ now: fmt(n), move: n === w ? 'No change' : (n > w ? '↑ from ' : '↓ from ') + fmt(w), color: n === w ? GREY : n > w ? GREEN : RED });
+    const [hid, load] = CHECKS[s.shop], [vNow, vWas] = mine.data.visitors[0], drafts = own.filter((t) => t.who.includes('penny')).length;
+    const left = DRAFTS.filter((d) => !s.sent[d.id]).length;
+    const says = {
+      dashboard: 'Riverside Auto needs you today. Palm Donuts has a quick win, and Oakleaf Landscaping is fine.',
+      sunny: mine.summary, scout: GSC[s.shop].says,
+      pulse: fmt(vNow) + ' people visited this week, ' + (vNow > vWas ? 'up' : 'down') + ' from ' + fmt(vWas) + '. Google search brought the most.',
+      penny: drafts ? 'One draft and a new blog idea are ready for you to read.' : 'A new blog idea is ready for you to read.',
+      drafts: left ? (left === 1 ? 'One draft is' : left + ' drafts are') + ' ready to read. Nothing is live yet.' : 'You have read everything.',
+      settings: 'Choose when the team works and where the report goes.', signin: '',
+      setup: 'The team is reading the last 3 months now. The first report is ready tomorrow at 7:00 AM.',
+      fixer: hid ? 'One page is hidden from Google, and the home page loads slowly.' : 'The website is healthy. I found nothing to fix.'
+    };
+    const row = (id, title, sub) => ({ name: title, sub, color: GREY, ref: '#' + id, on: s.view === id, bg: s.view === id ? '#3f3f42' : 'transparent', open: () => this.go({ view: id, metric: id === 'pulse' ? 'visitors' : 'clicks' }) });
+    const pick = (id) => () => this.go({ shop: id, word: 0, view: HOME.includes(s.view) ? 'sunny' : s.view });
+    const spot = (id) => { const w = LOCAL[id].words; return (w.reduce((t, k) => t + mean(grid(k)), 0) / w.length).toFixed(1); };
+    const total = (m) => IDS.reduce((t, id) => { const [n, w] = SITES[id].data[m][s.range]; return [t[0] + n, t[1] + w]; }, [0, 0]);
+    const waiting = IDS.reduce((t, id) => t + wait(id), 0);
+    const out = {
+      isDash: dash, isSunny: s.view === 'sunny', isAtlas: s.view === 'atlas', isFixer: s.view === 'fixer', isScout: s.view === 'scout',
+      hasSearches: s.view === 'sunny', isChart: ['sunny', 'pulse', 'scout'].includes(s.view),
+      showRange: ['dashboard', 'sunny', 'pulse', 'scout'].includes(s.view),
+      barTitle: s.view === 'setup' ? 'Setting up' : s.view === 'settings' ? 'Your dashboard' : s.view === 'drafts' ? 'Thursday, December 17' : s.view === 'atlas' ? 'Checked Monday, December 14' : ['dashboard', 'penny', 'fixer'].includes(s.view) ? 'Thursday, December 17' : 'Compared with the period before',
+      hero: dash ? '#sunny' : s.view === 'signin' ? '#settings' : s.view === 'setup' ? LOGO['n' + s.fresh] : '#' + s.view, title: dash ? 'Good morning, Ali' : s.view === 'setup' ? FOUND[s.fresh][0] : s.view === 'drafts' ? 'Drafts' : HOME.includes(s.view) ? 'Settings' : s.view === 'sunny' ? name : AGENTS[s.view][0], summary: says[s.view],
+      toAtlas: () => this.go({ view: 'atlas', word: 0 }),
+      showTips: dash || !HOME.includes(s.view),
+      client: HOME.includes(s.view) ? null : { name, status: mine.status, color: mine.color, label: 'Team for ' + name },
+      rail: [{ name: 'Dashboard', label: 'Dashboard, all clients', ref: '#dash', on: dash, open: () => this.go({ view: 'dashboard' }) }, { name: 'Drafts', label: 'Drafts, ' + left + ' to read', ref: '#drafts', on: s.view === 'drafts', badge: left || '', open: () => this.go({ view: 'drafts' }) }]
+        .concat(IDS.map((id) => ({ name: SITES[id].name.split(' ')[0], label: SITES[id].name + ', ' + SITES[id].status, ref: LOGO[id], on: !HOME.includes(s.view) && s.shop === id, badge: SITES[id].status === 'Needs you' ? '!' : '', open: pick(id) })))
+        .concat(s.added.map((a) => ({ name: FOUND[a.i][0].split(' ')[0], label: FOUND[a.i][0] + ', setting up', ref: LOGO['n' + a.i], on: s.view === 'setup' && s.fresh === a.i, open: () => this.go({ view: 'setup', fresh: a.i }) })))
+        .map((n) => ({ ...n, pad: n.ref ? '0' : '14px 4px', bg: n.on ? '#3f3f42' : 'transparent', color: n.on ? '#f5f5f7' : '#a1a1a6' })),
+      team: Object.keys(AGENTS).map((id) => row(id, AGENTS[id][0], AGENTS[id][1])),
+      ranges: RANGES.map((r, i) => ({ label: r.label, on: i === s.range, bg: i === s.range ? '#636366' : 'transparent', pick: () => this.go({ range: i }) })),
+      totals: METRICS.map(([m, label]) => ({ label, ...cmp(...total(m)) })).concat({ label: 'Waiting for your OK', now: waiting, move: waiting ? 'Suggestions to read' : 'All done', color: GREY }),
+      rows: IDS.map((id) => { const d = SITES[id].data; return { name: SITES[id].name, status: SITES[id].status, color: SITES[id].color, ref: LOGO[id], clicks: cmp(...d.clicks[s.range]), visitors: cmp(...d.visitors[s.range]), leads: cmp(...d.leads[s.range]), spot: spot(id), wait: wait(id), open: pick(id) }; })
+        .concat(s.added.map((a) => { const none = { now: '-', move: 'Tomorrow', color: GREY }; return { name: FOUND[a.i][0], status: 'Setting up', color: GREY, ref: LOGO['n' + a.i], clicks: none, visitors: none, leads: none, spot: '-', wait: '-', open: () => this.go({ view: 'setup', fresh: a.i }) }; })),
+      isSignin: s.view === 'signin', signIn: (e) => { e.preventDefault(); this.go({ view: 'dashboard' }); },
+      isSettings: s.view === 'settings', openSettings: () => this.go({ view: 'settings' }), setBg: s.view === 'settings' ? '#3f3f42' : 'transparent', setColor: s.view === 'settings' ? '#f5f5f7' : GREY,
+      set: (() => { const put = (k, f) => (e) => { const v = e.target[f]; this.setState((p) => ({ set: { ...p.set, [k]: v } })); };
+        return { ...s.set, setTime: put('time', 'value'), setDay: put('day', 'value'), setDiscord: put('discord', 'checked'), setEmail: put('email', 'checked'), setBlog: put('blog', 'checked'), none: () => {} }; })(),
+      draftList: DRAFTS.map((d) => ({ title: d.title, ref: '#' + d.face, on: s.open === d.id, bg: s.open === d.id ? '#48484a' : '#2c2c2e', sub: s.sent[d.id] ? SENT[s.sent[d.id]][0] : d.kind + ', ' + SITES[d.shop].name, color: s.sent[d.id] === 'yes' ? GREEN : s.open === d.id ? '#d1d1d6' : GREY, open: () => this.setState({ open: d.id, asking: false, change: '' }) })),
+      changeText: s.change, typeChange: (e) => this.setState({ change: e.target.value }),
+      draft: s.view === 'drafts' ? (() => {
+        const d = DRAFTS.find((x) => x.id === s.open), done = s.sent[d.id], put = (v) => () => this.setState((p) => ({ asking: false, change: '', sent: { ...p.sent, [d.id]: v } }));
+        return { ...d, face: '#' + d.face, waiting: !done, asking: s.asking, result2: done ? SENT[done][0] : '', doneColor: done ? SENT[done][1] : GREY,
+          publish: put('yes'), discard: put('no'), undo: put(null), change: () => this.setState((p) => ({ asking: !p.asking })), sendChange: () => { if (s.change.trim()) put('change')(); } };
+      })() : null,
+      openAdd: () => { const i = FOUND.findIndex((f, k) => !s.added.some((a) => a.i === k)); this.setState({ add: i < 0 ? { i } : { i, sc: FOUND[i][2], ga: FOUND[i][3] } }); },
+      adding: !!s.add, closeAdd: () => this.setState({ add: null }), addKey: (e) => { if (e.key === 'Escape') this.setState({ add: null }); },
+      found: s.add ? FOUND.map((f, i) => ({ i, name: f[0], site: f[1], ref: LOGO['n' + i], on: s.add.i === i, bg: s.add.i === i ? '#48484a' : 'transparent', pick: () => this.setState({ add: { i, sc: f[2], ga: f[3] } }) })).filter((f) => !s.added.some((a) => a.i === f.i)) : [],
+      scList: FOUND.map((f) => f[2]).concat('Not connected'), gaList: FOUND.map((f) => f[3]).filter((g) => g !== 'Not connected').concat('Not connected'),
+      addSc: s.add ? s.add.sc : '', addGa: s.add ? s.add.ga : '',
+      setSc: (e) => { const sc = e.target.value; this.setState((p) => ({ add: { ...p.add, sc } })); }, setGa: (e) => { const ga = e.target.value; this.setState((p) => ({ add: { ...p.add, ga } })); },
+      ...(() => {
+        if (!s.add) return { addNote: '', addColor: GREY };
+        if (s.add.i < 0) return { addNote: 'Every website in your Google account is already added.', addColor: GREY };
+        const no = [s.add.sc, s.add.ga].map((v) => v === 'Not connected');
+        return no[0] && no[1] ? { addNote: '! Choose at least one so the team has something to read.', addColor: AMBER }
+          : no[1] ? { addNote: '! Without Analytics, Pulse has no visitor numbers for this client.', addColor: AMBER }
+          : no[0] ? { addNote: '! Without Search Console, Scout has no search numbers for this client.', addColor: AMBER }
+          : !s.add.sc.includes('whole domain') ? { addNote: '! This covers one address only, with or without www. A whole domain property never misses visitors.', addColor: AMBER }
+          : { addNote: '✓ Both are connected.', addColor: GREEN };
+      })(),
+      confirmAdd: () => {
+        const a = s.add;
+        if (a.i < 0 || (a.sc === 'Not connected' && a.ga === 'Not connected')) return;
+        this.go({ add: null, added: s.added.concat(a), view: 'setup', fresh: a.i });
+      },
+      setup: s.view === 'setup' ? (() => {
+        const a = s.added.find((x) => x.i === s.fresh), st = (v) => v === 'Not connected' ? { state: 'Missing', color: AMBER } : { state: '✓ Connected', color: GREEN };
+        const logo = LOGO['n' + s.fresh];
+        return [{ name: 'Logo', sub: logo ? 'Same icon you see in Search Console' : 'None found, so only the name shows', ref: logo, state: logo ? '✓ Added' : 'Add one', color: logo ? GREEN : GREY }, { name: 'Google Search Console', sub: a.sc, ref: '#scout', ...st(a.sc) }, { name: 'Google Analytics', sub: a.ga, ref: '#pulse', ...st(a.ga) }, { name: 'Local rankings', sub: 'Atlas needs the shop address', ref: '#atlas', state: 'Next step', color: GREY }].map((u, i) => ({ ...u, line: i ? LINE : '0' }));
+      })() : null,
+      checks: [['Hidden pages', hid ? '✕ ' + hid + ' page' : '✓ None', hid ? RED : GREEN], ['Broken links', '✓ None', GREEN], ['Load time on a phone', (load > 3 ? '! ' : '✓ ') + load + ' sec', load > 3 ? AMBER : GREEN], ['Sitemap', '✓ Working', GREEN]].map(([label, value, color]) => ({ label, value, color })),
+      sources: s.view === 'pulse' ? SOURCES[s.shop].map(([nm, n]) => ({ name: nm, n, w: Math.round(n / SOURCES[s.shop][0][1] * 100) + '%' })) : null,
+      tipHead: dash ? 'Do these first' : 'Suggested improvements', noTips: !list.length,
+      tips: list.map(([t, o], i) => ({ ...tip(t, i, o), face: '#' + t.who[0] })),
+      moreLabel: extra > 0 ? (s.more ? 'Show fewer' : 'Show ' + extra + ' more') : '',
+      toggleMore: () => this.setState((p) => ({ more: !p.more })),
+      searches: mine.searches.map(([q, clicks, pos, color]) => ({ q, clicks, pos, color: color || '#f5f5f7' }))
+    };
+    if (s.view === 'atlas' || s.view === 'penny') {
+      out.blogHead = 'Blog idea for this week';
+      out.blogs = [s.shop].map((id) => {
+        const k = (s.idea[id] || 0) % BLOGS[id].length, [title, word, vol, why, points] = BLOGS[id][k], ask = (v) => () => this.setState((p) => ({ asked: { ...p.asked, [id]: v } }));
+        return { owner: 'Found by Atlas, written by Penny', title, word, vol, why, points, open: !s.asked[id], closed: !!s.asked[id], write: ask(true), undo: ask(false), next: () => this.setState((p) => ({ idea: { ...p.idea, [id]: k + 1 } })) };
+      });
+    }
+    if (s.view === 'atlas') {
+      const L = LOCAL[s.shop], w = L.words[s.word], g = grid(w), n = (f) => g.filter((d) => f(d.rank)).length;
+      const top = n((k) => k <= 3), mid = n((k) => k > 3 && k <= 10), low = n((k) => k > 10);
+      Object.assign(out, {
+        summary: name + ' is in the top 3 on Google Maps at ' + top + ' of 25 spots for "' + w[0] + '".',
+        kwTitle: '"' + w[0] + '"',
+        gridLabel: name + ' positions: top 3 at ' + top + ' spots, 4 to 10 at ' + mid + ', 11 or lower at ' + low,
+        dots: g.map((d) => ({ x: 50 + d.x * 20 + '%', y: 50 + d.y * 20 + '%', rank: d.rank > 20 ? '20+' : d.rank, color: tone(d.rank), ring: d.x || d.y ? 'none' : '0 0 0 4px #fff' })),
+        legend: [{ color: GREEN, text: 'Top 3: ' + top }, { color: AMBER, text: '4 to 10: ' + mid }, { color: RED, text: '11 or lower: ' + low }],
+        words: L.words.map((k, i) => ({ q: k[0], vol: k[1].toLocaleString('en-US'), avg: mean(grid(k)).toFixed(1), on: i === s.word, bg: i === s.word ? '#58585c' : 'transparent',
+          move: k[6] > 0 ? '↑ ' + k[6] + ' better' : k[6] < 0 ? '↓ ' + -k[6] + ' worse' : 'No change', color: k[6] > 0 ? GREEN : k[6] < 0 ? RED : GREY, pick: () => this.setState({ word: i }) })),
+        board: L.rivals.map(([nm, rv], i) => ({ name: nm, reviews: rv, v: w[7][i], color: '#f5f5f7', weight: 500 })).concat({ name, reviews: L.reviews, v: mean(g), color: '#7cb8ff', weight: 700 })
+          .sort((a, b) => a.v - b.v).map((b) => ({ ...b, avg: b.v.toFixed(1) }))
+      });
+    }
+    if (!out.isChart) return out;
+    const who = site || SITES[s.shop], c = this.chart(s), shown = this.live && this.live.x.length === c.goal.length ? this.live.x : c.goal;
+    const a = shown.slice(0, c.n), b = shown.slice(c.n), now = path(a, 1000, 220);
+    const span = R.n * R.step, when = (i) => (R.step === 7 ? 'Week of ' : '') + day(span - 1 - i * R.step);
+    const label = site ? METRICS.find((m) => m[0] === s.metric)[1] : GMETRICS.find((m) => m[0] === s.gm)[1];
+    const unit = !site && s.gm === 'ctr' ? '%' : '', num = (v) => v.toLocaleString('en-US');
+    if (!site) {
+      const g = GSC[s.shop], cl = who.data.clicks, at = s.range, spotColor = (v) => v > 20 ? RED : v > 10 ? AMBER : '#f5f5f7';
+      const line = (name, k, v, sp) => ({ name, clicks: num(k), seen: num(v), ctr: (v ? k / v * 100 : 0).toFixed(1) + '%', spot: sp, color: spotColor(sp) });
+      const rows = s.tab === 'days' ? (() => {
+        const one = (gm) => this.chart({ ...s, gm }).a, k = one('clicks'), v = one('seen'), sp = one('spot');
+        return k.map((x, i) => line(when(i), x, v[i], sp[i])).reverse().slice(0, 7);
+      })() : g[s.tab].map(([name, k, v, sp]) => line(name, Math.round(k / cl[0][0] * cl[at][0]), Math.round(v / g.seen[0][0] * g.seen[at][0]), sp));
+      const rate = (i) => cl[at][i] / g.seen[at][i] * 100;
+      const vals = { clicks: cl[at], seen: g.seen[at], ctr: [0, 1].map((i) => Math.round(rate(i) * 10) / 10), spot: g.spot[at] };
+      Object.assign(out, {
+        tabs: TABS.map(([id, name]) => ({ label: name, on: id === s.tab, bg: id === s.tab ? '#58585c' : 'transparent', pick: () => this.setState({ tab: id }) })),
+        tabHead: TABS.find((t) => t[0] === s.tab)[2], report: rows, tileClass: 'four', tileCols: 'repeat(4, minmax(0, 1fr))',
+        tiles: GMETRICS.map(([id, name]) => {
+          const [n, w] = vals[id], u = id === 'ctr' ? '%' : '', good = id === 'spot' ? n < w : n > w;
+          return { label: name, now: (u ? n.toFixed(1) : num(n)) + u, on: id === s.gm, bg: id === s.gm ? '#3f3f42' : 'transparent', delta: n === w ? 'Same as before' : (id === 'spot' ? (good ? 'Better than ' : 'Worse than ') : good ? 'Up from ' : 'Down from ') + num(w) + u,
+            color: n === w ? '#d1d1d6' : good ? GREEN : RED, pick: () => this.go({ gm: id }) };
+        })
+      });
+    } else Object.assign(out, { tileClass: 'three', tileCols: 'repeat(' + (s.view === 'sunny' ? 3 : 2) + ', minmax(0, 1fr))' });
+    return { ...out, now, before: path(b, 1000, 220), area: now + 'L1000 220L0 220Z',
+      peak: c.top || num(c.max), first: day(span - 1), last: day(0),
+      chartLabel: label + ' for ' + who.name + ', now and the period before',
+      readout: s.at === null ? label : when(s.at) + ': ' + num(c.a[s.at]) + unit + ', was ' + num(c.b[s.at]) + unit,
+      dot: s.at === null ? null : { x: s.at / (c.n - 1) * 100 + '%', y: (1 - a[s.at]) * 100 + '%' },
+      scrub: (e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        const at = Math.max(0, Math.min(c.n - 1, Math.round((e.clientX - r.left) / r.width * (c.n - 1))));
+        if (at !== this.state.at) this.setState({ at });
+      },
+      unscrub: () => this.setState({ at: null }),
+      tiles: !site ? out.tiles : METRICS.filter((m) => s.view === 'sunny' || m[0] !== 'clicks').map(([id, name]) => {
+        const [n, w] = site.data[id][s.range];
+        return { label: name, now: n.toLocaleString('en-US'), on: id === s.metric, bg: id === s.metric ? '#3f3f42' : 'transparent',
+          delta: n === w ? 'Same as before' : (n > w ? 'Up from ' : 'Down from ') + w.toLocaleString('en-US'),
+          color: n === w ? '#d1d1d6' : n > w ? GREEN : RED, pick: () => this.go({ metric: id }) };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

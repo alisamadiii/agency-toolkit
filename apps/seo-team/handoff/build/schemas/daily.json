@@ -1,0 +1,113 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "summary": {
+      "type": "string",
+      "maxLength": 220,
+      "minLength": 1
+    },
+    "suggestions": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "fingerprint": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "found_by": {
+            "type": "string",
+            "enum": [
+              "scout",
+              "pulse",
+              "atlas",
+              "fixer"
+            ]
+          },
+          "written_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "penny",
+              "fixer",
+              null
+            ]
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "fix_now",
+              "quick_win",
+              "when_you_have_time"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "title",
+              "new_page",
+              "page_edit",
+              "site_fix",
+              "profile",
+              "other"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1
+          },
+          "why": {
+            "type": "string",
+            "maxLength": 320,
+            "minLength": 1
+          },
+          "before_text": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 160
+          },
+          "after_text": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 160
+          },
+          "page_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "fingerprint",
+          "found_by",
+          "written_by",
+          "priority",
+          "kind",
+          "title",
+          "why",
+          "before_text",
+          "after_text",
+          "page_url"
+        ]
+      }
+    }
+  },
+  "required": [
+    "summary",
+    "suggestions"
+  ]
+}

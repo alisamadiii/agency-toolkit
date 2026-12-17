@@ -1,0 +1,58 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "ideas": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1
+          },
+          "phrase": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1
+          },
+          "monthly_searches": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "why": {
+            "type": "string",
+            "maxLength": 320,
+            "minLength": 1
+          },
+          "points": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 4,
+            "items": {
+              "type": "string",
+              "maxLength": 120,
+              "minLength": 1
+            }
+          }
+        },
+        "required": [
+          "title",
+          "phrase",
+          "monthly_searches",
+          "why",
+          "points"
+        ]
+      }
+    }
+  },
+  "required": [
+    "ideas"
+  ]
+}

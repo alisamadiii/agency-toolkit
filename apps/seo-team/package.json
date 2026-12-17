@@ -1,0 +1,48 @@
+{
+  "name": "seo-team",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3400",
+    "build": "next build",
+    "start": "next start",
+    "worker": "tsx --env-file-if-exists=.env.local src/worker/index.ts",
+    "collect:now": "tsx --env-file-if-exists=.env.local src/worker/index.ts --collect-now",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "google:connect": "tsx --env-file-if-exists=.env.local scripts/google-connect.ts",
+    "set-password": "tsx --env-file-if-exists=.env.local scripts/set-password.ts"
+  },
+  "packageManager": "pnpm@10.17.0",
+  "dependencies": {
+    "@node-rs/argon2": "^2.2.2",
+    "ajv": "^8.20.0",
+    "drizzle-orm": "^0.45.4",
+    "next": "16.3.8",
+    "postgres": "^3.4.11",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "server-only": "^0.0.1",
+    "sharp": "^0.35.6",
+    "tsx": "^4.23.16",
+    "undici": "^8.14.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "16.3.8",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

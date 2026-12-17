@@ -1,0 +1,133 @@
+"use client";
+import { useState, useTransition } from "react";
+import Markdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { askForChange, discardDraft, markDone, publishDraft, undoDiscard, undoDone } from "@/app/actions/drafts";
+import { Emoji } from "@/components/controls";
+import { resultPath } from "@/lib/team";
+
+export type Draft = {
+  id: string; client: string; hasRepo: boolean; madeBy: string; kind: string; title: string; note: string | null; pageUrl: string | null;
+  oldTitle: string | null; oldText: string | null; newTitle: string | null; newText: string | null; bodyMarkdown: string | null;
+  status: string; error: string | null; pullRequestUrl: string | null;
+};
+
+const AGENT = { penny: "Penny", fixer: "Fixer" } as Record<string, string>;
+const btn = "press min-h-[46px] rounded-[23px] px-5 font-medium text-white";
+
+/** One draft: what changes, and the buttons. Text from Claude is shown as text; Markdown never becomes raw HTML. */
+export function DraftView({ draft: d }: { draft: Draft }) {
+  const [pending, start] = useTransition();
+  const [asking, setAsking] = useState(false);
+  const [change, setChange] = useState("");
+  const [copied, setCopied] = useState(false);
+  const run = (act: () => Promise<void>) => start(act);
+  const post = d.kind === "blog_post" || d.kind === "page";
+
+  const copy = async () => {
+    const text = post
+      ? `${d.title}\n\n${d.bodyMarkdown ?? ""}`
+      : [d.pageUrl && `Page: ${d.pageUrl}`, d.newTitle && `Title: ${d.newTitle}`, d.newText && `Description: ${d.newText}`].filter(Boolean).join("\n");
+    await navigator.clipboard.writeText(text);
+    setCopied(true);
+  };
+
+  return (
+    <section className="min-w-0 flex-[2.4_1_min(520px,100%)] rounded-card bg-card px-[26px] pt-[26px] pb-6 max-[760px]:px-4">
+      <div className="flex items-center gap-2.5 text-[0.9375rem] text-text-muted"><Emoji name={d.madeBy as "penny"} size={28} />{d.client}. Written by {AGENT[d.madeBy] ?? d.madeBy}</div>
+      <h2 className="mt-3 mb-4 text-[1.75rem] leading-[1.18] font-bold tracking-[-0.02em] break-words">{d.title}</h2>
+
+      {!post && (d.newTitle || d.newText) && (
+        <>
+          <div className="grid gap-3">
+            <div className="rounded-well bg-well px-[18px] py-4">
+              <div className="text-[0.9375rem] text-text-muted">On Google now</div>
+              {d.pageUrl && <div className="mt-2 text-sm [overflow-wrap:anywhere] text-text-soft">{resultPath(d.pageUrl)}</div>}
+              <div className="my-0.5 text-[1.1875rem] break-words text-result-title">{d.oldTitle ?? "No title"}</div>
+              <div className="break-words text-text-muted">{d.oldText ?? "No description"}</div>
+            </div>
+            <div className="rounded-well bg-well px-[18px] py-4 ring-2 ring-blue">
+              <div className="text-[0.9375rem] text-blue-text">After you publish</div>
+              {d.pageUrl && <div className="mt-2 text-sm [overflow-wrap:anywhere] text-text-soft">{resultPath(d.pageUrl)}</div>}
+              <div className="my-0.5 text-[1.1875rem] break-words text-result-title">{d.newTitle ?? d.oldTitle}</div>
+              <div className="break-words text-text-soft">{d.newText ?? d.oldText}</div>
+            </div>
+          </div>
+          {d.note && <p className="mt-4 text-text-soft">{d.note}</p>}
+        </>
+      )}
+
+      {post && (
+        <>
+          <div className="max-w-[640px] text-[1.0625rem] leading-[1.6] text-text-soft">
+            <Markdown remarkPlugins={[remarkGfm]} skipHtml components={MD}>{d.bodyMarkdown ?? ""}</Markdown>
+          </div>
+          {d.note && <p className="mt-3.5 text-amber">! {d.note}</p>}
+        </>
+      )}
+
+      {d.status === "ready" && (
+        <>
+          <div className="mt-[22px] flex flex-wrap gap-2.5 max-[760px]:[&>button]:flex-1">
+            {d.hasRepo
+              ? <button type="button" disabled={pending} onClick={() => run(() => publishDraft(d.id))} className={`${btn} bg-blue-button font-semibold`}>Publish to website</button>
+              : copied
+                ? <button type="button" disabled={pending} onClick={() => run(() => markDone(d.id))} className={`${btn} bg-blue-button font-semibold`}>Mark as done</button>
+                : <button type="button" onClick={copy} className={`${btn} bg-blue-button font-semibold`}>Copy the change</button>}
+            <button type="button" onClick={() => setAsking(!asking)} aria-expanded={asking} className={`${btn} bg-button-quiet`}>Ask for a change</button>
+            <button type="button" disabled={pending} onClick={() => run(() => discardDraft(d.id))} className={`${btn} bg-button-quiet`}>Discard</button>
+          </div>
+          {copied && !d.hasRepo && <p role="status" className="mt-3 text-green">✓ Copied. Make the change on the website, then press Mark as done.</p>}
+          {asking && (
+            <div className="mt-4">
+              <label htmlFor="change" className="mb-1.5 block text-[0.9375rem] text-text-soft">What should change?</label>
+              <textarea id="change" rows={3} value={change} onChange={(e) => setChange(e.target.value)} placeholder="Make it shorter and mention free parking"
+                className="w-full resize-y rounded-tile border border-field-line bg-well px-3.5 py-3" />
+              <button type="button" disabled={pending || !change.trim()} onClick={() => run(() => askForChange(d.id, change))} className={`${btn} mt-2.5 bg-button-second font-semibold`}>Send</button>
+            </div>
+          )}
+        </>
+      )}
+
+      {d.status !== "ready" && (
+        <div className="mt-[22px] flex flex-wrap items-center gap-3.5">
+          <span role="status" className={`font-medium ${STATE[d.status]?.className ?? "text-text-muted"}`}>
+            {d.status === "failed" ? `! Publishing failed: ${d.error ?? "no reason given"}` : STATE[d.status]?.text ?? d.status}
+          </span>
+          {d.status === "discarded" && <button type="button" onClick={() => run(() => undoDiscard(d.id))} className={`${btn} bg-button-quiet`}>Undo</button>}
+          {d.status === "published" && !d.pullRequestUrl && <button type="button" onClick={() => run(() => undoDone(d.id))} className={`${btn} bg-button-quiet`}>Undo</button>}
+          {d.status === "failed" && d.hasRepo && <button type="button" onClick={() => run(() => publishDraft(d.id))} className={`${btn} bg-button-quiet`}>Try again</button>}
+        </div>
+      )}
+    </section>
+  );
+}
+
+const STATE: Record<string, { text: string; className: string }> = {
+  writing: { text: "Penny is writing this draft", className: "text-text-muted" },
+  changing: { text: "Being changed", className: "text-text-muted" },
+  publishing: { text: "Publishing", className: "text-text-muted" },
+  published: { text: "✓ Published to the website", className: "text-green" },
+  discarded: { text: "Discarded", className: "text-text-muted" },
+  failed: { text: "", className: "text-red" },
+};
+
+/** Blog post styles from the prototype. A paragraph that reads "[photo: …]" becomes the slot for a real photo. */
+const MD: React.ComponentProps<typeof Markdown>["components"] = {
+  p: ({ children }) => {
+    const text = typeof children === "string" ? children : Array.isArray(children) && children.every((c) => typeof c === "string") ? children.join("") : null;
+    const photo = text?.match(/^\[photo:\s*(.+)\]$/i);
+    if (photo) return <span className="my-4 grid aspect-video w-full place-items-center rounded-well bg-selected text-center text-text-soft">{photo[1]}</span>;
+    return <p className="mb-4">{children}</p>;
+  },
+  h1: ({ children }) => <h3 className="mt-[22px] mb-2 text-xl font-bold tracking-[-0.012em] text-text first:mt-0">{children}</h3>,
+  h2: ({ children }) => <h3 className="mt-[22px] mb-2 text-xl font-bold tracking-[-0.012em] text-text first:mt-0">{children}</h3>,
+  h3: ({ children }) => <h4 className="mt-[18px] mb-2 text-lg font-semibold text-text">{children}</h4>,
+  ul: ({ children }) => <ul className="mb-4 list-disc pl-5">{children}</ul>,
+  ol: ({ children }) => <ol className="mb-4 list-decimal pl-5">{children}</ol>,
+  a: ({ children, href }) => <a href={href} target="_blank" rel="noreferrer nofollow" className="text-blue-text underline">{children}</a>,
+  img: ({ alt }) => <span className="my-4 grid aspect-video w-full place-items-center rounded-well bg-selected text-text-soft">{alt || "Photo"}</span>,
+  table: ({ children }) => <table className="mb-4 w-full max-w-[440px] border-separate border-spacing-0 text-base [&_tbody_tr:last-child>*]:border-b-0">{children}</table>,
+  th: ({ children, style }) => <th style={style} className="border-b border-line py-2 font-normal text-text-muted [&:not([style])]:text-left">{children}</th>,
+  td: ({ children, style }) => <td style={style} className="border-b border-line py-2.5 first:font-medium first:text-text">{children}</td>,
+};

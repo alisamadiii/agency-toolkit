@@ -1,0 +1,45 @@
+# Full local stack: `docker compose up --build`, then `docker compose exec worker pnpm set-password`.
+name: seo-team
+services:
+  web:
+    build: .
+    ports:
+      - '3401:3000'
+    environment:
+      - ROLE=web
+      - DATABASE_URL=postgres://postgres:postgres@postgres:5432/seo_team
+      - SESSION_SECRET=${SESSION_SECRET:-local-compose-session-secret-change-me-0000}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      worker:
+        condition: service_started
+  worker:
+    build: .
+    environment:
+      - ROLE=worker
+      - DATABASE_URL=postgres://postgres:postgres@postgres:5432/seo_team
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
+      - GOOGLE_REFRESH_TOKEN=${GOOGLE_REFRESH_TOKEN:-}
+      - GITHUB_TOKEN=${GITHUB_TOKEN:-}
+      - GITHUB_OWNER=${GITHUB_OWNER:-}
+      - CLAUDE_CODE_OAUTH_TOKEN=${CLAUDE_CODE_OAUTH_TOKEN:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=seo_team
+    volumes:
+      - seo-team-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  seo-team-db:

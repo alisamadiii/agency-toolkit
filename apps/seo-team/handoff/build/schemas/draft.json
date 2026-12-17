@@ -1,0 +1,54 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "title": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 1
+    },
+    "note": {
+      "type": "string",
+      "maxLength": 320,
+      "minLength": 1
+    },
+    "new_title": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 70
+    },
+    "new_text": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 170
+    },
+    "body_markdown": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 12000
+    },
+    "ask_the_client": {
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "type": "string",
+        "maxLength": 200,
+        "minLength": 1
+      }
+    }
+  },
+  "required": [
+    "title",
+    "note",
+    "new_title",
+    "new_text",
+    "body_markdown",
+    "ask_the_client"
+  ]
+}

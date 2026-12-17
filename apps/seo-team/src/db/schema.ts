@@ -1,0 +1,319 @@
+/**
+ * Mirrors handoff/build/schema.sql table for table. Additions the handoff did not cover are marked "Added":
+ * google_sites, client_logos, sign_in_attempts, connections, settings.owner_name, clients.address, clients.home_url,
+ * ga_totals.last_day, ga_sources.range, github_repos, commits, change_reviews, and 'discover' and 'sync_changes' in jobs.kind.
+ */
+import { sql } from "drizzle-orm";
+import {
+  bigint, boolean, check, customType, date, doublePrecision, index, integer, jsonb, pgTable, primaryKey,
+  real, smallint, text, time, timestamp, unique, uuid,
+} from "drizzle-orm/pg-core";
+
+const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
+const RANGE = sql`('7d','28d','3m')`;
+const PERIOD = sql`('now','before')`;
+
+export const clients = pgTable("clients", {
+  id: uuid().primaryKey().defaultRandom(),
+  name: text().notNull(),
+  website: text().notNull().unique(),
+  gscProperty: text("gsc_property"), // 'sc-domain:example.com' or 'https://example.com/'
+  gaProperty: text("ga_property"), // 'properties/123456789'
+  logoPath: text("logo_path"), // null: show the name only
+  homeUrl: text("home_url"), // Added: where the home page really ends up, to catch a property that watches the old address
+  address: text(), // Added: what the owner typed for Atlas, before the place is looked up
+  placeId: text("place_id"),
+  lat: doublePrecision(),
+  lng: doublePrecision(),
+  repo: text(), // 'owner/name'; null: a draft can only be copied by hand
+  industry: text(),
+  firstReportAt: timestamp("first_report_at", { withTimezone: true }), // null: "Setting up"
+  archivedAt: timestamp("archived_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [check("clients_one_property", sql`${t.gscProperty} is not null or ${t.gaProperty} is not null`)]);
+
+const clientRef = () => uuid("client_id").notNull().references(() => clients.id, { onDelete: "cascade" });
+
+export const gscDaily = pgTable("gsc_daily", {
+  clientId: clientRef(),
+  day: date({ mode: "string" }).notNull(),
+  clicks: integer().notNull(),
+  impressions: integer().notNull(),
+  position: real().notNull(),
+}, (t) => [primaryKey({ columns: [t.clientId, t.day] })]);
+
+/** Scout's tabs. "Days" comes from gsc_daily. */
+export const gscRows = pgTable("gsc_rows", {
+  clientId: clientRef(),
+  range: text().notNull(),
+  period: text().notNull(),
+  kind: text().notNull(),
+  key: text().notNull(),
+  clicks: integer().notNull(),
+  impressions: integer().notNull(),
+  position: real().notNull(),
+  lastDay: date("last_day", { mode: "string" }).notNull(),
+}, (t) => [
+  primaryKey({ columns: [t.clientId, t.range, t.period, t.kind, t.key] }),
+  check("gsc_rows_range", sql`${t.range} in ${RANGE}`),
+  check("gsc_rows_period", sql`${t.period} in ${PERIOD}`),
+  check("gsc_rows_kind", sql`${t.kind} in ('query','page','country','device','appearance')`),
+]);
+
+export const gaDaily = pgTable("ga_daily", {
+  clientId: clientRef(),
+  day: date({ mode: "string" }).notNull(),
+  visitors: integer().notNull(),
+  leads: integer(), // null: no key events set up, show "Not tracked", never 0
+}, (t) => [primaryKey({ columns: [t.clientId, t.day] })]);
+
+/** People are not additive, so period totals come from Google. */
+export const gaTotals = pgTable("ga_totals", {
+  clientId: clientRef(),
+  range: text().notNull(),
+  period: text().notNull(),
+  visitors: integer().notNull(),
+  leads: integer(),
+  lastDay: date("last_day", { mode: "string" }), // Added: the dates these totals cover end here
+}, (t) => [
+  primaryKey({ columns: [t.clientId, t.range, t.period] }),
+  check("ga_totals_range", sql`${t.range} in ${RANGE}`),
+  check("ga_totals_period", sql`${t.period} in ${PERIOD}`),
+]);
+
+export const gaSources = pgTable("ga_sources", {
+  clientId: clientRef(),
+  range: text().notNull().default("7d"), // Added: Pulse follows the range control
+  source: text().notNull(),
+  visitors: integer().notNull(),
+  lastDay: date("last_day", { mode: "string" }).notNull(),
+}, (t) => [
+  primaryKey({ columns: [t.clientId, t.range, t.source] }),
+  check("ga_sources_range", sql`${t.range} in ${RANGE}`),
+]);
+
+export const siteChecks = pgTable("site_checks", {
+  id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+  clientId: clientRef(),
+  checkedAt: timestamp("checked_at", { withTimezone: true }).notNull().defaultNow(),
+  hiddenPages: jsonb("hidden_pages").notNull().default(sql`'[]'`), // [{url, reason}]
+  brokenLinks: jsonb("broken_links").notNull().default(sql`'[]'`), // [{from, to, status}]
+  phoneLoadSeconds: real("phone_load_seconds"),
+  sitemapOk: boolean("sitemap_ok"),
+  copies: jsonb().notNull().default(sql`'[]'`), // Added: [{url, reason}] other live copies of the site Google can index
+  pagesChecked: integer("pages_checked"), // Added
+}, (t) => [index("site_checks_client_id_checked_at_idx").on(t.clientId, t.checkedAt.desc().nullsFirst())]);
+
+export const keywords = pgTable("keywords", {
+  id: uuid().primaryKey().defaultRandom(),
+  clientId: clientRef(),
+  phrase: text().notNull(),
+  monthlySearches: integer("monthly_searches"),
+  active: boolean().notNull().default(true),
+}, (t) => [unique("keywords_client_id_phrase_key").on(t.clientId, t.phrase)]);
+
+const keywordRef = () => uuid("keyword_id").notNull().references(() => keywords.id, { onDelete: "cascade" });
+
+export const rankPoints = pgTable("rank_points", {
+  keywordId: keywordRef(),
+  checkedOn: date("checked_on", { mode: "string" }).notNull(),
+  x: smallint().notNull(),
+  y: smallint().notNull(),
+  rank: smallint().notNull(), // 21: not in the results
+}, (t) => [
+  primaryKey({ columns: [t.keywordId, t.checkedOn, t.x, t.y] }),
+  check("rank_points_x", sql`${t.x} between -2 and 2`),
+  check("rank_points_y", sql`${t.y} between -2 and 2`),
+  check("rank_points_rank", sql`${t.rank} between 1 and 21`),
+]);
+
+export const rankRivals = pgTable("rank_rivals", {
+  keywordId: keywordRef(),
+  checkedOn: date("checked_on", { mode: "string" }).notNull(),
+  placeId: text("place_id").notNull(),
+  name: text().notNull(),
+  averageRank: real("average_rank").notNull(),
+  reviews: integer(),
+}, (t) => [primaryKey({ columns: [t.keywordId, t.checkedOn, t.placeId] })]);
+
+export const suggestions = pgTable("suggestions", {
+  id: uuid().primaryKey().defaultRandom(),
+  clientId: clientRef(),
+  fingerprint: text().notNull(), // same problem, same value: stops repeats
+  foundBy: text("found_by").notNull(),
+  writtenBy: text("written_by"),
+  priority: text().notNull(),
+  kind: text().notNull(),
+  title: text().notNull(),
+  why: text().notNull(),
+  beforeText: text("before_text"),
+  afterText: text("after_text"),
+  pageUrl: text("page_url"),
+  status: text().notNull().default("open"),
+  askAgainOn: date("ask_again_on", { mode: "string" }), // set by "Not now": today + 7
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  answeredAt: timestamp("answered_at", { withTimezone: true }),
+}, (t) => [
+  unique("suggestions_client_id_fingerprint_key").on(t.clientId, t.fingerprint),
+  index("suggestions_client_id_status_idx").on(t.clientId, t.status),
+  check("suggestions_found_by", sql`${t.foundBy} in ('scout','pulse','atlas','fixer')`),
+  check("suggestions_written_by", sql`${t.writtenBy} in ('penny','fixer')`),
+  check("suggestions_priority", sql`${t.priority} in ('fix_now','quick_win','when_you_have_time')`),
+  check("suggestions_kind", sql`${t.kind} in ('title','new_page','page_edit','site_fix','profile','other')`),
+  check("suggestions_status", sql`${t.status} in ('open','approved','skipped','done')`),
+]);
+
+export const blogIdeas = pgTable("blog_ideas", {
+  id: uuid().primaryKey().defaultRandom(),
+  clientId: clientRef(),
+  weekOf: date("week_of", { mode: "string" }).notNull(),
+  place: smallint().notNull(), // 1 is shown first, "Another idea" moves on
+  title: text().notNull(),
+  phrase: text().notNull(),
+  monthlySearches: integer("monthly_searches"),
+  why: text().notNull(),
+  points: jsonb().notNull(),
+  status: text().notNull().default("open"),
+}, (t) => [
+  unique("blog_ideas_client_id_week_of_place_key").on(t.clientId, t.weekOf, t.place),
+  check("blog_ideas_status", sql`${t.status} in ('open','writing','written')`),
+]);
+
+export const drafts = pgTable("drafts", {
+  id: uuid().primaryKey().defaultRandom(),
+  clientId: clientRef(),
+  suggestionId: uuid("suggestion_id").unique().references(() => suggestions.id, { onDelete: "cascade" }),
+  blogIdeaId: uuid("blog_idea_id").unique().references(() => blogIdeas.id, { onDelete: "cascade" }),
+  madeBy: text("made_by").notNull(),
+  kind: text().notNull(),
+  title: text().notNull(),
+  note: text(),
+  pageUrl: text("page_url"),
+  oldTitle: text("old_title"),
+  oldText: text("old_text"),
+  newTitle: text("new_title"),
+  newText: text("new_text"),
+  bodyMarkdown: text("body_markdown"), // blog posts and new pages
+  status: text().notNull().default("ready"),
+  changeRequest: text("change_request"),
+  pullRequestUrl: text("pull_request_url"),
+  error: text(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  publishedAt: timestamp("published_at", { withTimezone: true }),
+}, (t) => [
+  check("drafts_made_by", sql`${t.madeBy} in ('penny','fixer')`),
+  check("drafts_kind", sql`${t.kind} in ('site_fix','title','page','blog_post')`),
+  check("drafts_status", sql`${t.status} in ('writing','ready','changing','publishing','published','discarded','failed')`),
+  check("drafts_one_source", sql`num_nonnulls(${t.suggestionId}, ${t.blogIdeaId}) = 1`),
+]);
+
+/** The web app asks, the worker does. */
+export const jobs = pgTable("jobs", {
+  id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+  kind: text().notNull(),
+  payload: jsonb().notNull(),
+  status: text().notNull().default("waiting"),
+  tries: smallint().notNull().default(0),
+  runAfter: timestamp("run_after", { withTimezone: true }).notNull().defaultNow(),
+  error: text(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  index("jobs_status_run_after_idx").on(t.status, t.runAfter),
+  check("jobs_kind", sql`${t.kind} in ('first_report','write_draft','change_draft','publish','discover','sync_changes')`),
+  check("jobs_status", sql`${t.status} in ('waiting','running','done','failed')`),
+]);
+
+/** One line per client and job, so a failure is visible. */
+export const runs = pgTable("runs", {
+  id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+  job: text().notNull(),
+  clientId: uuid("client_id").references(() => clients.id, { onDelete: "cascade" }),
+  forDay: date("for_day", { mode: "string" }).notNull(),
+  ok: boolean(),
+  error: text(),
+  summary: text(), // Sunny's sentence, from the daily run
+  startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+  endedAt: timestamp("ended_at", { withTimezone: true }),
+}, (t) => [
+  unique("runs_job_client_id_for_day_key").on(t.job, t.clientId, t.forDay).nullsNotDistinct(),
+  check("runs_job", sql`${t.job} in ('collect','daily','local','blogs','send')`),
+]);
+
+export const settings = pgTable("settings", {
+  onlyRow: boolean("only_row").primaryKey().default(true),
+  reportTime: time("report_time").notNull().default("07:00"),
+  timeZone: text("time_zone").notNull().default("America/New_York"),
+  toDiscord: boolean("to_discord").notNull().default(true),
+  toEmail: boolean("to_email").notNull().default(false),
+  email: text(),
+  localWeekday: smallint("local_weekday").notNull().default(1),
+  weeklyBlogs: boolean("weekly_blogs").notNull().default(true),
+  passwordHash: text("password_hash").notNull(),
+  ownerName: text("owner_name").notNull().default("Ali"), // Added: "Good morning, Ali"
+}, (t) => [
+  check("settings_only_row", sql`${t.onlyRow}`),
+  check("settings_local_weekday", sql`${t.localWeekday} between 1 and 7`),
+]);
+
+/** Added. The web app never calls Google, so the worker keeps the list of websites it can see. */
+export const googleSites = pgTable("google_sites", {
+  kind: text().notNull(), // 'gsc' or 'ga'
+  id: text().notNull(), // 'sc-domain:x.com', 'https://x.com/' or 'properties/123'
+  name: text().notNull(),
+  url: text(), // GA web stream address
+  seenAt: timestamp("seen_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [primaryKey({ columns: [t.kind, t.id] }), check("google_sites_kind", sql`${t.kind} in ('gsc','ga')`)]);
+
+/** Added. Logos live in the database so web and worker need no shared disk. */
+export const clientLogos = pgTable("client_logos", {
+  clientId: uuid("client_id").primaryKey().references(() => clients.id, { onDelete: "cascade" }),
+  png: bytea().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Added. 5 wrong tries in 15 minutes locks sign-in for 15 minutes. */
+export const signInAttempts = pgTable("sign_in_attempts", {
+  id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+  at: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  ok: boolean().notNull(),
+}, (t) => [index("sign_in_attempts_at_idx").on(t.at)]);
+
+/** Added. What the worker last found about each outside service, for Settings. The web app never sees the secrets. */
+export const connections = pgTable("connections", {
+  name: text().primaryKey(), // 'google', 'claude', 'dataforseo', 'discord', 'github'
+  ok: boolean().notNull(),
+  detail: text(), // plain words for the owner, never a token
+  checkedAt: timestamp("checked_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Added. Repos the worker's read-only GitHub token can see, for linking a client to its website code. */
+export const githubRepos = pgTable("github_repos", {
+  fullName: text("full_name").primaryKey(), // 'owner/name'
+  homepage: text(),
+  defaultBranch: text("default_branch"),
+  private: boolean().notNull().default(true),
+  seenAt: timestamp("seen_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Added. Website changes: one row per commit on the linked repo's default branch. Merge commits are left out. */
+export const commits = pgTable("commits", {
+  clientId: clientRef(),
+  sha: text().notNull(),
+  at: timestamp({ withTimezone: true }).notNull(),
+  day: date({ mode: "string" }).notNull(), // in the owner's time zone
+  title: text().notNull(), // first line of the message
+  url: text().notNull(),
+  files: jsonb(), // [{path, additions, deletions}], filled when Claude reviews the day
+}, (t) => [primaryKey({ columns: [t.clientId, t.sha] }), index("commits_client_id_day_idx").on(t.clientId, t.day)]);
+
+/** Added. Claude's plain words for one change day. The verdict on numbers is never Claude's: it comes from lib/changes. */
+export const changeReviews = pgTable("change_reviews", {
+  clientId: clientRef(),
+  day: date({ mode: "string" }).notNull(),
+  summary: text().notNull(),
+  seoRelevant: boolean("seo_relevant").notNull(),
+  areas: text().array().notNull().default(sql`'{}'`),
+  watch: text(),
+  reviewedShas: text("reviewed_shas").array().notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [primaryKey({ columns: [t.clientId, t.day] })]);

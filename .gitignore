@@ -21,3 +21,5 @@ apps/cron-jobs/sites.json
 .DS_Store
 
 apps/prompter/build-device
+# SEO Team handoff keeps its build spec in a folder named build
+!apps/seo-team/handoff/build/

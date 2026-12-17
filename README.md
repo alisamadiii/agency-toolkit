@@ -13,6 +13,7 @@ The self-hosted tools I use to run a small web agency: finding leads, calling th
 | [clients-browser](apps/clients-browser) | A native macOS browser with one isolated profile per client, and an encrypted backup to iCloud Drive. | Swift, SwiftUI, WebKit |
 | [agency](apps/agency) | A native iOS hub of business tools. First tool: Review Cards, which turns a Google place into a review link and writes or verifies it on NFC cards. | Swift, SwiftUI, Core NFC, SwiftData |
 | [prompter](apps/prompter) | A teleprompter camera with an editor: records you while your script scrolls under the front lens, then cuts pauses, adds captions from your voice, reframes with a blurred background and saves to Photos. | Swift, SwiftUI, AVFoundation, SwiftData |
+| [seo-team](apps/seo-team) | A private SEO dashboard for my clients: reads Search Console and Analytics every morning and shows clicks, searches, visitors and calls per client. Agents that suggest fixes and write drafts come next. | Next.js, Drizzle, Postgres |
 
 ## Packages
 

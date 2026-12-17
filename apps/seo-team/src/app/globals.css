@@ -1,0 +1,17 @@
+@import "tailwindcss";
+/* Copied from handoff/design/theme.css. Use these tokens only: no new colors, sizes or shadows. */
+@import "./theme.css";
+
+/* The prototype's phone rules for scrolling rows: no scrollbar showing. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+/* Fields get the same focus ring as buttons: 3 wide in blue, 2 away. */
+@layer base {
+  input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible, button:focus-visible {
+    outline: 3px solid var(--color-blue);
+    outline-offset: 2px;
+  }
+}

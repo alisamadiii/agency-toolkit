@@ -1,0 +1,21 @@
+# Local development: Postgres only. Run the app with `pnpm dev` and `pnpm worker`.
+name: seo-team-dev
+services:
+  postgres:
+    image: postgres:17-alpine
+    ports:
+      - '5436:5432'
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=seo_team
+    volumes:
+      - seo-team-dev-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  seo-team-dev-db:

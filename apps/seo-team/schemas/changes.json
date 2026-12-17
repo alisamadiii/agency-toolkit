@@ -1,0 +1,15 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "summary": { "type": "string", "minLength": 1, "maxLength": 240 },
+    "seo_relevant": { "type": "boolean" },
+    "areas": {
+      "type": "array",
+      "maxItems": 6,
+      "items": { "type": "string", "enum": ["title", "description", "content", "robots", "redirects", "links", "speed", "schema", "design", "other"] }
+    },
+    "watch": { "type": ["string", "null"], "maxLength": 200 }
+  },
+  "required": ["summary", "seo_relevant", "areas", "watch"]
+}
