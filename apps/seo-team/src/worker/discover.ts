@@ -17,14 +17,14 @@ export async function discoverSites(db: Db, google: Google) {
   }
   await setConnection(db, "google", true, `${sc.length} Search Console and ${ga.length} Analytics websites`);
   const rows = [
-    ...sc.map((s) => ({ kind: "gsc" as const, id: s.siteUrl, name: domainOf(s.siteUrl) ?? s.siteUrl, url: null })),
+    ...sc.map((s) => ({ kind: "gsc" as const, id: s.siteUrl, name: domainOf(s.siteUrl) ?? s.siteUrl, url: null, account: null })),
     // A property with several web streams appears once per address, matched by the first.
-    ...ga.map((p) => ({ kind: "ga" as const, id: p.property, name: p.displayName, url: p.urls[0] ?? null })),
+    ...ga.map((p) => ({ kind: "ga" as const, id: p.property, name: p.displayName, url: p.urls[0] ?? null, account: p.account })),
   ];
   await db.transaction(async (tx) => {
     if (rows.length)
       await tx.insert(googleSites).values(rows.map((r) => ({ ...r, seenAt: started })))
-        .onConflictDoUpdate({ target: [googleSites.kind, googleSites.id], set: { name: sql`excluded.name`, url: sql`excluded.url`, seenAt: sql`excluded.seen_at` } });
+        .onConflictDoUpdate({ target: [googleSites.kind, googleSites.id], set: { name: sql`excluded.name`, url: sql`excluded.url`, account: sql`excluded.account`, seenAt: sql`excluded.seen_at` } });
     await tx.delete(googleSites).where(lt(googleSites.seenAt, started));
   });
   return { searchConsole: sc.length, analytics: ga.length };

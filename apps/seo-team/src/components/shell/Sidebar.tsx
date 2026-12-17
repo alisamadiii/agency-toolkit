@@ -51,6 +51,14 @@ export function Sidebar({ id, name, site, logo, status, statusClass, footer, foo
             </Link>
           );
         })}
+        <Link href={`/clients/${id}/settings`} aria-current={agent === "settings" ? "page" : undefined}
+          className={`press flex min-h-[54px] w-full items-center gap-3 rounded-row px-2.5 py-[7px] text-left max-[760px]:w-auto max-[760px]:flex-none ${agent === "settings" ? "bg-selected" : ""}`}>
+          <Emoji name="settings" size={38} />
+          <span className="flex flex-col leading-[1.3]">
+            <span className="font-semibold whitespace-nowrap">Settings</span>
+            <span className={`text-sm whitespace-nowrap ${agent === "settings" ? "text-text-soft" : "text-text-muted"}`}>This client</span>
+          </span>
+        </Link>
       </div>
       <div className="mt-auto px-2.5 text-sm text-text-muted max-[760px]:hidden">
         {footerWarn && <p className="mb-1 text-amber">{footerWarn}</p>}

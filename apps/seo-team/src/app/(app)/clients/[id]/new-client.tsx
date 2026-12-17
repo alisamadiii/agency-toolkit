@@ -1,4 +1,5 @@
 import { and, eq } from "drizzle-orm";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { ClientLogo, Emoji } from "@/components/controls";
 import { AutoRefresh } from "@/components/page/AutoRefresh";
@@ -60,6 +61,7 @@ export async function NewClient({ client: c }: { client: ClientWithStatus }) {
           </div>
         ))}
       </section>
+      <p className="-mt-3 mx-1 text-sm text-text-muted">Wrong property or name? <Link href={`/clients/${c.id}/settings`} className="text-blue-text underline">Change it in Settings</Link>.</p>
     </Main>
   );
 }

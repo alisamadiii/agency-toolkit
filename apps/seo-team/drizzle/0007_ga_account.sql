@@ -1,0 +1,1 @@
+ALTER TABLE "google_sites" ADD COLUMN "account" text;

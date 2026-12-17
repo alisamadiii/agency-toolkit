@@ -3,7 +3,8 @@ import { and, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
-import { clients, googleSites, gscDaily, gscRows, jobs } from "@/db/schema";
+import { clients, googleSites, jobs } from "@/db/schema";
+import { archiveClientIn, updateClientIn } from "@/lib/client-update";
 import { betterProperty, domainOf } from "@/lib/sites";
 
 /** Asks the worker to read the Google account again, unless it did in the last 10 minutes or is about to. */
@@ -16,29 +17,58 @@ export async function lookForSites() {
 
 export type AddState = { error: string | null };
 
-/** Adds a client from websites the worker saw in the Google account. Nothing typed by hand reaches Google. */
+/**
+ * Adds a client. The owner picks the name, the website and any Search Console and Analytics property the worker
+ * saw in the Google account, even when their names differ. Nothing typed by hand reaches Google.
+ */
 export async function addClient(_: AddState, form: FormData): Promise<AddState> {
-  const domain = domainOf(String(form.get("domain") ?? ""));
+  const domain = domainOf(String(form.get("website") ?? form.get("domain") ?? ""));
   const gsc = String(form.get("gsc") ?? "") || null;
   const ga = String(form.get("ga") ?? "") || null;
-  if (!domain) return { error: "Choose a website first." };
+  if (!domain) return { error: "Type the website address, for example bunnysdonutshop.com." };
   if (!gsc && !ga) return { error: "Choose at least one so the team has something to read." };
 
   const [scRow] = gsc ? await db.select().from(googleSites).where(and(eq(googleSites.kind, "gsc"), eq(googleSites.id, gsc))) : [null];
   const [gaRow] = ga ? await db.select().from(googleSites).where(and(eq(googleSites.kind, "ga"), eq(googleSites.id, ga))) : [null];
-  if ((gsc && !scRow) || (ga && !gaRow)) return { error: "That website is no longer in your Google account. Close this and try again." };
-  if ((scRow && domainOf(scRow.id) !== domain) || (gaRow && domainOf(gaRow.url ?? "") !== domain)) return { error: "Those do not belong to the same website." };
+  if ((gsc && !scRow) || (ga && !gaRow)) return { error: "That property is no longer in your Google account. Close this and try again." };
 
   const name = String(form.get("name") ?? "").trim().slice(0, 120) || domain;
+  const [existing] = await db.select().from(clients).where(eq(clients.website, domain));
   let id: string;
-  try {
+  if (existing && !existing.archivedAt) return { error: "This website is already a client." };
+  if (existing) {
+    // Added again after it was removed: bring it back with the new choices.
+    id = existing.id;
+    const r = await updateClientIn(db, id, { name, website: domain, gsc, ga, repo: existing.repo, address: existing.address });
+    if (r.error) return { error: r.error };
+    await db.update(clients).set({ archivedAt: null }).where(eq(clients.id, id));
+    if (!r.reread) await db.insert(jobs).values({ kind: "first_report", payload: { clientId: id } });
+  } else {
     [{ id }] = await db.insert(clients).values({ name, website: domain, gscProperty: gsc, gaProperty: ga }).returning({ id: clients.id });
-  } catch {
-    return { error: "This website is already a client." };
+    await db.insert(jobs).values({ kind: "first_report", payload: { clientId: id } });
   }
-  await db.insert(jobs).values({ kind: "first_report", payload: { clientId: id } });
   revalidatePath("/", "layout");
   redirect(`/clients/${id}/sunny`);
+}
+
+export type UpdateState = { error: string | null; saved: string | null };
+
+/** Client settings: name, website, properties, repo and shop address. */
+export async function updateClient(_: UpdateState, form: FormData): Promise<UpdateState> {
+  const id = String(form.get("clientId") ?? "");
+  const v = (k: string) => String(form.get(k) ?? "").trim();
+  const r = await updateClientIn(db, id, { name: v("name"), website: v("website"), gsc: v("gsc") || null, ga: v("ga") || null, repo: v("repo") || null, address: v("address") || null });
+  if (r.error) return { error: r.error, saved: null };
+  revalidatePath("/", "layout");
+  if (!r.changed.length) return { error: null, saved: "Nothing changed." };
+  return { error: null, saved: r.reread ? "✓ Saved. The team is reading the new numbers now." : "✓ Saved." };
+}
+
+/** Removes a client from every page and the morning run. Its data stays, and adding the website again brings it back. */
+export async function removeClient(id: string) {
+  await archiveClientIn(db, id);
+  revalidatePath("/", "layout");
+  redirect("/");
 }
 
 export type ConnectState = { message: string | null };
@@ -76,12 +106,8 @@ export async function switchProperty(clientId: string): Promise<{ message: strin
     await lookForSites();
     return { message: "! The new property is not in your Google account yet. Add it in Search Console, wait a minute, then press Switch again." };
   }
-  await db.transaction(async (tx) => {
-    await tx.update(clients).set({ gscProperty: next }).where(eq(clients.id, clientId));
-    await tx.delete(gscDaily).where(eq(gscDaily.clientId, clientId));
-    await tx.delete(gscRows).where(eq(gscRows.clientId, clientId));
-    await tx.insert(jobs).values({ kind: "first_report", payload: { clientId } });
-  });
+  const r = await updateClientIn(db, clientId, { name: client.name, website: client.website, gsc: next, ga: client.gaProperty, repo: client.repo, address: client.address });
+  if (r.error) return { message: `! ${r.error}` };
   revalidatePath("/", "layout");
   return { message: null };
 }

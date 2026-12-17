@@ -6,7 +6,7 @@ import { isPrivateAddress, onDomain } from "./safe-url";
 import { collectWindow } from "./schedule";
 import { makeSession, readSession } from "./session";
 import { lockedUntil } from "./sign-in-lock";
-import { addNote, betterProperty, domainOf, pairSites, propertyMismatch } from "./sites";
+import { addNote, betterProperty, defaultChoice, domainOf, pairSites, propertyMismatch, propertyOptions, rankRepos } from "./sites";
 import { groupSources, sourceName } from "./sources";
 import { changeSentence, move, seenSentence, positionMove, shortMove, teamSummary, visitorsSentence } from "./words";
 
@@ -137,6 +137,50 @@ describe("property that watches the old address", () => {
     expect(betterProperty(["https://bunnysdonutshop.com/", "sc-domain:bunnysdonutshop.com"], "bunnysdonutshop.com", "https://www.bunnysdonutshop.com/")).toBe("sc-domain:bunnysdonutshop.com");
     expect(betterProperty(["https://bunnysdonutshop.com/", "https://www.bunnysdonutshop.com/"], "bunnysdonutshop.com", "https://www.bunnysdonutshop.com/")).toBe("https://www.bunnysdonutshop.com/");
     expect(betterProperty(["https://bunnysdonutshop.com/"], "bunnysdonutshop.com", "https://www.bunnysdonutshop.com/")).toBeNull();
+  });
+});
+
+describe("property choices", () => {
+  const sites = [
+    { kind: "gsc" as const, id: "sc-domain:alisamadii.com", name: "", url: null },
+    { kind: "gsc" as const, id: "https://www.jax.com/", name: "", url: null },
+    { kind: "ga" as const, id: "properties/1", name: "Web Agency", url: "https://agency.alisamadii.com", account: "Ali Samadi" },
+    { kind: "ga" as const, id: "properties/2", name: "Portfolio", url: "https://alisamadii.com", account: "Ali Samadii LLC" },
+  ];
+  it("offers a parent Domain property for a subdomain, and every other property too", () => {
+    const g = propertyOptions("gsc", "agency.alisamadii.com", sites);
+    expect(g.matches.map((o) => o.label)).toEqual(["alisamadii.com (whole domain, includes agency.alisamadii.com)"]);
+    expect(g.others.map((o) => o.id)).toEqual(["https://www.jax.com/"]);
+    expect(defaultChoice(g)).toBe(""); // covering is not an exact match: the owner picks
+  });
+  it("lists Analytics with a different name under all other properties, with its account", () => {
+    const g = propertyOptions("ga", "agency.alisamadii.com", sites);
+    expect(g.matches.map((o) => o.id)).toEqual(["properties/1"]);
+    expect(g.others[0].label).toBe("Portfolio · Ali Samadii LLC · alisamadii.com (2)");
+    expect(defaultChoice(g)).toBe("properties/1");
+  });
+  it("never guesses between two exact matches", () => {
+    const two = [...sites, { kind: "ga" as const, id: "properties/3", name: "Web Agency copy", url: "https://agency.alisamadii.com", account: "x" }];
+    expect(defaultChoice(propertyOptions("ga", "agency.alisamadii.com", two))).toBe("");
+  });
+});
+
+describe("repo choices", () => {
+  const repos = [
+    { fullName: "ali-web-agency/bunny-donuts-khai-38405111", homepage: null },
+    { fullName: "ali-web-agency/dad-portfolio-ccb89cae", homepage: null },
+    { fullName: "alisamadiii/Portfolio", homepage: "https://alisamadii.com" },
+  ];
+  it("never matches on the org name every repo shares", () => {
+    const r = rankRepos(repos, "agency.alisamadii.com");
+    expect(r.filter((x) => x.match).map((x) => x.fullName)).toEqual([]);
+  });
+  it("matches the repo name or its homepage", () => {
+    expect(rankRepos(repos, "alisamadii.com")[0]).toEqual({ fullName: "alisamadiii/Portfolio", match: true });
+    expect(rankRepos([{ fullName: "o/bunnysdonutshop-site", homepage: null }, ...repos], "www.bunnysdonutshop.com")[0].match).toBe(true);
+    const bunny = rankRepos(repos, "www.bunnysdonutshop.com");
+    expect(bunny[0]).toEqual({ fullName: "ali-web-agency/bunny-donuts-khai-38405111", match: true });
+    expect(bunny.filter((x) => x.match)).toHaveLength(1);
   });
 });
 

@@ -262,6 +262,7 @@ export const googleSites = pgTable("google_sites", {
   id: text().notNull(), // 'sc-domain:x.com', 'https://x.com/' or 'properties/123'
   name: text().notNull(),
   url: text(), // GA web stream address
+  account: text(), // Added: the Analytics account, to tell same-named properties apart
   seenAt: timestamp("seen_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [primaryKey({ columns: [t.kind, t.id] }), check("google_sites_kind", sql`${t.kind} in ('gsc','ga')`)]);
 

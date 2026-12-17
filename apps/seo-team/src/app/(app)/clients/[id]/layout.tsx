@@ -5,6 +5,7 @@ import { getClients, getSettings, type ClientWithStatus } from "@/lib/data";
 import { longDay, shortDay, wallClock } from "@/lib/dates";
 import { STATUS } from "@/lib/words";
 import { NewClient } from "./new-client";
+import { SetupOrPage } from "./setup-or-page";
 
 export default async function ClientLayout({ children, params }: { children: React.ReactNode; params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -12,7 +13,7 @@ export default async function ClientLayout({ children, params }: { children: Rea
   const c = clients.find((x) => x.id === id);
   if (!c) notFound();
   // Until the first report, the client has one page that says what is set up.
-  if (c.status === "setting_up") return <NewClient client={c} />;
+  if (c.status === "setting_up") return <SetupOrPage setup={<NewClient client={c} />}>{children}</SetupOrPage>;
   const { footer, warn } = checkedLines(c, s.timeZone);
   return (
     <>

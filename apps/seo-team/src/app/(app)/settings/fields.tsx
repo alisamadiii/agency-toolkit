@@ -40,10 +40,10 @@ export function Fields(p: { reportTime: string; zone: string; toDiscord: boolean
             {TIMES.map((t) => <option key={t} value={t}>{clockLabel(t)}</option>)}
           </Select>
         </Row>
-        <Row name="Send to Discord" sub="The link, with problem clients first" htmlFor="set-dis">
+        <Row name="Send to Discord" sub="Not sending yet: comes with the morning report. The link, with problem clients first" htmlFor="set-dis">
           <Switch id="set-dis" defaultChecked={p.toDiscord} onChange={(e) => save({ toDiscord: e.target.checked })} />
         </Row>
-        <Row name="Send by email" sub="The same summary in your inbox" htmlFor="set-mail">
+        <Row name="Send by email" sub="Not sending yet: comes with the morning report" htmlFor="set-mail">
           <Switch id="set-mail" defaultChecked={p.toEmail} onChange={(e) => save({ toEmail: e.target.checked })} />
         </Row>
       </Section>

@@ -1,7 +1,9 @@
 import { AutoRefresh } from "@/components/page/AutoRefresh";
-import { SectionTitle } from "@/components/page/Main";
 import type { Marker } from "@/components/page/ChangeMarkers";
-import { changesFor, changesJobBusy, connectionStates, repoChoices, type ClientWithStatus } from "@/lib/data";
+import { changesFor, changesJobBusy, connectionStates, latestCheck, repoChoices, type ClientWithStatus } from "@/lib/data";
+import { aiBrief } from "@/lib/ai-brief";
+import { propertyMismatch } from "@/lib/sites";
+import { AiBriefButton } from "./ai-brief-button";
 import { changeImpact, impactLine, markerSlots, verdict, type ChangeDay } from "@/lib/changes";
 import { shortDay } from "@/lib/dates";
 import { periods, type RangeId } from "@/lib/periods";
@@ -20,6 +22,30 @@ export function chartMarkers(changes: Changes, range: RangeId, lastDay: string):
   }));
 }
 
+async function Header({ c, changes, range, lastDay, visitors }: { c: ClientWithStatus; changes: Changes; range: RangeId; lastDay: string | null; visitors: Map<string, number> | null }) {
+  const check = await latestCheck(c.id);
+  const clicks = new Map(c.days.map((d) => [d.day, d.clicks]));
+  const firstDay = c.days[0]?.day ?? null;
+  const all = changes.days.map((d) => d.day);
+  const shown = lastDay ? changes.days.filter((d) => d.day >= periods(range, lastDay).now.start).reverse() : [];
+  const text = aiBrief({
+    client: c.name, site: c.homeUrl ?? `https://${c.website}/`, repo: c.repo, googleDataTo: lastDay,
+    wrongAddress: propertyMismatch(c.gscProperty, c.homeUrl),
+    fixer: check ? { hidden: check.hiddenPages, broken: check.brokenLinks, copies: check.copies, pageIssues: check.pageIssues, checkedAt: check.checkedAt } : null,
+    days: shown.map((d) => ({
+      day: d, summary: changes.reviews.get(d.day)?.summary || null, watch: changes.reviews.get(d.day)?.watch ?? null,
+      clicks: lastDay && firstDay ? changeImpact(clicks, d.day, firstDay, lastDay, all) : null,
+      visitors: visitors && lastDay && firstDay ? changeImpact(visitors, d.day, firstDay, lastDay, all) : null,
+    })),
+  });
+  return (
+    <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+      <h2 className="text-2xl leading-[1.2] font-bold tracking-[-0.017em]">Website changes</h2>
+      <AiBriefButton text={text} file={`${c.website.replace(/[^a-z0-9.-]/gi, "")}-seo-brief.md`} />
+    </div>
+  );
+}
+
 /** "Website changes" on Sunny: link a repo, then every change day with Claude's words and a verdict worked out from the numbers. */
 export async function ChangesCard({ c, changes, range, lastDay, visitors }: {
   c: ClientWithStatus; changes: Changes; range: RangeId; lastDay: string | null; visitors: Map<string, number> | null;
@@ -29,7 +55,7 @@ export async function ChangesCard({ c, changes, range, lastDay, visitors }: {
     const repos = conn?.ok ? await repoChoices(c.website) : [];
     return (
       <section>
-        <SectionTitle>Website changes</SectionTitle>
+        <Header c={c} changes={changes} range={range} lastDay={lastDay} visitors={visitors} />
         <div className="rounded-card bg-card p-5">
           {!conn?.ok ? (
             <>
@@ -54,7 +80,7 @@ export async function ChangesCard({ c, changes, range, lastDay, visitors }: {
   const allDays = changes.days.map((d) => d.day);
   return (
     <section>
-      <SectionTitle>Website changes</SectionTitle>
+      <Header c={c} changes={changes} range={range} lastDay={lastDay} visitors={visitors} />
       <div className="rounded-card bg-card px-5">
         {busy && <p role="status" className="border-b border-line py-4 text-text-soft">Reading the changes from {c.repo}. This updates by itself.<AutoRefresh /></p>}
         {!busy && shown.length === 0 && <p className="py-[22px] text-text-muted">No changes to {c.repo} in these dates.</p>}

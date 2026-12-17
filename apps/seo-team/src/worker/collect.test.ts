@@ -145,4 +145,29 @@ describe.skipIf(!reachable)("collector, against Postgres", async () => {
       expect(seen).toHaveLength(0);
     });
   });
+
+  describe("client settings", async () => {
+    const { updateClientIn } = await import("@/lib/client-update");
+    const { googleSites, gscDaily, gaDaily, jobs } = await import("@/db/schema");
+    it("a new Analytics property drops only the Analytics numbers and reads again once", async () => {
+      const [c] = await db.select().from(clients).where(eq(clients.website, "riverside.example"));
+      await db.insert(googleSites).values([{ kind: "ga", id: "properties/9", name: "Other", url: "https://other.example" }]).onConflictDoNothing();
+      const gsc = (await db.select().from(gscDaily).where(eq(gscDaily.clientId, c.id))).length;
+      await sql`delete from jobs`;
+      const r = await updateClientIn(db, c.id, { name: c.name, website: c.website, gsc: c.gscProperty, ga: "properties/9", repo: c.repo, address: c.address });
+      expect(r).toMatchObject({ error: null, changed: ["analytics"], reread: true });
+      expect(await db.select().from(gaDaily).where(eq(gaDaily.clientId, c.id))).toHaveLength(0);
+      expect(await db.select().from(gscDaily).where(eq(gscDaily.clientId, c.id))).toHaveLength(gsc);
+      expect((await db.select().from(jobs)).map((j) => j.kind)).toEqual(["first_report"]);
+    });
+    it("a new name touches nothing else, and a property not in the account is refused", async () => {
+      const [c] = await db.select().from(clients).where(eq(clients.website, "riverside.example"));
+      await sql`delete from jobs`;
+      expect(await updateClientIn(db, c.id, { name: "Riverside Auto Care", website: c.website, gsc: c.gscProperty, ga: c.gaProperty, repo: c.repo, address: c.address }))
+        .toEqual({ error: null, changed: ["name"], reread: false });
+      expect(await db.select().from(jobs)).toHaveLength(0);
+      expect((await updateClientIn(db, c.id, { name: "x", website: c.website, gsc: "sc-domain:not-mine.example", ga: null, repo: null, address: null })).error)
+        .toBe("That Search Console property is not in your Google account.");
+    });
+  });
 });

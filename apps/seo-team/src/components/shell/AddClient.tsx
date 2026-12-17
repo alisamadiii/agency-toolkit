@@ -3,10 +3,10 @@ import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { addClient, lookForSites, type AddState } from "@/app/actions/clients";
-import { Select } from "@/components/controls";
-import { addNote, propertyLabel, type Found } from "@/lib/sites";
+import { addNote, defaultChoice, propertyOptions, type Found, type GoogleSite } from "@/lib/sites";
+import { PropertySelect, propertyWarning } from "./PropertySelect";
 
-export type AddClientProps = { found: Found[]; lookedAt: string | null; fresh: boolean };
+export type AddClientProps = { found: Found[]; sites: GoogleSite[]; lookedAt: string | null; fresh: boolean };
 
 const NOTE = { green: "text-green", amber: "text-amber", grey: "text-text-muted" } as const;
 
@@ -30,21 +30,29 @@ export function AddClient(props: AddClientProps) {
         </svg>
         Add client
       </button>
-      {open && createPortal(<Sheet found={props.found} looking={open.looking && props.lookedAt === open.lookedAt} onClose={close} />, document.body)}
+      {open && createPortal(<Sheet found={props.found} sites={props.sites} looking={open.looking && props.lookedAt === open.lookedAt} onClose={close} />, document.body)}
     </>
   );
 }
 
-type Choice = { domain: string; gsc: string; ga: string };
-const first = (f: Found): Choice => ({ domain: f.domain, gsc: f.gsc[0]?.id ?? "", ga: f.ga[0]?.id ?? "" });
+type Form = { domain: string; name: string; website: string; gsc: string; ga: string };
 
-function Sheet({ found, looking, onClose }: { found: Found[]; looking: boolean; onClose: () => void }) {
+/** Picking a website fills the form; every field can still be changed. Properties are only pre-picked on an exact match. */
+const fromFound = (f: Found, sites: GoogleSite[]): Form => ({
+  domain: f.domain, name: f.name, website: f.domain,
+  gsc: defaultChoice(propertyOptions("gsc", f.domain, sites)),
+  ga: defaultChoice(propertyOptions("ga", f.domain, sites)),
+});
+
+function Sheet({ found, sites, looking, onClose }: { found: Found[]; sites: GoogleSite[]; looking: boolean; onClose: () => void }) {
   const router = useRouter();
   const box = useRef<HTMLDivElement>(null);
-  const [choice, setChoice] = useState<Choice | null>(null);
-  const site = found.find((f) => f.domain === choice?.domain) ?? found[0];
-  const { gsc, ga } = choice?.domain === site?.domain ? choice : site ? first(site) : { gsc: "", ga: "" };
+  const [form, setForm] = useState<Form | null>(null);
+  const current = form ?? (found[0] ? fromFound(found[0], sites) : { domain: "", name: "", website: "", gsc: "", ga: "" });
+  const set = (patch: Partial<Form>) => setForm({ ...current, ...patch });
   const [state, action, pending] = useActionState<AddState, FormData>(addClient, { error: null });
+  const gscGroups = propertyOptions("gsc", current.website, sites);
+  const gaGroups = propertyOptions("ga", current.website, sites);
 
   useEffect(() => { box.current?.querySelector<HTMLElement>("input:not([type=hidden]), select, button")?.focus(); }, []);
   // While the worker reads the Google account, refresh the list every 3 seconds, for a minute at most.
@@ -55,9 +63,13 @@ function Sheet({ found, looking, onClose }: { found: Found[]; looking: boolean; 
     return () => clearInterval(t);
   }, [looking, router]);
 
-  const set = (patch: Partial<Choice>) => site && setChoice({ domain: site.domain, gsc, ga, ...patch });
-  const note = site ? addNote(gsc || null, ga || null) : looking ? { text: "Looking for websites in your Google account.", tone: "grey" as const } : { text: "Every website in your Google account is already added.", tone: "grey" as const };
-  const ready = !!site && (!!gsc || !!ga);
+  const note = !current.website && !found.length
+    ? looking ? { text: "Looking for websites in your Google account.", tone: "grey" as const } : { text: "Every website in your Google account is already added. You can still type one.", tone: "grey" as const }
+    : addNote(current.gsc || null, current.ga || null);
+  const warnings = [propertyWarning("gsc", current.gsc, gscGroups), propertyWarning("ga", current.ga, gaGroups)].filter(Boolean);
+  const ready = !!current.website && (!!current.gsc || !!current.ga);
+  const field = "min-h-[46px] w-full rounded-field border border-field-line bg-well px-3.5";
+
   const keys = (e: KeyboardEvent) => {
     if (e.key === "Escape") { e.stopPropagation(); onClose(); }
     if (e.key !== "Tab" || !box.current) return;
@@ -74,40 +86,42 @@ function Sheet({ found, looking, onClose }: { found: Found[]; looking: boolean; 
         <h2 id="add-title" className="text-[1.625rem] leading-[1.2] font-bold tracking-[-0.018em]">Add a client</h2>
         <p className="mt-1.5 mb-[18px] text-text-muted">These websites are in your Google account and not in your dashboard yet.</p>
         <form action={action}>
-          <input type="hidden" name="domain" value={site?.domain ?? ""} />
-          <input type="hidden" name="name" value={site?.name ?? ""} />
+
           {found.length > 0 && (
             <div role="radiogroup" aria-label="Website" className="-mx-2 flex max-h-[min(340px,40dvh)] flex-col gap-1 overflow-y-auto">
               {found.map((f) => (
-                <label key={f.domain} className={`relative flex min-h-[60px] cursor-pointer items-center gap-3.5 rounded-tile px-3 py-2 ${f.domain === site?.domain ? "bg-selected" : ""}`}>
+                <label key={f.domain} className={`relative flex min-h-[60px] cursor-pointer items-center gap-3.5 rounded-tile px-3 py-2 ${f.domain === current.domain ? "bg-selected" : ""}`}>
                   <span className="min-w-0 flex-1 leading-[1.3]">
                     <span className="block font-semibold">{f.name}</span>
                     <span className="block text-[0.9375rem] [overflow-wrap:anywhere] text-text-muted">{f.domain}</span>
                   </span>
-                  <input type="radio" name="site" checked={f.domain === site?.domain} onChange={() => setChoice(first(f))} className="m-0 size-[22px] flex-none accent-blue" />
+                  <input type="radio" name="site" checked={f.domain === current.domain} onChange={() => setForm(fromFound(f, sites))} className="m-0 size-[22px] flex-none accent-blue" />
                 </label>
               ))}
             </div>
           )}
-          {site && (
-            <div className="mt-[18px] grid gap-3.5">
+          <div className="mt-[18px] grid gap-3.5">
+            <div className="grid grid-cols-2 gap-3.5 max-[560px]:grid-cols-1">
               <label className="block">
-                <span className="mb-1.5 block text-[0.9375rem] text-text-soft">Google Search Console</span>
-                <Select name="gsc" value={gsc} onChange={(e) => set({ gsc: e.target.value })}>
-                  {site.gsc.map((s) => <option key={s.id} value={s.id}>{propertyLabel(s.id)}</option>)}
-                  <option value="">Not connected</option>
-                </Select>
+                <span className="mb-1.5 block text-[0.9375rem] text-text-soft">Name</span>
+                <input name="name" value={current.name} onChange={(e) => set({ name: e.target.value })} className={field} required />
               </label>
               <label className="block">
-                <span className="mb-1.5 block text-[0.9375rem] text-text-soft">Google Analytics</span>
-                <Select name="ga" value={ga} onChange={(e) => set({ ga: e.target.value })}>
-                  {site.ga.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-                  <option value="">Not connected</option>
-                </Select>
+                <span className="mb-1.5 block text-[0.9375rem] text-text-soft">Website</span>
+                <input name="website" value={current.website} onChange={(e) => set({ website: e.target.value })} placeholder="example.com" className={field} required />
               </label>
             </div>
-          )}
+            <label className="block" htmlFor="add-gsc">
+              <span className="mb-1.5 block text-[0.9375rem] text-text-soft">Google Search Console</span>
+              <PropertySelect id="add-gsc" name="gsc" value={current.gsc} groups={gscGroups} onChange={(v) => set({ gsc: v })} />
+            </label>
+            <label className="block" htmlFor="add-ga">
+              <span className="mb-1.5 block text-[0.9375rem] text-text-soft">Google Analytics</span>
+              <PropertySelect id="add-ga" name="ga" value={current.ga} groups={gaGroups} onChange={(v) => set({ ga: v })} />
+            </label>
+          </div>
           {note && <p className={`mt-3 text-[0.9375rem] ${NOTE[note.tone]}`}>{note.text}</p>}
+          {warnings.map((w) => <p key={w} className="mt-1 text-[0.9375rem] text-amber">{w}</p>)}
           {state.error && <p role="alert" className="mt-2 text-[0.9375rem] text-amber">! {state.error}</p>}
           <div className="mt-[22px] flex justify-end gap-2.5">
             <button type="button" onClick={onClose} className="press min-h-[46px] rounded-[23px] bg-button-quiet px-5 font-medium">Cancel</button>

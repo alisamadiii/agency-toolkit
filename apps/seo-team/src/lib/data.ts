@@ -6,6 +6,7 @@ import { blogIdeas, changeReviews, clients, commits, connections, drafts, github
 import type { SuggestionRow } from "@/components/page/SuggestionList";
 import { byLine, bySuggestionOrder } from "./team";
 import { changeDays } from "./changes";
+import { rankRepos } from "./sites";
 import { shiftDay } from "./dates";
 import { canCompare, gaPoints, gscView, type GaDay, type GscDay } from "./metrics";
 import type { RangeId } from "./periods";
@@ -125,13 +126,14 @@ export async function topRows(clientId: string, range: RangeId, kind: string, li
 export async function getFoundSites() {
   const [sites, taken, [seen]] = await Promise.all([
     db.select().from(googleSites),
-    db.select({ website: clients.website }).from(clients),
+    db.select({ website: clients.website }).from(clients).where(isNull(clients.archivedAt)),
     db.select({ at: sql<Date | null>`max(${googleSites.seenAt})` }).from(googleSites),
   ]);
   const lookedAt = seen?.at ? new Date(seen.at).toISOString() : null;
   // Older than 10 minutes: opening Add a client asks the worker to look again.
   const fresh = lookedAt !== null && Date.now() - Date.parse(lookedAt) < 10 * 60_000;
-  return { found: pairSites(sites as GoogleSite[], taken.map((t) => t.website)), lookedAt, fresh };
+  const all = (sites as GoogleSite[]).map(({ kind, id, name, url, account }) => ({ kind, id, name, url, account }));
+  return { found: pairSites(all, taken.map((t) => t.website)), sites: all, lookedAt, fresh };
 }
 
 /* ---------- Milestone 2: the team's pages ---------- */
@@ -247,14 +249,10 @@ export async function changesFor(clientId: string) {
   return { days: changeDays(rows), reviews: new Map(reviews.map((r) => [r.day, r])) };
 }
 
-/** Repos the worker's token can see, the one matching the client's domain first. */
+/** Repos the worker's token can see, the one matching the client's website first. */
 export async function repoChoices(website: string) {
   const repos = await db.select().from(githubRepos).orderBy(asc(githubRepos.fullName));
-  const d = website.replace(/^www\./, "");
-  const stem = d.split(".")[0].replace(/[^a-z0-9]/g, "");
-  const score = (r: typeof repos[number]) =>
-    (r.homepage && r.homepage.includes(d) ? 2 : 0) + (r.fullName.toLowerCase().replace(/[^a-z0-9/]/g, "").includes(stem) ? 1 : 0);
-  return repos.sort((a, b) => score(b) - score(a)).map((r) => ({ fullName: r.fullName, match: score(r) > 0 }));
+  return rankRepos(repos, website);
 }
 
 export async function changesJobBusy(clientId: string) {
