@@ -8,7 +8,7 @@ export function ClientLogo({ src, size, keepSpace }: { src: string | null; size:
 }
 
 /** Team and app emoji only. */
-export function Emoji({ name, size }: { name: "sunny" | "scout" | "pulse" | "atlas" | "penny" | "fixer" | "dashboard" | "drafts" | "settings"; size: number }) {
+export function Emoji({ name, size }: { name: "sunny" | "scout" | "pulse" | "atlas" | "penny" | "fixer" | "local" | "dashboard" | "drafts" | "settings"; size: number }) {
   return <img src={`/emoji/${name}.svg`} alt="" width={size} height={size} className="flex-none" />;
 }
 

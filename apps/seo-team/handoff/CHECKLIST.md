@@ -49,3 +49,14 @@ Say "pass" only with proof: a test, a screenshot or a query result.
 - [ ] Three positions checked by hand on Google Maps are close
 - [ ] The spending limit stops the job and says so
 - [ ] One blog idea a week for each client, with a real monthly number
+
+## 6. Local SEO
+- [ ] A tick here shows in Client Hub, and a tick there shows here
+- [ ] With Client Hub switched off, ticks are kept and sent later
+- [ ] A test proves the Google Business helper refuses anything but GET
+- [ ] Views, calls and website clicks match the Google profile for the same days
+- [ ] Steps that check themselves cannot be clicked, by mouse or keyboard
+- [ ] A listing nobody has read is never counted as a match
+- [ ] "Mark as fixed" updates the table, the counts, the ring and the next step
+- [ ] On January 1 the monthly steps are open again and December is still saved
+- [ ] Compare listings at 1440, 900 and 390 beside the pictures, and Escape closes it

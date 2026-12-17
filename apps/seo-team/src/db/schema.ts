@@ -1,11 +1,12 @@
 /**
  * Mirrors handoff/build/schema.sql table for table. Additions the handoff did not cover are marked "Added":
  * google_sites, client_logos, sign_in_attempts, connections, settings.owner_name, clients.address, clients.home_url,
- * ga_totals.last_day, ga_sources.range, github_repos, commits, change_reviews, and 'discover' and 'sync_changes' in jobs.kind.
+ * ga_totals.last_day, ga_sources.range, github_repos, commits, change_reviews, sitemaps, clients.gbp_account,
+ * google_sites.detail, profile_state.snapshot, and the extra kinds in jobs.kind.
  */
 import { sql } from "drizzle-orm";
 import {
-  bigint, boolean, check, customType, date, doublePrecision, index, integer, jsonb, pgTable, primaryKey,
+  bigint, boolean, check, customType, date, doublePrecision, index, integer, jsonb, numeric, pgTable, primaryKey,
   real, smallint, text, time, timestamp, unique, uuid,
 } from "drizzle-orm/pg-core";
 
@@ -27,6 +28,9 @@ export const clients = pgTable("clients", {
   lng: doublePrecision(),
   repo: text(), // 'owner/name'; null: a draft can only be copied by hand
   industry: text(),
+  hubProjectId: text("hub_project_id"), // the same client in Client Hub; null: the checklist lives only here
+  gbpLocation: text("gbp_location"), // 'locations/123'; null: Google Business Profile is not connected
+  gbpAccount: text("gbp_account"), // Added: 'accounts/123', the v4 reviews, photos and posts need it
   firstReportAt: timestamp("first_report_at", { withTimezone: true }), // null: "Setting up"
   archivedAt: timestamp("archived_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -103,6 +107,7 @@ export const siteChecks = pgTable("site_checks", {
   copies: jsonb().notNull().default(sql`'[]'`), // Added: [{url, reason}] other live copies of the site Google can index
   pagesChecked: integer("pages_checked"), // Added
   pageIssues: jsonb("page_issues").notNull().default(sql`'[]'`), // Added: [{url, issue}] titles, descriptions, headings, canonicals
+  local: jsonb(), // Added: what the Local SEO website steps need, see LocalFound in lib/local-seo
 }, (t) => [index("site_checks_client_id_checked_at_idx").on(t.clientId, t.checkedAt.desc().nullsFirst())]);
 
 export const keywords = pgTable("keywords", {
@@ -220,7 +225,7 @@ export const jobs = pgTable("jobs", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [
   index("jobs_status_run_after_idx").on(t.status, t.runAfter),
-  check("jobs_kind", sql`${t.kind} in ('first_report','write_draft','change_draft','publish','discover','sync_changes','submit_sitemap')`),
+  check("jobs_kind", sql`${t.kind} in ('first_report','write_draft','change_draft','publish','discover','sync_changes','submit_sitemap','hub_push','profile','run_now')`),
   check("jobs_status", sql`${t.status} in ('waiting','running','done','failed')`),
 ]);
 
@@ -237,7 +242,7 @@ export const runs = pgTable("runs", {
   endedAt: timestamp("ended_at", { withTimezone: true }),
 }, (t) => [
   unique("runs_job_client_id_for_day_key").on(t.job, t.clientId, t.forDay).nullsNotDistinct(),
-  check("runs_job", sql`${t.job} in ('collect','daily','local','blogs','send')`),
+  check("runs_job", sql`${t.job} in ('collect','profile','hub_sync','daily','local','blogs','send')`),
 ]);
 
 export const settings = pgTable("settings", {
@@ -258,13 +263,14 @@ export const settings = pgTable("settings", {
 
 /** Added. The web app never calls Google, so the worker keeps the list of websites it can see. */
 export const googleSites = pgTable("google_sites", {
-  kind: text().notNull(), // 'gsc' or 'ga'
-  id: text().notNull(), // 'sc-domain:x.com', 'https://x.com/' or 'properties/123'
+  kind: text().notNull(), // 'gsc', 'ga' or 'gbp'
+  id: text().notNull(), // 'sc-domain:x.com', 'https://x.com/', 'properties/123' or 'locations/123'
   name: text().notNull(),
-  url: text(), // GA web stream address
-  account: text(), // Added: the Analytics account, to tell same-named properties apart
+  url: text(), // GA web stream address, or the Business Profile's website
+  account: text(), // Added: the Analytics account, to tell same-named properties apart ('accounts/123' for a Business Profile)
+  detail: text(), // Added: the Business Profile's address or area
   seenAt: timestamp("seen_at", { withTimezone: true }).notNull().defaultNow(),
-}, (t) => [primaryKey({ columns: [t.kind, t.id] }), check("google_sites_kind", sql`${t.kind} in ('gsc','ga')`)]);
+}, (t) => [primaryKey({ columns: [t.kind, t.id] }), check("google_sites_kind", sql`${t.kind} in ('gsc','ga','gbp')`)]);
 
 /** Added. Logos live in the database so web and worker need no shared disk. */
 export const clientLogos = pgTable("client_logos", {
@@ -332,3 +338,57 @@ export const sitemaps = pgTable("sitemaps", {
   pages: integer(), // web pages Google found in it
   checkedAt: timestamp("checked_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [primaryKey({ columns: [t.clientId, t.path] })]);
+
+/* Local SEO. Client Hub owns these rows in the end; until it is linked, this is the only copy. */
+
+/** "Business details": what every site should say. */
+export const clientDetails = pgTable("client_details", {
+  clientId: uuid("client_id").primaryKey().references(() => clients.id, { onDelete: "cascade" }),
+  name: text().notNull(),
+  phone: text(),
+  website: text(),
+  category: text(),
+  place: text(),
+  hours: text(),
+  shortText: text("short_text"),
+  description: text(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const localSteps = pgTable("local_steps", {
+  clientId: clientRef(),
+  stepId: text("step_id").notNull(), // 'g1' to 'm5', listed in lib/local-seo
+  done: boolean().notNull().default(false),
+  note: text(),
+  forMonth: date("for_month", { mode: "string" }), // "Every month" steps only: the 1st of that month
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  needsPush: boolean("needs_push").notNull().default(false),
+}, (t) => [unique("local_steps_client_id_step_id_for_month_key").on(t.clientId, t.stepId, t.forMonth).nullsNotDistinct()]);
+
+export const listings = pgTable("listings", {
+  id: uuid().primaryKey().defaultRandom(),
+  clientId: clientRef(),
+  site: text().notNull(),
+  url: text(),
+  status: text().notNull().default("todo"),
+  says: jsonb().notNull().default({}), // see Says in lib/listings
+  sentOn: date("sent_on", { mode: "string" }),
+  readOn: date("read_on", { mode: "string" }), // when someone last looked at that site
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  needsPush: boolean("needs_push").notNull().default(false),
+}, (t) => [unique("listings_client_id_site_key").on(t.clientId, t.site), check("listings_status", sql`${t.status} in ('todo','sent','live')`)]);
+
+/** Google Business Profile, read every morning. */
+export const profileState = pgTable("profile_state", {
+  clientId: uuid("client_id").primaryKey().references(() => clients.id, { onDelete: "cascade" }),
+  rating: numeric({ precision: 2, scale: 1, mode: "number" }),
+  reviews: integer(),
+  unanswered: integer(),
+  photos: integer(),
+  views: integer().array(), // {this month so far, the same days last month}
+  calls: integer().array(),
+  siteClicks: integer("site_clicks").array(),
+  lastDay: date("last_day", { mode: "string" }),
+  snapshot: jsonb(), // Added: what Google said, for the step notes (see ProfileSnapshot in lib/local-seo)
+  checkedAt: timestamp("checked_at", { withTimezone: true }).notNull().defaultNow(),
+});

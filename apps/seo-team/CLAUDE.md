@@ -8,6 +8,7 @@ Specs: `handoff/build/BUILD_SPEC.md` (how it works) and `handoff/design/DESIGN_S
 - Never publish, merge or change a client website without the owner's click in Drafts.
 - Never give Claude tools, secrets or a project folder. Use `askClaude` as it is. Never add `--bare`: it ignores the plan token.
 - Never show a number that is not from Google, DataForSEO or our own check. No estimates, no invented trends, no sample data in production.
+- Never change a Google Business Profile. Google has no read-only permission for it, so our code must send GET requests only (`src/worker/google/business.ts`).
 - Never let one client's failure stop the others.
 - Never print or log a token, cookie or webhook address.
 
@@ -15,7 +16,7 @@ Specs: `handoff/build/BUILD_SPEC.md` (how it works) and `handoff/design/DESIGN_S
 - Use the tokens in `theme.css`. No new colors, sizes or shadows.
 - Emoji are for the team and the app only. Clients show their own logo or just their name. No initials, no placeholder tile.
 - This is not a chat. Agents have pages with data.
-- Reuse `LineChart`, `RankGrid`, `Select`, `Switch`, `Segmented`, `ClientLogo` and `Emoji`. Do not rebuild them, swap in a chart library, or "simplify" them.
+- Reuse `LineChart`, `RankGrid`, `Select`, `Switch`, `Segmented`, `ClientLogo`, `Emoji` and `lib/listings.ts`. Do not rebuild them, swap in a chart library, or "simplify" them.
 - Every animation has a reduced-motion version. Nothing bounces.
 - Color never carries meaning alone: keep the word or sign beside it (✓ ! ✕ ↑ ↓).
 - Plain words in the interface: "Seen", not "Impressions". Copy the words from the design spec.

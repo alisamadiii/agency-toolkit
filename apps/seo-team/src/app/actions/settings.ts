@@ -1,9 +1,9 @@
 "use server";
 import { hash, verify } from "@node-rs/argon2";
-import { eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
-import { settings } from "@/db/schema";
+import { jobs, settings } from "@/db/schema";
 
 type Field = { reportTime: string } | { toDiscord: boolean } | { toEmail: boolean } | { localWeekday: number } | { weeklyBlogs: boolean };
 
@@ -29,4 +29,11 @@ export async function changePassword(_: PasswordState, form: FormData): Promise<
   if (next !== again) return { message: "! The two new passwords are different." };
   await db.update(settings).set({ passwordHash: await hash(next, { algorithm: 2, memoryCost: 19456, timeCost: 2, parallelism: 1 }) }).where(eq(settings.onlyRow, true));
   return { message: "✓ Password changed.", ok: true };
+}
+
+/** "Run now": the worker does the whole daily check at once. A second press while it runs adds nothing. */
+export async function runNow() {
+  const [busy] = await db.select({ id: jobs.id }).from(jobs).where(and(eq(jobs.kind, "run_now"), sql`${jobs.status} in ('waiting','running')`)).limit(1);
+  if (!busy) await db.insert(jobs).values({ kind: "run_now", payload: {} });
+  revalidatePath("/settings");
 }

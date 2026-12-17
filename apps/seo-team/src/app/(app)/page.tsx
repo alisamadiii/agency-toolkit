@@ -3,6 +3,8 @@ import { ClientLogo, Emoji } from "@/components/controls";
 import { Hero, Main, Note, SectionTitle, Suggestions } from "@/components/page/Main";
 import { gaTotalsFor, getClients, getSettings, gscFor, mapsSpots, suggestionRows, teamNotice } from "@/lib/data";
 import { greeting, longToday, shortDay, wallClock } from "@/lib/dates";
+import { monthlyFor } from "@/lib/local-data";
+import { MonthTasks } from "./month-tasks";
 import { num, parseRange, shortMove, STATUS, teamSummary, toneClass, type Move } from "@/lib/words";
 
 export const metadata = { title: "Dashboard · SEO Team" };
@@ -13,7 +15,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const range = parseRange((await searchParams).range);
   const [clients, s] = await Promise.all([getClients(), getSettings()]);
   const ids = clients.map((c) => c.id);
-  const [ga, rowsAll, notice, spots] = await Promise.all([gaTotalsFor(ids, range), suggestionRows({}, true), teamNotice(ids), mapsSpots(ids)]);
+  const [ga, rowsAll, notice, spots, month] = await Promise.all([gaTotalsFor(ids, range), suggestionRows({}, true), teamNotice(ids), mapsSpots(ids), monthlyFor(clients)]);
+  const MONTH = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][Number(month.month.slice(5, 7)) - 1];
   const now = new Date();
 
   const rows = clients.map((c) => {
@@ -53,6 +56,19 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           </div>
         ))}
       </section>
+
+      {month.rows.length > 0 && (
+        <section aria-label="This month">
+          <div className="mb-3 flex flex-wrap items-baseline gap-x-3">
+            <SectionTitle>This month</SectionTitle>
+            <span className={month.daysLeft <= 7 ? "text-amber" : "text-text-muted"}>{MONTH} · {month.daysLeft === 1 ? "last day" : `${month.daysLeft} days left`}</span>
+          </div>
+          <div className="rounded-card bg-card px-5 py-1">
+            {month.rows.map((r) => <MonthTasks key={r.id} row={r} />)}
+          </div>
+          <Note>These start again on the 1st. Last month stays saved.</Note>
+        </section>
+      )}
 
       <section>
         <SectionTitle>Your clients</SectionTitle>

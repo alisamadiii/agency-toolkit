@@ -5,7 +5,7 @@ import { Select } from "@/components/controls";
 import { PropertySelect, propertyWarning } from "@/components/shell/PropertySelect";
 import { propertyOptions, type GoogleSite, type PropertyGroups } from "@/lib/sites";
 
-type Client = { id: string; name: string; website: string; gsc: string; ga: string; repo: string; address: string };
+type Client = { id: string; name: string; website: string; gsc: string; ga: string; repo: string; address: string; gbp: string };
 
 const field = "min-h-[46px] w-full rounded-field border border-field-line bg-well px-3.5";
 
@@ -22,13 +22,13 @@ function Row({ label, sub, htmlFor, children }: { label: string; sub: string; ht
 }
 
 /** One form, one Save. The selects show what is stored now; nothing is picked for the owner. */
-export function ClientForm({ client, sites, repos, initialGroups }: { client: Client; sites: GoogleSite[]; repos: { fullName: string; match: boolean }[]; initialGroups: { gsc: PropertyGroups; ga: PropertyGroups } }) {
+export function ClientForm({ client, sites, repos, initialGroups }: { client: Client; sites: GoogleSite[]; repos: { fullName: string; match: boolean }[]; initialGroups: { gsc: PropertyGroups; ga: PropertyGroups; gbp: PropertyGroups } }) {
   const [v, setV] = useState(client);
   const [state, action, pending] = useActionState<UpdateState, FormData>(updateClient, { error: null, saved: null });
   const [confirm, setConfirm] = useState(false);
   const set = (patch: Partial<Client>) => setV({ ...v, ...patch });
-  const groups = v.website === client.website ? initialGroups : { gsc: propertyOptions("gsc", v.website, sites), ga: propertyOptions("ga", v.website, sites) };
-  const warn = [propertyWarning("gsc", v.gsc, groups.gsc), propertyWarning("ga", v.ga, groups.ga)].filter(Boolean);
+  const groups = v.website === client.website ? initialGroups : { gsc: propertyOptions("gsc", v.website, sites), ga: propertyOptions("ga", v.website, sites), gbp: propertyOptions("gbp", v.website, sites) };
+  const warn = [propertyWarning("gsc", v.gsc, groups.gsc), propertyWarning("ga", v.ga, groups.ga), propertyWarning("gbp", v.gbp, groups.gbp)].filter(Boolean);
 
   return (
     <>
@@ -46,6 +46,9 @@ export function ClientForm({ client, sites, repos, initialGroups }: { client: Cl
           </Row>
           <Row label="Google Analytics" sub="Visitors, calls and forms" htmlFor="c-ga">
             <PropertySelect id="c-ga" name="ga" value={v.ga} groups={groups.ga} onChange={(x) => set({ ga: x })} />
+          </Row>
+          <Row label="Google Business Profile" sub={groups.gbp.matches.length + groups.gbp.others.length ? "Local SEO reads it every morning. Read only: the app never changes it" : "Connect it in Settings first: pnpm google:connect --business"} htmlFor="c-gbp">
+            <PropertySelect id="c-gbp" name="gbp" value={v.gbp} groups={groups.gbp} onChange={(x) => set({ gbp: x })} />
           </Row>
           <Row label="Website code" sub="The GitHub repo whose changes show on the charts" htmlFor="c-repo">
             <Select id="c-repo" name="repo" value={v.repo} onChange={(e) => set({ repo: e.target.value })}>

@@ -9,6 +9,8 @@ create table clients (
   place_id text, lat double precision, lng double precision,   -- Atlas needs these
   repo text,                                 -- 'owner/name'; null: a draft can only be copied by hand
   industry text,
+  hub_project_id text,                       -- the same client in Client Hub; null: the checklist lives only here
+  gbp_location text,                         -- 'locations/123'; null: Google Business Profile is not connected
   first_report_at timestamptz,               -- null: "Setting up"
   archived_at timestamptz,
   created_at timestamptz not null default now(),
@@ -125,9 +127,40 @@ create table drafts (
   check (num_nonnulls(suggestion_id, blog_idea_id) = 1)
 );
 
+-- Local SEO. Client Hub owns these rows; this is a copy that the worker keeps in step.
+create table client_details (                -- "Business details": what every site should say
+  client_id uuid primary key references clients on delete cascade,
+  name text not null, phone text, website text, category text, place text, hours text, short_text text, description text,
+  updated_at timestamptz not null default now()
+);
+create table local_steps (
+  client_id uuid not null references clients on delete cascade,
+  step_id text not null,                     -- 'g1' to 'm5', listed in the design spec
+  done boolean not null default false, note text,
+  for_month date,                            -- "Every month" steps only: the 1st of that month
+  updated_at timestamptz not null default now(), needs_push boolean not null default false,
+  unique nulls not distinct (client_id, step_id, for_month)
+);
+create table listings (
+  id uuid primary key default gen_random_uuid(),
+  client_id uuid not null references clients on delete cascade,
+  site text not null, url text,
+  status text not null default 'todo' check (status in ('todo','sent','live')),
+  says jsonb not null default '{}',          -- see Says in reference/lib/listings.ts
+  sent_on date, read_on date,                -- when someone last looked at that site
+  updated_at timestamptz not null default now(), needs_push boolean not null default false,
+  unique (client_id, site)
+);
+create table profile_state (                 -- Google Business Profile, read every morning
+  client_id uuid primary key references clients on delete cascade,
+  rating numeric(2,1), reviews int, unanswered int, photos int,
+  views int[], calls int[], site_clicks int[],   -- {this month so far, the same days last month}
+  last_day date, checked_at timestamptz not null default now()
+);
+
 create table jobs (                          -- the web app asks, the worker does
   id bigint generated always as identity primary key,
-  kind text not null check (kind in ('first_report','write_draft','change_draft','publish')),
+  kind text not null check (kind in ('first_report','write_draft','change_draft','publish','hub_push')),
   payload jsonb not null,
   status text not null default 'waiting' check (status in ('waiting','running','done','failed')),
   tries smallint not null default 0, run_after timestamptz not null default now(), error text,
@@ -137,7 +170,7 @@ create index on jobs (status, run_after);
 
 create table runs (                          -- one line per client and job, so a failure is visible
   id bigint generated always as identity primary key,
-  job text not null check (job in ('collect','daily','local','blogs','send')),
+  job text not null check (job in ('collect','profile','hub_sync','daily','local','blogs','send')),
   client_id uuid references clients on delete cascade,
   for_day date not null, ok boolean, error text,
   summary text,                              -- Sunny's sentence, from the daily run

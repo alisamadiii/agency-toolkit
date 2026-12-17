@@ -1183,5 +1183,520 @@
    0,
    1.9
   ]
+ },
+ "localSteps": [
+  {
+   "id": "profile",
+   "title": "Google Business Profile",
+   "sub": "The listing people see on Google Maps",
+   "steps": [
+    [
+     "g1",
+     "Profile is verified",
+     "Nothing else works until Google trusts it.",
+     "google"
+    ],
+    [
+     "g2",
+     "Main category is set",
+     "The biggest signal for which searches you show up in.",
+     "google"
+    ],
+    [
+     "g3",
+     "Name is exactly the registered name",
+     "No city or keywords. Google can suspend a profile for that.",
+     "google"
+    ],
+    [
+     "g4",
+     "Address or service area is set",
+     "A shop shows its address. A home business hides it and lists its areas.",
+     "google"
+    ],
+    [
+     "g5",
+     "Every service is listed",
+     "Google uses this list to match you to searches.",
+     "google"
+    ],
+    [
+     "g6",
+     "Hours are filled in",
+     "People skip places that might be closed.",
+     "google"
+    ],
+    [
+     "g7",
+     "At least 10 real photos",
+     "Real work, the team and the front door. No stock photos.",
+     "google"
+    ],
+    [
+     "g8",
+     "Website and booking links are added",
+     "Each link is another way to get a call or a visit.",
+     "google"
+    ]
+   ]
+  },
+  {
+   "id": "listings",
+   "title": "Listings",
+   "sub": "The same name, phone and website everywhere",
+   "steps": [
+    [
+     "l1",
+     "Copy the details from one place",
+     "Small differences confuse Google.",
+     ""
+    ],
+    [
+     "l2",
+     "No old name, phone or address anywhere",
+     "Old details send customers to the wrong place.",
+     "list"
+    ]
+   ]
+  },
+  {
+   "id": "reviews",
+   "title": "Reviews",
+   "sub": "Recent, real reviews move you up the map",
+   "steps": [
+    [
+     "r1",
+     "Review link and QR code are ready",
+     "One tap to leave a review.",
+     ""
+    ],
+    [
+     "r2",
+     "Ask every customer",
+     "Same message, same timing, every time.",
+     ""
+    ],
+    [
+     "r3",
+     "Reply to every review within 2 days",
+     "It shows people that someone is there.",
+     "google"
+    ],
+    [
+     "r4",
+     "More reviews than the top business nearby",
+     "A fair target, because you can see it.",
+     "atlas"
+    ]
+   ]
+  },
+  {
+   "id": "site",
+   "title": "Website",
+   "sub": "It tells Google where you work and what you do",
+   "steps": [
+    [
+     "w1",
+     "A page for each city you serve",
+     "Real local details, not the same page with the city swapped.",
+     ""
+    ],
+    [
+     "w2",
+     "Business details in the code",
+     "This is called schema. Google reads it.",
+     "fixer"
+    ],
+    [
+     "w3",
+     "Name and phone in the footer",
+     "They must match the Google profile.",
+     "fixer"
+    ],
+    [
+     "w4",
+     "Local questions answered on city pages",
+     "The things people in that area really ask.",
+     ""
+    ],
+    [
+     "w5",
+     "Loads in under 3 seconds on a phone",
+     "Most local searches happen on a phone.",
+     "fixer"
+    ],
+    [
+     "w6",
+     "Service pages link to city pages",
+     "It connects what you do with where you do it.",
+     "fixer"
+    ]
+   ]
+  },
+  {
+   "id": "links",
+   "title": "Local links and AI",
+   "sub": "Other local websites and AI tools that mention you",
+   "steps": [
+    [
+     "a1",
+     "Chamber page links to the website",
+     "A local link that Google trusts.",
+     ""
+    ],
+    [
+     "a2",
+     "Join a local group or sponsor an event",
+     "Ask for a link on their page.",
+     ""
+    ],
+    [
+     "a3",
+     "Get mentioned by a local news site or blog",
+     "A good customer story works well.",
+     ""
+    ],
+    [
+     "a4",
+     "Check what ChatGPT says about you",
+     "Ask it for the best one in town.",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "month",
+   "title": "Every month",
+   "sub": "Starts again on the 1st",
+   "steps": [
+    [
+     "m1",
+     "Post on the Google profile every week",
+     "Fresh posts show you are active.",
+     "google"
+    ],
+    [
+     "m2",
+     "Add 5 new photos",
+     "New photos keep the profile fresh.",
+     "google"
+    ],
+    [
+     "m3",
+     "Reply to all new reviews",
+     "Good ones and bad ones.",
+     "google"
+    ],
+    [
+     "m4",
+     "Check the ranking map",
+     "The same 25 spots and the same searches.",
+     "atlas"
+    ],
+    [
+     "m5",
+     "Tell the client how the month went",
+     "A short message is enough.",
+     ""
+    ]
+   ]
+  }
+ ],
+ "localSeo": {
+  "riverside": {
+   "google": true,
+   "rating": "4.6",
+   "late": 3,
+   "month": [
+    [
+     412,
+     349
+    ],
+    [
+     18,
+     13
+    ],
+    [
+     64,
+     71
+    ]
+   ],
+   "done": "g1 g2 g3 g4 g6 l1 r1 w2 w3 a1 m4",
+   "info": {
+    "name": "Riverside Auto",
+    "phone": "(904) 555-0142",
+    "web": "riversideauto.example",
+    "cat": "Auto repair shop",
+    "place": "418 Harbor Rd, Jacksonville",
+    "hours": "Mon to Sat, 8 AM to 6 PM",
+    "bio": "Auto repair in Jacksonville: oil changes, brakes and check engine lights.",
+    "about": "Riverside Auto fixes most cars in Jacksonville. Oil changes, brake repair and check engine lights, with clear prices before we start.",
+    "logo": "Current logo"
+   },
+   "notes": {
+    "g5": "Brake repair is missing.",
+    "g7": "6 of 10 photos.",
+    "g8": "The website is linked. There is no booking link.",
+    "w1": "Jacksonville is live. Orange Park is next.",
+    "w5": "5.1 seconds on a phone.",
+    "w6": "2 of 5 service pages link to one.",
+    "a4": "Not mentioned on December 10.",
+    "m1": "2 of 4 posts this month.",
+    "m2": "1 of 5 photos this month.",
+    "m4": "Checked on December 14."
+   },
+   "sites": [
+    {
+     "name": "Yelp",
+     "on": "live",
+     "says": {
+      "web": "www.riversideauto.example",
+      "hours": "Mon to Fri, 8 AM to 5 PM",
+      "about": ""
+     }
+    },
+    {
+     "name": "Apple Maps",
+     "on": "live",
+     "says": {
+      "bio": null,
+      "about": null
+     }
+    },
+    {
+     "name": "Jax Chamber",
+     "on": "live",
+     "says": {
+      "phone": "(904) 555-0107",
+      "cat": "Automotive",
+      "hours": null,
+      "bio": null,
+      "logo": ""
+     }
+    },
+    {
+     "name": "BBB",
+     "on": "sent",
+     "when": "Sent on December 9.",
+     "says": {}
+    },
+    {
+     "name": "Facebook",
+     "on": "todo",
+     "says": {}
+    }
+   ],
+   "gsays": {
+    "bio": "Auto repair in Jacksonville: oil changes and check engine lights."
+   },
+   "log": [
+    [
+     "fixer",
+     "Checked the website steps",
+     "Today, 7:00 AM"
+    ],
+    [
+     "atlas",
+     "Checked the ranking map",
+     "December 14"
+    ],
+    [
+     "",
+     "You sent the BBB listing",
+     "December 9"
+    ],
+    [
+     "",
+     "You found an old phone number on Jax Chamber",
+     "December 7"
+    ]
+   ]
+  },
+  "palm": {
+   "google": true,
+   "rating": "4.8",
+   "late": 0,
+   "month": [
+    [
+     980,
+     815
+    ],
+    [
+     22,
+     17
+    ],
+    [
+     101,
+     88
+    ]
+   ],
+   "done": "g1 g2 g3 g4 g5 g6 g7 l1 r1 r2 r3 w1 w2 w3 w5 a1 a2 m1 m3 m4",
+   "info": {
+    "name": "Palm Donuts",
+    "phone": "(904) 555-0168",
+    "web": "palmdonuts.example",
+    "cat": "Donut shop",
+    "place": "77 Palm Ave, Jacksonville",
+    "hours": "Every day, 5 AM to 1 PM",
+    "bio": "Fresh donuts made every morning in Jacksonville. Custom boxes for any event.",
+    "about": "Palm Donuts makes fresh donuts every morning in Jacksonville. Walk in for a dozen, or order a custom box for a birthday, office or wedding.",
+    "logo": "Current logo"
+   },
+   "notes": {
+    "g8": "The website is linked. There is no order link.",
+    "w1": "Only one shop, so one good page is enough.",
+    "w6": "The custom orders page does not exist yet.",
+    "a2": "Sponsored the school fair in October.",
+    "a4": "Mentioned second on December 10.",
+    "m1": "4 of 4 posts this month.",
+    "m2": "3 of 5 photos this month.",
+    "m4": "Checked on December 14."
+   },
+   "sites": [
+    {
+     "name": "Yelp",
+     "on": "live",
+     "says": {}
+    },
+    {
+     "name": "Apple Maps",
+     "on": "live",
+     "says": {
+      "bio": null,
+      "about": null
+     }
+    },
+    {
+     "name": "Facebook",
+     "on": "live",
+     "says": {
+      "hours": "Every day, 6 AM to 1 PM"
+     }
+    },
+    {
+     "name": "Jax Chamber",
+     "on": "live",
+     "says": {
+      "hours": null,
+      "bio": null
+     }
+    },
+    {
+     "name": "BBB",
+     "on": "todo",
+     "says": {}
+    }
+   ],
+   "gsays": {},
+   "log": [
+    [
+     "fixer",
+     "Checked the website steps",
+     "Today, 7:00 AM"
+    ],
+    [
+     "atlas",
+     "Checked the ranking map",
+     "December 14"
+    ],
+    [
+     "",
+     "You replied to 2 new reviews",
+     "December 13"
+    ],
+    [
+     "",
+     "You posted on the Google profile",
+     "December 12"
+    ]
+   ]
+  },
+  "oakleaf": {
+   "google": false,
+   "rating": "4.9",
+   "late": 1,
+   "month": [
+    [
+     365,
+     322
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     43,
+     39
+    ]
+   ],
+   "done": "g1 g2 g3 g4 g5 g6 l1 r1 r2 w2 w3 w5 a1 m4",
+   "info": {
+    "name": "Oakleaf Landscaping",
+    "phone": "(904) 555-0193",
+    "web": "oakleaflandscaping.example",
+    "cat": "Landscaper",
+    "place": "Jacksonville, Orange Park and St. Johns",
+    "hours": "Mon to Fri, 7 AM to 5 PM",
+    "bio": "Sod, patios and lawn care across Jacksonville.",
+    "about": "Oakleaf Landscaping takes care of yards across Jacksonville, Orange Park and St. Johns. Sod installation, paver patios and weekly lawn care.",
+    "logo": "Current logo"
+   },
+   "notes": {
+    "g7": "4 of 10 photos, and none of a patio.",
+    "g8": "The website is linked. There is no quote link.",
+    "w1": "Jacksonville is live. St. Johns is next.",
+    "w6": "The patio page has no links to it.",
+    "m1": "1 of 4 posts this month.",
+    "m2": "0 of 5 photos this month.",
+    "m4": "Checked on December 14."
+   },
+   "sites": [
+    {
+     "name": "Yelp",
+     "on": "live",
+     "says": {
+      "place": "Jacksonville"
+     }
+    },
+    {
+     "name": "Apple Maps",
+     "on": "live",
+     "says": {
+      "bio": null,
+      "about": null
+     }
+    },
+    {
+     "name": "Nextdoor",
+     "on": "live",
+     "says": {
+      "about": ""
+     }
+    },
+    {
+     "name": "BBB",
+     "on": "todo",
+     "says": {}
+    }
+   ],
+   "gsays": {},
+   "log": [
+    [
+     "fixer",
+     "Checked the website steps",
+     "Today, 7:00 AM"
+    ],
+    [
+     "atlas",
+     "Checked the ranking map",
+     "December 14"
+    ],
+    [
+     "",
+     "You added the Nextdoor listing",
+     "December 5"
+    ]
+   ]
+  }
  }
 }

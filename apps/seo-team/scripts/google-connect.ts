@@ -2,6 +2,7 @@
  * Connect Google once, on your own computer. Opens Google's approval page with a loopback address and PKCE,
  * then saves the refresh token as GOOGLE_REFRESH_TOKEN in .env.local. Copy it from there to the worker in Coolify.
  *   Put GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in .env.local, then: pnpm google:connect
+ *   Google Business Profile has its own token: pnpm google:connect --business (GOOGLE_BUSINESS_REFRESH_TOKEN)
  * The OAuth client must be type "Desktop app". The token is never printed, so it never ends up in a chat or a log.
  */
 import { createHash, randomBytes } from "node:crypto";
@@ -10,7 +11,11 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 
 // webmasters (not .readonly) only so the owner can resubmit a sitemap from Scout. The app never deletes or changes a property.
-const SCOPES = ["https://www.googleapis.com/auth/webmasters", "https://www.googleapis.com/auth/analytics.readonly"];
+// --business: a separate token for Google Business Profile. Its only scope, business.manage, could edit, so it is kept
+// apart and the worker sends GET requests only with it (src/worker/google/business.ts).
+const BUSINESS = process.argv.includes("--business");
+const SCOPES = BUSINESS ? ["https://www.googleapis.com/auth/business.manage"] : ["https://www.googleapis.com/auth/webmasters", "https://www.googleapis.com/auth/analytics.readonly"];
+const KEY = BUSINESS ? "GOOGLE_BUSINESS_REFRESH_TOKEN" : "GOOGLE_REFRESH_TOKEN";
 const clientId = process.env.GOOGLE_CLIENT_ID, clientSecret = process.env.GOOGLE_CLIENT_SECRET;
 if (!clientId || !clientSecret) {
   console.error("Add GOOGLE_CLIENT_ID=... and GOOGLE_CLIENT_SECRET=... to .env.local in this folder, then run this again.");
@@ -41,9 +46,10 @@ const server = createServer(async (req, res) => {
     done("Connected. Go back to the terminal.");
     const file = ".env.local";
     const old = existsSync(file) ? readFileSync(file, "utf8") : "";
-    const line = `GOOGLE_REFRESH_TOKEN=${body.refresh_token}`;
-    writeFileSync(file, /^GOOGLE_REFRESH_TOKEN=.*$/m.test(old) ? old.replace(/^GOOGLE_REFRESH_TOKEN=.*$/m, line) : `${old.replace(/\n?$/, "\n")}${line}\n`, { mode: 0o600 });
-    console.log(`\nConnected. The refresh token is saved in ${file} as GOOGLE_REFRESH_TOKEN.`);
+    const line = `${KEY}=${body.refresh_token}`;
+    const re = new RegExp(`^${KEY}=.*$`, "m");
+    writeFileSync(file, re.test(old) ? old.replace(re, () => line) : `${old.replace(/\n?$/, "\n")}${line}\n`, { mode: 0o600 });
+    console.log(`\nConnected. The refresh token is saved in ${file} as ${KEY}.`);
     console.log("For Coolify, copy it from that file to the worker. Never paste it into a chat.");
     console.log(`Scopes: ${body.scope}`);
   }

@@ -11,6 +11,8 @@ import { refreshSitemaps } from "./sitemaps";
 import { discoverRepos, discoverSites } from "./discover";
 import type { GitHub } from "./github";
 import type { Google } from "./google/api";
+import type { Business } from "./google/business";
+import { refreshProfiles } from "./profile";
 import { findLogo } from "./logo";
 import { log } from "./log";
 
@@ -27,7 +29,7 @@ export async function loadSettings(db: Db) {
  * Claims one line in `runs` for this job, client and day. A second call the same day gets nothing,
  * unless the first one died half way (no result after 30 minutes) or `force` is set.
  */
-export async function claimRun(db: Db, job: "collect", clientId: string, day: string, force = false): Promise<number | null> {
+export async function claimRun(db: Db, job: "collect" | "profile", clientId: string, day: string, force = false): Promise<number | null> {
   const rows = await db.execute<{ id: number }>(sql`
     insert into runs (job, client_id, for_day) values (${job}, ${clientId}, ${day})
     on conflict (job, client_id, for_day) do update set started_at = now(), ended_at = null, ok = null, error = null
@@ -36,7 +38,7 @@ export async function claimRun(db: Db, job: "collect", clientId: string, day: st
   return rows[0]?.id ?? null;
 }
 
-const finishRun = (db: Db, id: number, ok: boolean, error?: string) =>
+export const finishRun = (db: Db, id: number, ok: boolean, error?: string) =>
   db.update(runs).set({ ok, error: error?.slice(0, 500) ?? null, endedAt: new Date() }).where(eq(runs.id, id));
 
 /** Runs `work` for every item, at most `limit` at a time. One failure never stops the others. */
@@ -100,11 +102,12 @@ export async function markFirstReports(db: Db, day: string) {
 }
 
 /** Called every minute. */
-export async function morningTick(db: Db, google: Google, gh: GitHub | null, now = new Date()) {
+export async function morningTick(db: Db, google: Google, gh: GitHub | null, biz: Business | null, now = new Date()) {
   const s = await loadSettings(db);
   const w = collectWindow(now, s.timeZone, s.reportTime);
   if (!w.due) return;
   await collectAll(db, google, w.day);
+  await refreshProfiles(db, biz, w.day);
   // Website changes once a day, after the numbers. claimRun's ledger is per job, so this rides on the collect day.
   if (lastChangesDay !== w.day) {
     lastChangesDay = w.day;

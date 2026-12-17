@@ -25,7 +25,7 @@ export function PropertySelect({ id, name, value, groups, onChange }: { id: stri
 }
 
 /** "! This … is for another website." when the chosen property is not among the matches. */
-export function propertyWarning(kind: "gsc" | "ga", value: string, groups: PropertyGroups): string | null {
+export function propertyWarning(kind: "gsc" | "ga" | "gbp", value: string, groups: PropertyGroups): string | null {
   if (!value || groups.matches.some((o) => o.id === value)) return null;
-  return kind === "gsc" ? "! This Search Console property is for another domain." : "! This Analytics property is for another website.";
+  return kind === "gsc" ? "! This Search Console property is for another domain." : kind === "ga" ? "! This Analytics property is for another website." : "! This Business Profile links to another website.";
 }

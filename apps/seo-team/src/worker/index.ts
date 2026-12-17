@@ -11,6 +11,8 @@ import { googleFromEnv, type Google } from "./google/api";
 import { changesAll, claudeCheck } from "./changes";
 import { discoverRepos, setConnection } from "./discover";
 import { githubFromEnv } from "./github";
+import { businessFromEnv } from "./google/business";
+import { discoverProfiles, refreshProfiles } from "./profile";
 import { activeClients } from "./collect";
 import { refreshSitemaps } from "./sitemaps";
 import { drainJobs } from "./jobs";
@@ -28,6 +30,7 @@ try {
   await new Promise(() => {});
 }
 const gh = githubFromEnv();
+const biz = businessFromEnv();
 const args = process.argv.slice(2);
 
 async function once() {
@@ -35,6 +38,7 @@ async function once() {
   const day = wallClock(new Date(), s.timeZone).day;
   await collectAll(db, google, day, args.includes("--force"));
   await discoverRepos(db, gh);
+  await refreshProfiles(db, biz, day);
   if (gh) await changesAll(db, gh, s.timeZone);
   await markFirstReports(db, day); // a manual run counts as the first report
   await sql.end();
@@ -57,6 +61,7 @@ async function forever() {
   log("info", "worker started");
   await initialPassword();
   await discoverRepos(db, gh);
+  await discoverProfiles(db, biz);
   void claudeCheck(db, setConnection);
   // Sitemap status is cheap to read: refresh it at start so Scout never shows an old answer.
   for (const c of await activeClients(db)) await refreshSitemaps(db, google, c).catch(() => {});
@@ -67,13 +72,13 @@ async function forever() {
 
   let lastMinute = -1, busyMorning = false;
   while (!stopping) {
-    try { await drainJobs(db, google, gh); } catch (e) { log("error", `jobs: ${(e as Error).message}`); }
+    try { await drainJobs(db, google, gh, biz); } catch (e) { log("error", `jobs: ${(e as Error).message}`); }
     const minute = Math.floor(Date.now() / 60_000);
     if (minute !== lastMinute && !busyMorning) {
       lastMinute = minute;
       busyMorning = true;
       // The morning run is long; jobs keep moving while it works.
-      morningTick(db, google, gh).catch((e) => log("error", `morning: ${(e as Error).message}`)).finally(() => (busyMorning = false));
+      morningTick(db, google, gh, biz).catch((e) => log("error", `morning: ${(e as Error).message}`)).finally(() => (busyMorning = false));
     }
     await new Promise((r) => setTimeout(r, 3000));
   }

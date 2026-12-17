@@ -10,6 +10,7 @@ const TEAM = [
   ["scout", "Scout", "Google searches"],
   ["pulse", "Pulse", "Website visitors"],
   ["atlas", "Atlas", "Local rankings"],
+  ["local", "Local SEO", "Step by step"],
   ["penny", "Penny", "Titles and pages"],
   ["fixer", "Fixer", "Website problems"],
 ] as const;

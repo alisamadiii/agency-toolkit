@@ -1,11 +1,12 @@
 import { and, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/db";
 import {
-  changeReviews, clientLogos, clients, commits, gaDaily, gaSources, gaTotals, githubRepos, googleSites, gscDaily, gscRows, jobs, sitemaps,
+  changeReviews, clientLogos, clients, commits, gaDaily, gaSources, gaTotals, githubRepos, googleSites, gscDaily, gscRows, jobs, profileState, sitemaps,
 } from "@/db/schema";
 import { domainOf } from "./sites";
 
-export type ClientInput = { name: string; website: string; gsc: string | null; ga: string | null; repo: string | null; address: string | null };
+/** gbp: a Business Profile location; left out, it stays as it is. */
+export type ClientInput = { name: string; website: string; gsc: string | null; ga: string | null; repo: string | null; address: string | null; gbp?: string | null };
 export type UpdateResult = { error: string | null; changed: string[]; reread: boolean };
 
 /**
@@ -13,6 +14,7 @@ export type UpdateResult = { error: string | null; changed: string[]; reread: bo
  * - a new Search Console or Analytics property drops the old numbers (they belong to the other property),
  * - a new website drops the logo and the address check,
  * - a new repo drops the old commits and Claude's notes on them,
+ * - a new Business Profile drops the old one's numbers and reads the new one,
  * and the worker reads everything new straight away. Every property must be one the worker saw in the account.
  */
 export async function updateClientIn(db: Db, id: string, input: ClientInput): Promise<UpdateResult> {
@@ -31,6 +33,16 @@ export async function updateClientIn(db: Db, id: string, input: ClientInput): Pr
   const known = ids.length ? await db.select({ kind: googleSites.kind, id: googleSites.id }).from(googleSites).where(inArray(googleSites.id, ids)) : [];
   if (newGsc && !known.some((k) => k.kind === "gsc" && k.id === newGsc)) return fail("That Search Console property is not in your Google account.");
   if (newGa && !known.some((k) => k.kind === "ga" && k.id === newGa)) return fail("That Analytics property is not in your Google account.");
+  const gbp = input.gbp === undefined ? c.gbpLocation : input.gbp;
+  let gbpAccount = c.gbpAccount;
+  if (gbp !== c.gbpLocation) {
+    gbpAccount = null;
+    if (gbp) {
+      const [g] = await db.select().from(googleSites).where(and(eq(googleSites.kind, "gbp"), eq(googleSites.id, gbp)));
+      if (!g?.account) return fail("That Business Profile is not in your Google account.");
+      gbpAccount = g.account;
+    }
+  }
   if (input.repo && input.repo !== c.repo) {
     const [r] = await db.select().from(githubRepos).where(eq(githubRepos.fullName, input.repo));
     if (!r) return fail("That repo is not visible to the GitHub token.");
@@ -48,12 +60,13 @@ export async function updateClientIn(db: Db, id: string, input: ClientInput): Pr
   if (input.ga !== c.gaProperty) changed.push("analytics");
   if (input.repo !== c.repo) changed.push("repo");
   if (address !== c.address) changed.push("address");
+  if (gbp !== c.gbpLocation) changed.push("business profile");
   if (!changed.length) return { error: null, changed, reread: false };
 
   const reread = changed.some((x) => x === "website" || x === "search console" || x === "analytics");
   await db.transaction(async (tx) => {
     await tx.update(clients).set({
-      name, website, gscProperty: input.gsc, gaProperty: input.ga, repo: input.repo, address,
+      name, website, gscProperty: input.gsc, gaProperty: input.ga, repo: input.repo, address, gbpLocation: gbp, gbpAccount,
       ...(changed.includes("website") ? { homeUrl: null, logoPath: null } : {}),
       ...(changed.includes("address") ? { placeId: null, lat: null, lng: null } : {}),
     }).where(eq(clients.id, id));
@@ -68,6 +81,10 @@ export async function updateClientIn(db: Db, id: string, input: ClientInput): Pr
       await tx.delete(commits).where(eq(commits.clientId, id));
       await tx.delete(changeReviews).where(eq(changeReviews.clientId, id));
       if (input.repo) await tx.insert(jobs).values({ kind: "sync_changes", payload: { clientId: id } });
+    }
+    if (changed.includes("business profile")) {
+      await tx.delete(profileState).where(eq(profileState.clientId, id));
+      if (gbp) await tx.insert(jobs).values({ kind: "profile", payload: { clientId: id } });
     }
     if (reread) await tx.insert(jobs).values({ kind: "first_report", payload: { clientId: id } });
   });

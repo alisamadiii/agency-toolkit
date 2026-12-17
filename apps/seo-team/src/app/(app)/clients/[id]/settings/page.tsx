@@ -18,7 +18,7 @@ export default async function ClientSettings({ params }: { params: Promise<{ id:
   const [sites, repos, [busy]] = await Promise.all([
     db.select().from(googleSites),
     db.select().from(githubRepos),
-    db.select({ id: jobs.id }).from(jobs).where(and(sql`${jobs.kind} in ('first_report','sync_changes')`, sql`${jobs.status} in ('waiting','running')`, sql`${jobs.payload}->>'clientId' = ${id}`)).limit(1),
+    db.select({ id: jobs.id }).from(jobs).where(and(sql`${jobs.kind} in ('first_report','sync_changes','profile')`, sql`${jobs.status} in ('waiting','running')`, sql`${jobs.payload}->>'clientId' = ${id}`)).limit(1),
   ]);
   const all = sites as GoogleSite[];
   return (
@@ -26,10 +26,10 @@ export default async function ClientSettings({ params }: { params: Promise<{ id:
       <Hero icon={<Emoji name="settings" size={84} />} title="Settings" lead={`Everything the team reads for ${c.name}. Change a property and the team reads the new numbers right away.`} />
       {busy && <p role="status" className="-mt-3 text-text-soft">The team is reading the new numbers. This page updates by itself.<AutoRefresh /></p>}
       <ClientForm
-        client={{ id: c.id, name: c.name, website: c.website, gsc: c.gscProperty ?? "", ga: c.gaProperty ?? "", repo: c.repo ?? "", address: c.address ?? "" }}
-        sites={all.map(({ kind, id, name, url, account }) => ({ kind, id, name, url, account }))}
+        client={{ id: c.id, name: c.name, website: c.website, gsc: c.gscProperty ?? "", ga: c.gaProperty ?? "", repo: c.repo ?? "", address: c.address ?? "", gbp: c.gbpLocation ?? "" }}
+        sites={all.map(({ kind, id, name, url, account, detail }) => ({ kind, id, name, url, account, detail }))}
         repos={rankRepos(repos, c.website)}
-        initialGroups={{ gsc: propertyOptions("gsc", c.website, all), ga: propertyOptions("ga", c.website, all) }}
+        initialGroups={{ gsc: propertyOptions("gsc", c.website, all), ga: propertyOptions("ga", c.website, all), gbp: propertyOptions("gbp", c.website, all) }}
       />
     </Main>
   );

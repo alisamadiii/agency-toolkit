@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { blockedBy, canonicalOf, duplicates, hasNoindex, internalLinks, isCopy, pageIssues, pageParts, robotsRules, sitemapLocs } from "./fixer";
+import { blockedBy, canonicalOf, duplicates, footerText, hasLocalBusiness, hasNoindex, internalLinks, isCopy, pageIssues, pageParts, robotsRules, sitemapLocs } from "./fixer";
 
 describe("robots.txt", () => {
   const txt = "User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /cart\n\nUser-agent: GPTBot\nDisallow: /secret";
@@ -68,5 +68,17 @@ describe("titles and headings", () => {
     expect(duplicates([{ url: "/a", title: "T", description: "1" }, { url: "/b", title: "T", description: "2" }])).toEqual([
       { url: "/a", issue: "Same title as 1 other page" }, { url: "/b", issue: "Same title as 1 other page" },
     ]);
+  });
+});
+
+describe("local business checks", () => {
+  it("finds business details in JSON-LD, nested or in a graph", () => {
+    expect(hasLocalBusiness('<script type="application/ld+json">{"@type":"Bakery","name":"B"}</script>')).toBe(true);
+    expect(hasLocalBusiness('<script type="application/ld+json">{"@graph":[{"@type":"WebSite"},{"@type":["Organization"],"address":{},"telephone":"1"}]}</script>')).toBe(true);
+    expect(hasLocalBusiness('<script type="application/ld+json">{"@type":"WebSite"}</script><script type="application/ld+json">{bad</script>')).toBe(false);
+  });
+  it("reads the footer text, with phone links", () => {
+    expect(footerText('<footer><p>Bunny&#39;s Donut Shop</p><a href="tel:+19045550142">Call us</a><script>x()</script></footer>')).toBe("Bunny's Donut Shop +19045550142 Call us");
+    expect(footerText("<main>no footer</main>")).toBeNull();
   });
 });

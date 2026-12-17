@@ -3,14 +3,16 @@ import type { Db } from "@/db";
 import { clients, jobs } from "@/db/schema";
 import { wallClock } from "@/lib/dates";
 import { collectClient } from "./collect";
-import { reviewChanges, syncChanges } from "./changes";
+import { changesAll, reviewChanges, syncChanges } from "./changes";
 import { discoverRepos, discoverSites } from "./discover";
-import { checkSite } from "./fixer";
+import { checkAllSites, checkSite } from "./fixer";
 import { refreshSitemaps, submitSitemaps } from "./sitemaps";
 import type { GitHub } from "./github";
 import type { Google } from "./google/api";
+import type { Business } from "./google/business";
+import { discoverProfiles, refreshProfile, refreshProfiles } from "./profile";
 import { log } from "./log";
-import { loadSettings, refreshLogo } from "./morning";
+import { collectAll, loadSettings, markFirstReports, refreshLogo } from "./morning";
 
 type Job = typeof jobs.$inferSelect;
 class NoRetry extends Error {}
@@ -22,12 +24,35 @@ class NoRetry extends Error {}
 async function claimJob(db: Db): Promise<Job | null> {
   const rows = await db.execute<Job>(sql`
     update jobs set status = 'running', tries = tries + 1
-    where id = (select id from jobs where status = 'waiting' and run_after <= now() and kind in ('discover','first_report','sync_changes','submit_sitemap') order by id for update skip locked limit 1)
+    where id = (select id from jobs where status = 'waiting' and run_after <= now() and kind in ('discover','first_report','sync_changes','submit_sitemap','profile','run_now') order by id for update skip locked limit 1)
     returning id, kind, payload, status, tries, run_after as "runAfter", error, created_at as "createdAt"`);
   return rows[0] ?? null;
 }
 
-async function run(db: Db, google: Google, gh: GitHub | null, job: Job) {
+async function run(db: Db, google: Google, gh: GitHub | null, biz: Business | null, job: Job) {
+  if (job.kind === "run_now") {
+    // The owner's "Run now": the whole morning run, at once, even if it already ran today.
+    const s = await loadSettings(db);
+    const day = wallClock(new Date(), s.timeZone).day;
+    log("info", "run now: the daily check started by the owner");
+    await collectAll(db, google, day, true);
+    await refreshProfiles(db, biz, day, true);
+    await checkAllSites(db);
+    if (gh) { await discoverRepos(db, gh); await changesAll(db, gh, s.timeZone); }
+    await markFirstReports(db, day);
+    log("info", "run now: done");
+    return;
+  }
+  if (job.kind === "profile") {
+    const { clientId } = job.payload as { clientId: string };
+    const [client] = await db.select().from(clients).where(eq(clients.id, clientId));
+    if (!client?.gbpLocation) return;
+    if (!biz) throw new NoRetry("Google Business Profile is not connected: run pnpm google:connect --business, then put the token on the worker");
+    const s = await loadSettings(db);
+    await refreshProfile(db, biz, client, wallClock(new Date(), s.timeZone).day);
+    log("info", `${client.name}: Business Profile read`);
+    return;
+  }
   if (job.kind === "submit_sitemap") {
     const { clientId } = job.payload as { clientId: string };
     const [client] = await db.select().from(clients).where(eq(clients.id, clientId));
@@ -56,6 +81,7 @@ async function run(db: Db, google: Google, gh: GitHub | null, job: Job) {
   }
   if (job.kind === "discover") {
     await discoverRepos(db, gh);
+    await discoverProfiles(db, biz);
     const n = await discoverSites(db, google);
     log("info", `found ${n.searchConsole} Search Console and ${n.analytics} Analytics websites`);
     return;
@@ -78,10 +104,10 @@ async function run(db: Db, google: Google, gh: GitHub | null, job: Job) {
 }
 
 /** Works through waiting jobs until none is left. A failed job is tried again in 5 minutes, 3 tries in all. */
-export async function drainJobs(db: Db, google: Google, gh: GitHub | null) {
+export async function drainJobs(db: Db, google: Google, gh: GitHub | null, biz: Business | null) {
   for (let job = await claimJob(db); job; job = await claimJob(db)) {
     try {
-      await run(db, google, gh, job);
+      await run(db, google, gh, biz, job);
       await db.update(jobs).set({ status: "done", error: null }).where(eq(jobs.id, job.id));
     } catch (e) {
       const message = (e as Error).message.slice(0, 500);

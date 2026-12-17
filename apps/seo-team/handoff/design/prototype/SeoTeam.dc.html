@@ -20,6 +20,7 @@ button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .sw:checked{background:#248a3d}.sw:checked::after{transform:translateX(20px)}.sw:focus-visible{outline:3px solid #409cff;outline-offset:2px}
 .sheet{animation:rise 260ms cubic-bezier(.2,.8,.2,1)}
 .dot{transition:background-color 220ms ease-out}
+.two{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.cmp{color-scheme:dark}.add{border-radius:4px;background:#1d5a30;box-shadow:0 0 0 2px #1d5a30}.cut{border-radius:4px;background:#7a2a27;box-shadow:0 0 0 2px #7a2a27;text-decoration:line-through}
 .q tbody tr:last-child>*{border-bottom:0!important}
 @media (max-width:760px){
 .root{align-content:flex-start}.mi{display:none}.totals{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.four{grid-template-columns:repeat(2,minmax(0,1fr))!important}.g table{font-size:.875rem!important}.list{scrollbar-width:none}.list::-webkit-scrollbar{display:none}
@@ -27,6 +28,7 @@ button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .side{flex:1 1 100%!important;min-width:0;max-width:100%;padding:14px 16px!important;gap:10px!important}
 .list{flex-direction:row!important;overflow-x:auto}.list>button{flex:none;width:auto!important}
 .hide{display:none!important}.pad{padding-left:16px!important;padding-right:16px!important}
+.cmpd{display:none!important}.cmpm{display:flex!important}.cmp{inset:0!important;border-radius:0!important}.cmph{padding:16px 16px 12px!important;gap:4px 12px!important}
 .act{width:100%}.act>button{flex:1}.num{font-size:26px!important}.tile{padding:12px 10px!important}
 }
 @media (prefers-reduced-motion:reduce){.sheet{animation:none}.sw,.sw::after{transition:none}.dot,.p{transition:none}.p:active{transform:none}}
@@ -40,6 +42,7 @@ button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 <symbol id="scout" viewBox="-1 -1 66 66"><g transform="rotate(-45 27 27)"><rect x="22" y="47" width="10" height="7" rx="1.5" fill="url(#gGold)"></rect><rect x="20.5" y="52" width="13" height="25" rx="6" fill="url(#gGrip)"></rect><rect x="23" y="55" width="3" height="18" rx="1.5" fill="#ffd3ac" opacity=".8"></rect></g><circle cx="27" cy="27" r="23.5" fill="url(#gSteel)"></circle><circle cx="27" cy="27" r="18" fill="#4a5a72"></circle><circle cx="27" cy="27" r="16.8" fill="url(#gGlass)"></circle><path d="M15.5 25a12.5 12.5 0 0 1 10-10.3" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".95"></path><circle cx="36" cy="36" r="2.2" fill="#fff" opacity=".7"></circle></symbol>
 <symbol id="pulse" viewBox="-1 -1 66 66"><rect x="5" y="7" width="54" height="52" rx="10" fill="#9aa8c0"></rect><rect x="5" y="5" width="54" height="51" rx="10" fill="url(#gPaper)"></rect><g stroke="#b9c4d8" stroke-width="1.3"><path d="M12 17h40M12 27h40M12 37h40"></path></g><rect x="13" y="33" width="10" height="16" rx="3" fill="url(#gBlue)"></rect><rect x="27" y="24" width="10" height="25" rx="3" fill="url(#gAmber)"></rect><rect x="41" y="12" width="10" height="37" rx="3" fill="url(#gGreen)"></rect><g fill="#fff" opacity=".5"><rect x="15" y="35.5" width="2.4" height="10" rx="1.2"></rect><rect x="29" y="26.5" width="2.4" height="18" rx="1.2"></rect><rect x="43" y="14.5" width="2.4" height="28" rx="1.2"></rect></g></symbol>
 <symbol id="atlas" viewBox="-1 -1 66 66"><path d="M4 31l18-6 20 6 18-6v28l-18 6-20-6-18 6z" fill="#7b8ba5"></path><path d="M4 28.5l18-6v28l-18 6z" fill="url(#gMapA)"></path><path d="M22 22.5l20 6v28l-20-6z" fill="url(#gMapC)"></path><path d="M42 28.5l18-6v28l-18 6z" fill="url(#gMapB)"></path><path d="M4 45q10-8 18-3t20 5 18-6" fill="none" stroke="#fff" stroke-width="2.6" opacity=".9"></path><ellipse cx="32" cy="46.5" rx="7" ry="2.5" fill="#4c3b20" opacity=".35"></ellipse><path d="M32 46C22 33.5 16.5 27 16.5 19a15.5 15.5 0 0 1 31 0c0 8-5.5 14.5-15.5 27z" fill="url(#gPin)"></path><circle cx="32" cy="18.7" r="6.2" fill="#fff"></circle><path d="M21 18a11 11 0 0 1 7-9.3" fill="none" stroke="#ffd9d4" stroke-width="2.8" stroke-linecap="round" opacity=".9"></path></symbol>
+<symbol id="local" viewBox="-1 -1 66 66"><rect x="8" y="27" width="48" height="33" rx="5" fill="#8793a6"></rect><rect x="8" y="26" width="48" height="32" rx="5" fill="url(#gPaper)"></rect><rect x="14" y="35" width="18" height="14" rx="3" fill="url(#gGlass)"></rect><path d="M17.500 44l6-6" stroke="#fff" stroke-width="2.400" stroke-linecap="round" opacity=".8"></path><path d="M37 58V38.500a3.500 3.500 0 0 1 3.500-3.500h6a3.500 3.500 0 0 1 3.500 3.500V58z" fill="url(#gBlue)"></path><circle cx="46.500" cy="48" r="1.700" fill="#fff"></circle><path d="M10 7h44l7 17v3H3v-3z" fill="#8e1822"></path><path d="M10 6h8.800L15 24v3a6 6 0 0 1-12 0v-3z" fill="url(#gRed)"></path><path d="M18.800 6h8.800L26.600 24v3a5.800 5.800 0 0 1-11.600 0v-3z" fill="url(#gPaper)"></path><path d="M27.600 6h8.800L37.400 24v3a5.400 5.400 0 0 1-10.800 0v-3z" fill="url(#gRed)"></path><path d="M36.400 6h8.800L49 24v3a5.800 5.800 0 0 1-11.600 0v-3z" fill="url(#gPaper)"></path><path d="M45.200 6H54l7 18v3a6 6 0 0 1-12 0v-3z" fill="url(#gRed)"></path><path d="M12.500 9h39" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".55"></path></symbol>
 <symbol id="penny" viewBox="-1 -1 66 66"><path d="M8 57q8-5 14-1t14-1 18 0" fill="none" stroke="#79bdff" stroke-width="3.6" stroke-linecap="round"></path><g transform="rotate(42 32 32)"><path d="M25 1.5q0-4 4-4h6q4 0 4 4V6H25z" fill="url(#gPink)"></path><rect x="24.5" y="5" width="15" height="7" rx="1" fill="url(#gSteel)"></rect><path d="M24.5 7.5h15M24.5 9.8h15" stroke="#7d899b" stroke-width=".9"></path><path d="M25 12h4.7v31H25z" fill="#ffd95a"></path><path d="M29.7 12h4.8v31h-4.8z" fill="#fbb829"></path><path d="M34.5 12H39v31h-4.5z" fill="#e08a12"></path><path d="M25 43l2.4-1.8 2.3 1.8 2.4-1.8 2.4 1.8 2.2-1.8L39 43l-7 15z" fill="url(#gWood)"></path><path d="M29.3 52.2h5.4L32 58z" fill="#2c3340"></path><path d="M26.8 14v25" stroke="#fff3c0" stroke-width="1.5" stroke-linecap="round"></path></g></symbol>
 <symbol id="fixer" viewBox="-1 -1 66 66"><g transform="rotate(-20 20 20)"><path d="M16 33V14.5a7.5 7.5 0 0 1-3-11v6.8l4 2.4h3l4-2.4V3.5a7.5 7.5 0 0 1-3 11V33z" fill="url(#gSteel)"></path></g><g transform="rotate(18 45 20)"><rect x="42" y="3" width="7" height="14" rx="3.2" fill="url(#gBlue)"></rect><rect x="44.2" y="17" width="2.6" height="16" fill="url(#gSteel)"></rect></g><path d="M23 33v-4q0-4.5 4.5-4.5h9q4.5 0 4.5 4.5v4" fill="none" stroke="#3a4250" stroke-width="4.5"></path><rect x="4" y="31" width="56" height="29" rx="6" fill="#8e1822"></rect><rect x="4" y="30" width="56" height="28" rx="6" fill="url(#gRed)"></rect><path d="M4 43h56" stroke="#9c1c28" stroke-width="2"></path><path d="M9.5 34.5h45" stroke="#ffc2b8" stroke-width="2.4" stroke-linecap="round" opacity=".85"></path><rect x="13" y="39" width="8" height="9" rx="2" fill="url(#gGold)"></rect><rect x="43" y="39" width="8" height="9" rx="2" fill="url(#gGold)"></rect></symbol>
 <symbol id="dash" viewBox="-1 -1 66 66"><rect x="5" y="6.5" width="25" height="25" rx="7" fill="#000" opacity=".3"></rect><rect x="5" y="5" width="25" height="25" rx="7" fill="url(#gBlue)"></rect><path d="M11 9.5h11" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".6"></path><rect x="34" y="6.5" width="25" height="25" rx="7" fill="#000" opacity=".3"></rect><rect x="34" y="5" width="25" height="25" rx="7" fill="url(#gAmber)"></rect><path d="M40 9.5h11" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".6"></path><rect x="5" y="34.5" width="25" height="25" rx="7" fill="#000" opacity=".3"></rect><rect x="5" y="33" width="25" height="25" rx="7" fill="url(#gGreen)"></rect><path d="M11 37.5h11" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".6"></path><rect x="34" y="34.5" width="25" height="25" rx="7" fill="#000" opacity=".3"></rect><rect x="34" y="33" width="25" height="25" rx="7" fill="url(#gPink)"></rect><path d="M40 37.5h11" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".6"></path></symbol>
@@ -95,7 +98,7 @@ button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 <h1 style="margin: 0; font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1.08; font-weight: 700; letter-spacing: -0.022em">{{ title }}</h1>
 <p style="margin: 8px 0 0; max-width: 680px; font-size: 1.1875rem; line-height: 1.4; color: #a1a1a6">{{ summary }}</p>
 </div>
-<sc-if value="{{ isSunny }}" hint-placeholder-val="{{ false }}"><button class="p" onClick="{{ toAtlas }}" style="min-height: 44px; padding: 0 20px 0 12px; border: 0; border-radius: 22px; background: #3f3f42; color: #f5f5f7; font: inherit; font-weight: 500; display: flex; align-items: center; gap: 8px; cursor: pointer"><svg width="28" height="28" aria-hidden="true"><use href="#atlas"></use></svg>See local rankings</button></sc-if>
+<sc-if value="{{ toMap }}" hint-placeholder-val="{{ false }}"><button class="p" onClick="{{ toAtlas }}" style="min-height: 44px; padding: 0 20px 0 12px; border: 0; border-radius: 22px; background: #3f3f42; color: #f5f5f7; font: inherit; font-weight: 500; display: flex; align-items: center; gap: 8px; cursor: pointer"><svg width="28" height="28" aria-hidden="true"><use href="#atlas"></use></svg>See local rankings</button></sc-if>
 </header>
 
 <sc-if value="{{ draft }}" hint-placeholder-val="{{ false }}">
@@ -360,6 +363,96 @@ button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 </div>
 </sc-if>
 
+<sc-if value="{{ local }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ local.off }}" hint-placeholder-val="{{ false }}">
+<section style="border-radius: 22px; background: #2c2c2e; padding: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px">
+<div style="flex: 1 1 300px; min-width: 0"><h2 style="margin: 0; font-size: 1.25rem; line-height: 1.25; font-weight: 700; letter-spacing: -0.015em">Connect the Google Business Profile</h2><p style="margin: 4px 0 0; color: #d1d1d6">{{ local.offText }}</p></div>
+<div class="act" style="display: flex"><button class="p" onClick="{{ local.connect }}" style="min-height: 46px; padding: 0 22px; border: 0; border-radius: 23px; background: #0071e3; color: #fff; font: inherit; font-weight: 600; cursor: pointer">Connect Google</button></div>
+</section>
+</sc-if>
+<section aria-label="Progress" style="border-radius: 22px; background: #2c2c2e; padding: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 22px">
+<svg width="92" height="92" viewBox="0 0 92 92" role="img" aria-label="{{ local.count }}" style="flex: none"><circle cx="46" cy="46" r="39" fill="none" stroke="#48484a" stroke-width="9"></circle><circle cx="46" cy="46" r="39" fill="none" stroke="#30d158" stroke-width="9" stroke-linecap="round" stroke-dasharray="{{ local.ring }}" transform="rotate(-90 46 46)"></circle><text x="46" y="53" text-anchor="middle" font-size="20" font-weight="700" fill="#f5f5f7">{{ local.pct }}</text></svg>
+<div style="flex: 1 1 200px; min-width: 0"><div style="font-size: 0.9375rem; color: #a1a1a6">{{ local.count }}</div><h2 style="margin: 2px 0 4px; font-size: 1.25rem; line-height: 1.25; font-weight: 700; letter-spacing: -0.015em">{{ local.next.title }}</h2><p style="margin: 0; color: #d1d1d6">{{ local.next.why }}</p></div>
+<div class="act" style="display: flex">
+<sc-if value="{{ local.next.act }}" hint-placeholder-val="{{ false }}"><button class="p" onClick="{{ local.next.act }}" style="min-height: 46px; padding: 0 22px; border: 0; border-radius: 23px; background: {{ local.next.bg }}; color: #fff; font: inherit; font-weight: 600; cursor: pointer">{{ local.next.label }}</button></sc-if>
+<sc-if value="{{ local.next.link }}" hint-placeholder-val="{{ true }}"><a class="p" href="https://business.google.com/" target="_blank" rel="noopener" style="box-sizing: border-box; min-height: 46px; padding: 0 22px; border-radius: 23px; background: {{ local.next.bg }}; color: #fff; font-weight: 600; text-decoration: none; display: flex; flex: 1; align-items: center; justify-content: center">Open Google profile</a></sc-if>
+</div>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<div style="flex: 999 1 min(560px, 100%); min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<sc-for list="{{ local.groups }}" as="g" hint-placeholder-count="6">
+<section aria-label="{{ g.title }}" style="border-radius: 22px; background: #2c2c2e; overflow: clip">
+<h2 style="margin: 0; font-size: 1rem; font-weight: 400"><button class="p" onClick="{{ g.toggle }}" aria-expanded="{{ g.open }}" style="width: 100%; min-height: 76px; box-sizing: border-box; padding: 14px 20px; border: 0; border-radius: 22px; background: transparent; color: #f5f5f7; font: inherit; text-align: left; display: flex; align-items: center; gap: 16px; cursor: pointer">
+<span style="flex: 1; min-width: 0; line-height: 1.3"><span style="display: block; font-size: 1.125rem; font-weight: 700; letter-spacing: -0.012em">{{ g.title }}</span><span style="display: block; margin-top: 2px; font-size: 0.9375rem; color: #a1a1a6">{{ g.sub }}</span></span>
+<span class="hide" aria-hidden="true" style="flex: none; width: 88px; height: 6px; border-radius: 3px; background: #48484a; overflow: hidden"><span style="display: block; height: 100%; width: {{ g.pct }}; border-radius: 3px; background: {{ g.color }}"></span></span>
+<span style="flex: none; min-width: 52px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; color: {{ g.color }}">{{ g.count }}</span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a1a1a6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; transform: rotate({{ g.turn }})"><path d="m6 9 6 6 6-6"></path></svg>
+</button></h2>
+<sc-if value="{{ g.open }}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{ g.reviews }}" hint-placeholder-val="{{ false }}">
+<div style="margin: 0 20px 14px; border-radius: 16px; background: #1c1c1e; padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px"><span style="font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em">{{ g.reviews.rating }} <span aria-hidden="true" style="color: #ffd02e">★</span></span><span style="flex: 1 1 150px; line-height: 1.35"><span style="display: block">{{ g.reviews.total }}</span><span style="display: block; font-size: 0.9375rem; color: {{ g.reviews.color }}">{{ g.reviews.wait }}</span></span><a class="p" href="https://www.javably.com/" target="_blank" rel="noopener" style="min-height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 22px; background: #48484a; color: #f5f5f7; font-weight: 500; text-decoration: none; display: flex; align-items: center">Reply in Javably</a></div>
+</sc-if>
+<ul style="list-style: none; margin: 0; padding: 0 20px">
+<sc-for list="{{ g.steps }}" as="t" hint-placeholder-count="4">
+<li style="display: flex; align-items: flex-start; gap: 6px; padding: 8px 0; border-top: 1px solid #48484a">
+<sc-if value="{{ t.mine }}" hint-placeholder-val="{{ true }}"><button class="p" role="checkbox" aria-checked="{{ t.done }}" aria-label="{{ t.title }}" onClick="{{ t.toggle }}" style="flex: none; width: 44px; height: 44px; margin-left: -9px; padding: 0; border: 0; border-radius: 50%; background: transparent; display: grid; place-items: center; cursor: pointer"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true"><circle cx="13" cy="13" r="11.500" fill="{{ t.fill }}" stroke="{{ t.edge }}" stroke-width="2"></circle><path d="M8 13.400l3.400 3.400 6.800-7.200" stroke="{{ t.tick }}" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></sc-if>
+<sc-if value="{{ t.auto }}" hint-placeholder-val="{{ false }}"><span role="img" aria-label="{{ t.state }}" style="flex: none; width: 44px; height: 44px; margin-left: -9px; display: grid; place-items: center"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true"><circle cx="13" cy="13" r="11.500" fill="{{ t.fill }}" stroke="{{ t.edge }}" stroke-width="2" stroke-dasharray="{{ t.dash }}"></circle><path d="M8 13.400l3.400 3.400 6.800-7.200" stroke="{{ t.tick }}" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></sc-if>
+<div style="flex: 1; min-width: 0; padding: 9px 0 7px">
+<div style="font-weight: 600; color: {{ t.color }}">{{ t.title }}</div>
+<sc-if value="{{ t.why }}" hint-placeholder-val="{{ true }}"><div style="margin-top: 2px; font-size: 0.9375rem; color: #a1a1a6">{{ t.why }}</div></sc-if>
+<sc-if value="{{ t.note }}" hint-placeholder-val="{{ true }}"><div style="margin-top: 2px; font-size: 0.9375rem; color: #d1d1d6; overflow-wrap: anywhere">{{ t.note }}</div></sc-if>
+<sc-if value="{{ t.by }}" hint-placeholder-val="{{ true }}"><div style="display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 0.875rem; color: #a1a1a6"><sc-if value="{{ t.face }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" aria-hidden="true" style="flex: none"><use href="{{ t.face }}"></use></svg></sc-if>{{ t.by }}</div></sc-if>
+<sc-if value="{{ t.editing }}" hint-placeholder-val="{{ false }}"><div style="margin-top: 10px"><textarea rows="2" aria-label="Note" value="{{ local.text }}" onChange="{{ local.type }}" placeholder="What you did, or what is next" style="display: block; width: 100%; box-sizing: border-box; padding: 12px 14px; border: 1px solid #77777c; border-radius: 14px; background: #1c1c1e; color: #f5f5f7; font: inherit; resize: vertical"></textarea><div style="display: flex; gap: 8px; margin-top: 8px"><button class="p" onClick="{{ t.save }}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: #636366; color: #fff; font: inherit; font-weight: 600; cursor: pointer">Save note</button><button class="p" onClick="{{ t.cancel }}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: #48484a; color: #f5f5f7; font: inherit; font-weight: 500; cursor: pointer">Cancel</button></div></div></sc-if>
+</div>
+<sc-if value="{{ t.canNote }}" hint-placeholder-val="{{ true }}"><button class="p" onClick="{{ t.edit }}" aria-label="{{ t.editLabel }}" style="flex: none; min-height: 44px; margin-right: -10px; padding: 0 10px; border: 0; border-radius: 12px; background: transparent; color: #7cb8ff; font: inherit; font-size: 0.9375rem; white-space: nowrap; cursor: pointer">{{ t.editText }}</button></sc-if>
+</li>
+</sc-for>
+</ul>
+<sc-if value="{{ g.sites }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 0 20px 18px; border-top: 1px solid #48484a">
+<table class="q" style="width: 100%; border-collapse: separate; border-spacing: 0; overflow: clip; font-size: 0.9375rem">
+<thead><tr>
+<th scope="col" style="width: 25%; padding: 12px 0 10px; text-align: left; font-weight: 400; color: #a1a1a6; border-bottom: 1px solid #48484a">Site</th>
+<th scope="col" style="width: 17%; padding: 12px 0 10px; text-align: left; font-weight: 400; color: #a1a1a6; border-bottom: 1px solid #48484a">Status</th>
+<th scope="col" class="hide" style="width: 11%; padding: 12px 0 10px; text-align: left; font-weight: 400; color: #a1a1a6; border-bottom: 1px solid #48484a">Name</th>
+<th scope="col" class="hide" style="width: 11%; padding: 12px 0 10px; text-align: left; font-weight: 400; color: #a1a1a6; border-bottom: 1px solid #48484a">Phone</th>
+<th scope="col" style="width: 36%; padding: 12px 0 10px; text-align: left; font-weight: 400; color: #a1a1a6; border-bottom: 1px solid #48484a">What to know</th>
+</tr></thead>
+<tbody>
+<sc-for list="{{ g.sites }}" as="l" hint-placeholder-count="5">
+<tr>
+<th scope="row" style="padding: 5px 8px 5px 0; text-align: left; font-weight: 600; border-bottom: 1px solid #48484a"><button class="p" onClick="{{ l.open }}" style="min-height: 44px; margin-left: -10px; padding: 4px 10px; border: 0; border-radius: 12px; background: transparent; color: #f5f5f7; font: inherit; text-align: left; cursor: pointer">{{ l.name }}</button></th>
+<td style="padding: 5px 8px 5px 0; color: {{ l.color }}; border-bottom: 1px solid #48484a">{{ l.status }}</td>
+<td class="hide" style="padding: 5px 8px 5px 0; color: {{ l.nameColor }}; border-bottom: 1px solid #48484a">{{ l.nameOk }}</td>
+<td class="hide" style="padding: 5px 8px 5px 0; color: {{ l.phoneColor }}; border-bottom: 1px solid #48484a">{{ l.phoneOk }}</td>
+<td style="padding: 10px 0; line-height: 1.35; color: {{ l.noteColor }}; overflow-wrap: anywhere; border-bottom: 1px solid #48484a">{{ l.note }}</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px"><button class="p" onClick="{{ local.compare }}" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 22px; background: #636366; color: #fff; font: inherit; font-weight: 600; cursor: pointer">Compare listings</button><sc-for list="{{ local.suggest }}" as="x" hint-placeholder-count="3"><button class="p" onClick="{{ x.add }}" aria-label="{{ x.label }}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: #3f3f42; color: #f5f5f7; font: inherit; font-size: 0.9375rem; cursor: pointer">+ {{ x.name }}</button></sc-for></div>
+</div>
+</sc-if>
+<sc-if value="{{ g.rules }}" hint-placeholder-val="{{ false }}"><p style="margin: 0 20px 18px; padding-top: 14px; border-top: 1px solid #48484a; font-size: 0.9375rem; color: #d1d1d6"><span style="font-weight: 600; color: #f5f5f7">House rules.</span> Ask every customer the same way. Never pay or give a discount for a review, and never ask staff or family. Google can remove the reviews and flag the profile.</p></sc-if>
+</sc-if>
+</section>
+</sc-for>
+</div>
+
+<aside style="flex: 1 1 min(320px, 100%); min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<sc-if value="{{ local.month }}" hint-placeholder-val="{{ true }}">
+<section style="border-radius: 22px; background: #2c2c2e; padding: 20px"><h2 style="margin: 0; font-size: 1.125rem; font-weight: 700; letter-spacing: -0.012em">Google profile this month</h2><p style="margin: 2px 0 12px; font-size: 0.875rem; color: #a1a1a6">Dec 1 to 14, compared with Nov 1 to 14</p>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px"><sc-for list="{{ local.month }}" as="m" hint-placeholder-count="3"><div style="line-height: 1.25"><div style="font-size: 0.875rem; color: #d1d1d6">{{ m.label }}</div><div style="margin: 2px 0; font-size: 1.625rem; font-weight: 700; letter-spacing: -0.02em">{{ m.now }}</div><div style="font-size: 0.875rem; white-space: nowrap; color: {{ m.color }}">{{ m.move }}</div></div></sc-for></div></section>
+</sc-if>
+<section style="border-radius: 22px; background: #2c2c2e; padding: 20px"><div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px"><div><h2 style="margin: 0; font-size: 1.125rem; font-weight: 700; letter-spacing: -0.012em">Business details</h2><p style="margin: 2px 0 0; font-size: 0.875rem; color: #a1a1a6">Use these everywhere</p></div><button class="p" onClick="{{ local.copy }}" style="flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: #48484a; color: #f5f5f7; font: inherit; font-weight: 500; cursor: pointer">{{ local.copyText }}</button></div>
+<dl style="margin: 12px 0 0"><sc-for list="{{ local.info }}" as="d" hint-placeholder-count="5"><div style="padding: 7px 0"><dt style="font-size: 0.875rem; color: #a1a1a6">{{ d.label }}</dt><dd style="margin: 0; font-weight: 500; overflow-wrap: anywhere">{{ d.value }}</dd></div></sc-for></dl></section>
+<section style="border-radius: 22px; background: #2c2c2e; padding: 20px 20px 10px"><h2 style="margin: 0 0 4px; font-size: 1.125rem; font-weight: 700; letter-spacing: -0.012em">Recent activity</h2><sc-for list="{{ local.activity }}" as="a" hint-placeholder-count="4"><div style="display: flex; align-items: flex-start; gap: 12px; padding: 10px 0"><span style="flex: none; width: 30px; height: 30px"><sc-if value="{{ a.face }}" hint-placeholder-val="{{ true }}"><svg width="30" height="30" aria-hidden="true" style="display: block"><use href="{{ a.face }}"></use></svg></sc-if></span><span style="line-height: 1.35"><span style="display: block">{{ a.text }}</span><span style="font-size: 0.875rem; color: #a1a1a6">{{ a.when }}</span></span></div></sc-for></section>
+</aside>
+</div>
+<p style="margin: -10px 4px 0; font-size: 0.875rem; color: #a1a1a6">This checklist is the same one your client sees in Client Hub. A tick here shows there too. Sample data.</p>
+</sc-if>
+
 <sc-if value="{{ blogs }}" hint-placeholder-val="{{ false }}">
 <section>
 <h2 style="margin: 0 0 12px; font-size: 1.5rem; line-height: 1.2; font-weight: 700; letter-spacing: -0.017em">{{ blogHead }}</h2>
@@ -466,6 +559,67 @@ button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 </div>
 </sc-if>
 
+<sc-if value="{{ cmp }}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,0.6)">
+<div class="sheet cmp" role="dialog" aria-modal="true" aria-labelledby="cmp-title" onKeyDown="{{ cmp.key }}" style="position: absolute; inset: 40px 50px; max-width: 1340px; margin: 0 auto; box-sizing: border-box; border-radius: 26px; background: #2c2c2e; box-shadow: 0 30px 80px rgba(0,0,0,0.55); overflow: clip; display: flex; flex-direction: column">
+<header class="cmph" style="flex: none; padding: 22px 24px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
+<div style="flex: 1 1 260px; min-width: 0"><h2 id="cmp-title" style="margin: 0; font-size: 1.625rem; line-height: 1.2; font-weight: 700; letter-spacing: -0.018em">Compare listings</h2><p style="margin: 4px 0 0; color: {{ cmp.leftColor }}">{{ cmp.left }}</p></div>
+<label style="display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer">Only show differences<input type="checkbox" role="switch" class="sw" checked="{{ cmp.only }}" onChange="{{ cmp.flip }}"></label>
+<button class="p" onClick="{{ cmp.close }}" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 22px; background: #48484a; color: #f5f5f7; font: inherit; font-weight: 500; cursor: pointer">Done</button>
+</header>
+
+<div class="cmpd" style="flex: 1 1 auto; min-height: 0; overflow: auto; border-top: 1px solid #48484a">
+<table style="min-width: 100%; width: 1290px; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: 0.9375rem">
+<thead><tr>
+<th scope="col" style="position: sticky; top: 0; left: 0; z-index: 3; width: 124px; padding: 14px 10px 12px 24px; text-align: left; vertical-align: top; font-weight: 400; color: #a1a1a6; background: #2c2c2e; border-bottom: 1px solid #48484a">Detail</th>
+<th scope="col" style="position: sticky; top: 0; left: 158px; z-index: 3; width: 210px; padding: 14px 14px 12px; text-align: left; vertical-align: top; font-weight: 700; background: #363639; border-bottom: 1px solid #48484a">Your details<span style="display: block; font-size: 0.875rem; font-weight: 400; color: #a1a1a6">What every site should say</span></th>
+<sc-for list="{{ cmp.sites }}" as="p" hint-placeholder-count="5"><th scope="col" style="position: sticky; top: 0; z-index: 2; padding: 14px 12px 12px; text-align: left; vertical-align: top; font-weight: 700; background: #2c2c2e; border-bottom: 1px solid #48484a">{{ p.name }}<span style="display: block; font-size: 0.875rem; font-weight: 400; color: {{ p.color }}">{{ p.score }}</span></th></sc-for>
+</tr></thead>
+<tbody>
+<sc-for list="{{ cmp.rows }}" as="r" hint-placeholder-count="8">
+<tr>
+<th scope="row" style="position: sticky; left: 0; z-index: 1; padding: 12px 10px 12px 24px; text-align: left; vertical-align: top; font-weight: 600; background: #2c2c2e; border-bottom: 1px solid #48484a">{{ r.label }}</th>
+<td style="position: sticky; left: 158px; z-index: 1; padding: 12px 14px; vertical-align: top; line-height: 1.4; background: #363639; border-bottom: 1px solid #48484a"><span class="two">{{ r.mine }}</span></td>
+<sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="5"><td style="padding: 4px; height: 1px; vertical-align: top; border-bottom: 1px solid #48484a"><button class="p" onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" aria-label="{{ c.label }}" style="display: flex; flex-direction: column; justify-content: flex-start; width: 100%; height: 100%; min-height: 56px; box-sizing: border-box; padding: 8px; border: 0; border-radius: 12px; background: {{ c.bg }}; color: #f5f5f7; font: inherit; line-height: 1.4; text-align: left; cursor: pointer"><span style="font-weight: 600; color: {{ c.color }}">{{ c.word }}</span><sc-if value="{{ c.text }}" hint-placeholder-val="{{ false }}"><span class="two" style="color: #d1d1d6">{{ c.text }}</span></sc-if></button></td></sc-for>
+</tr>
+</sc-for>
+</tbody>
+</table>
+<sc-if value="{{ cmp.empty }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 36px 24px; color: #30d158">✓ Everything matches.</p></sc-if>
+</div>
+
+<sc-if value="{{ cmp.sel }}" hint-placeholder-val="{{ true }}">
+<section class="cmpd" aria-label="Chosen detail" style="flex: none; padding: 16px 24px 22px; background: #363639; border-top: 1px solid #48484a">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px"><h3 style="flex: 1 1 200px; margin: 0; font-size: 1.125rem; font-weight: 700; letter-spacing: -0.012em">{{ cmp.sel.title }} <span style="font-weight: 600; color: {{ cmp.sel.color }}">{{ cmp.sel.word }}</span></h3>
+<button class="p" onClick="{{ cmp.copy }}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: #58585c; color: #f5f5f7; font: inherit; font-weight: 500; cursor: pointer">{{ cmp.copyText }}</button>
+<a class="p" href="{{ cmp.sel.url }}" target="_blank" rel="noopener" style="min-height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 22px; background: #58585c; color: #f5f5f7; font-weight: 500; text-decoration: none; display: flex; align-items: center">{{ cmp.sel.go }}</a>
+<sc-if value="{{ cmp.sel.act }}" hint-placeholder-val="{{ true }}"><button class="p" onClick="{{ cmp.sel.act }}" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 22px; background: #0071e3; color: #fff; font: inherit; font-weight: 600; cursor: pointer">{{ cmp.sel.actText }}</button></sc-if></div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px">
+<div style="border-radius: 14px; background: #1c1c1e; padding: 12px 16px"><div style="font-size: 0.875rem; color: #a1a1a6">Your details</div><div style="margin-top: 4px; line-height: 1.5; overflow-wrap: anywhere"><sc-for list="{{ cmp.sel.mine }}" as="w" hint-placeholder-count="3"><span class="{{ w.add }}">{{ w.t }}</span> </sc-for></div></div>
+<div style="border-radius: 14px; background: #1c1c1e; padding: 12px 16px"><div style="font-size: 0.875rem; color: #a1a1a6">{{ cmp.sel.there }}</div><div style="margin-top: 4px; line-height: 1.5; overflow-wrap: anywhere"><sc-for list="{{ cmp.sel.theirs }}" as="w" hint-placeholder-count="3"><span class="{{ w.cut }}">{{ w.t }}</span> </sc-for></div></div>
+</div>
+</section>
+</sc-if>
+
+<div class="cmpm" style="display: none; flex: 1 1 auto; min-height: 0; flex-direction: column">
+<div role="group" aria-label="Site" class="list" style="flex: none; display: flex; gap: 6px; overflow-x: auto; padding: 0 16px 14px"><sc-for list="{{ cmp.chips }}" as="p" hint-placeholder-count="5"><button class="p" onClick="{{ p.pick }}" aria-pressed="{{ p.on }}" style="min-height: 52px; padding: 6px 16px; border: 0; border-radius: 16px; background: {{ p.bg }}; color: #f5f5f7; font: inherit; line-height: 1.25; text-align: left; white-space: nowrap; cursor: pointer"><span style="display: block; font-weight: 600">{{ p.name }}</span><span style="display: block; font-size: 0.8125rem; color: {{ p.color }}">{{ p.score }}</span></button></sc-for></div>
+<div style="flex: 1 1 auto; min-height: 0; overflow-y: auto; border-top: 1px solid #48484a; padding: 0 16px 24px">
+<sc-for list="{{ cmp.cards }}" as="c" hint-placeholder-count="8">
+<div style="border-bottom: 1px solid #48484a; padding: 4px 0">
+<button class="p" onClick="{{ c.tap }}" aria-expanded="{{ c.on }}" style="width: 100%; min-height: 52px; padding: 8px 0; border: 0; border-radius: 12px; background: transparent; color: #f5f5f7; font: inherit; text-align: left; display: flex; align-items: flex-start; gap: 12px; cursor: pointer"><span style="flex: 1; min-width: 0"><span style="display: block; font-weight: 600">{{ c.name }}</span><sc-if value="{{ c.shut }}" hint-placeholder-val="{{ true }}"><span class="two" style="font-size: 0.9375rem; color: #a1a1a6">{{ c.brief }}</span></sc-if></span><span style="flex: none; font-size: 0.9375rem; font-weight: 600; color: {{ c.color }}">{{ c.word }}</span></button>
+<sc-if value="{{ c.on }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 0 0 14px"><div style="border-radius: 14px; background: #1c1c1e; padding: 12px 14px"><div style="font-size: 0.875rem; color: #a1a1a6">Your details</div><div style="margin-top: 2px; line-height: 1.5; overflow-wrap: anywhere"><sc-for list="{{ cmp.sel.mine }}" as="w" hint-placeholder-count="3"><span class="{{ w.add }}">{{ w.t }}</span> </sc-for></div><div style="margin-top: 12px; font-size: 0.875rem; color: #a1a1a6">{{ cmp.sel.there }}</div><div style="margin-top: 2px; line-height: 1.5; overflow-wrap: anywhere"><sc-for list="{{ cmp.sel.theirs }}" as="w" hint-placeholder-count="3"><span class="{{ w.cut }}">{{ w.t }}</span> </sc-for></div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px"><sc-if value="{{ cmp.sel.act }}" hint-placeholder-val="{{ true }}"><button class="p" onClick="{{ cmp.sel.act }}" style="flex: 1 1 100%; min-height: 46px; padding: 0 18px; border: 0; border-radius: 23px; background: #0071e3; color: #fff; font: inherit; font-weight: 600; cursor: pointer">{{ cmp.sel.actText }}</button></sc-if><button class="p" onClick="{{ cmp.copy }}" style="flex: 1; min-height: 46px; padding: 0 12px; border: 0; border-radius: 23px; background: #48484a; color: #f5f5f7; font: inherit; font-weight: 500; white-space: nowrap; cursor: pointer">{{ cmp.copyText }}</button><a class="p" href="{{ cmp.sel.url }}" target="_blank" rel="noopener" style="flex: 1; min-height: 46px; box-sizing: border-box; padding: 0 12px; border-radius: 23px; background: #48484a; color: #f5f5f7; font-weight: 500; text-decoration: none; white-space: nowrap; display: flex; align-items: center; justify-content: center">{{ cmp.sel.go }}</a></div></div>
+</sc-if>
+</div>
+</sc-for>
+<sc-if value="{{ cmp.noCards }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 28px 0; color: #30d158">✓ Nothing to fix on this site.</p></sc-if>
+</div>
+</div>
+</div>
+</div>
+</sc-if>
+
 <sc-if value="{{ adding }}" hint-placeholder-val="{{ false }}">
 <div style="position: fixed; inset: 0; z-index: 10; box-sizing: border-box; padding: 72px 16px 24px; overflow-y: auto; background: rgba(0,0,0,0.6)">
 <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="add-title" onKeyDown="{{ addKey }}" style="max-width: 560px; margin: 0 auto; box-sizing: border-box; border-radius: 26px; background: #2c2c2e; box-shadow: 0 30px 80px rgba(0,0,0,0.55); padding: 26px 24px 24px">
@@ -494,7 +648,7 @@ button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["signin","dashboard","add","setup","drafts","blog","settings","sunny","scout","pulse","atlas","penny","fixer"],"default":"dashboard"},"$preview":{"width":1440,"height":1745}}'>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["signin","dashboard","add","setup","drafts","blog","settings","sunny","scout","pulse","atlas","local","compare","connect","penny","fixer"],"default":"dashboard"},"$preview":{"width":1440,"height":1745}}'>
 const RED = '#ff7a72', GREEN = '#30d158', AMBER = '#ffb340', GREY = '#a1a1a6';
 const LINE = '1px solid #48484a';
 const SITES = {
@@ -529,7 +683,7 @@ const SITES = {
 const IDS = Object.keys(SITES);
 const AGENTS = {
   sunny: ['Sunny', 'Overview', 'sunny'], scout: ['Scout', 'Google searches', 'scout'], pulse: ['Pulse', 'Website visitors', 'pulse'],
-  atlas: ['Atlas', 'Local rankings', 'atlas'], penny: ['Penny', 'Titles and pages', 'penny'], fixer: ['Fixer', 'Website problems', 'fixer']
+  atlas: ['Atlas', 'Local rankings', 'atlas'], local: ['Local SEO', 'Step by step', 'local'], penny: ['Penny', 'Titles and pages', 'penny'], fixer: ['Fixer', 'Website problems', 'fixer']
 };
 const GSC = {
   riverside: { says: 'Riverside was seen less this week, and the brake repair page fell to position 31.',
@@ -609,10 +763,98 @@ const HOME = ['dashboard', 'setup', 'drafts', 'settings', 'signin'];
 const METRICS = [['clicks', 'Google clicks'], ['visitors', 'Visitors'], ['leads', 'Calls and forms']];
 const RANGES = [{ label: '7 days', n: 7, step: 1 }, { label: '28 days', n: 28, step: 1 }, { label: '3 months', n: 13, step: 7 }];
 
+// Local SEO. A step is [id, title, why, who checks it]; an empty "who" is ticked by hand
+const STEPS = [
+  { id: 'profile', title: 'Google Business Profile', sub: 'The listing people see on Google Maps', steps: [
+    ['g1', 'Profile is verified', 'Nothing else works until Google trusts it.', 'google'],
+    ['g2', 'Main category is set', 'The biggest signal for which searches you show up in.', 'google'],
+    ['g3', 'Name is exactly the registered name', 'No city or keywords. Google can suspend a profile for that.', 'google'],
+    ['g4', 'Address or service area is set', 'A shop shows its address. A home business hides it and lists its areas.', 'google'],
+    ['g5', 'Every service is listed', 'Google uses this list to match you to searches.', 'google'],
+    ['g6', 'Hours are filled in', 'People skip places that might be closed.', 'google'],
+    ['g7', 'At least 10 real photos', 'Real work, the team and the front door. No stock photos.', 'google'],
+    ['g8', 'Website and booking links are added', 'Each link is another way to get a call or a visit.', 'google']] },
+  { id: 'listings', title: 'Listings', sub: 'The same name, phone and website everywhere', steps: [
+    ['l1', 'Copy the details from one place', 'Small differences confuse Google.', ''],
+    ['l2', 'No old name, phone or address anywhere', 'Old details send customers to the wrong place.', 'list']] },
+  { id: 'reviews', title: 'Reviews', sub: 'Recent, real reviews move you up the map', steps: [
+    ['r1', 'Review link and QR code are ready', 'One tap to leave a review.', ''],
+    ['r2', 'Ask every customer', 'Same message, same timing, every time.', ''],
+    ['r3', 'Reply to every review within 2 days', 'It shows people that someone is there.', 'google'],
+    ['r4', 'More reviews than the top business nearby', 'A fair target, because you can see it.', 'atlas']] },
+  { id: 'site', title: 'Website', sub: 'It tells Google where you work and what you do', steps: [
+    ['w1', 'A page for each city you serve', 'Real local details, not the same page with the city swapped.', ''],
+    ['w2', 'Business details in the code', 'This is called schema. Google reads it.', 'fixer'],
+    ['w3', 'Name and phone in the footer', 'They must match the Google profile.', 'fixer'],
+    ['w4', 'Local questions answered on city pages', 'The things people in that area really ask.', ''],
+    ['w5', 'Loads in under 3 seconds on a phone', 'Most local searches happen on a phone.', 'fixer'],
+    ['w6', 'Service pages link to city pages', 'It connects what you do with where you do it.', 'fixer']] },
+  { id: 'links', title: 'Local links and AI', sub: 'Other local websites and AI tools that mention you', steps: [
+    ['a1', 'Chamber page links to the website', 'A local link that Google trusts.', ''],
+    ['a2', 'Join a local group or sponsor an event', 'Ask for a link on their page.', ''],
+    ['a3', 'Get mentioned by a local news site or blog', 'A good customer story works well.', ''],
+    ['a4', 'Check what ChatGPT says about you', 'Ask it for the best one in town.', '']] },
+  { id: 'month', title: 'Every month', sub: 'Starts again on the 1st', steps: [
+    ['m1', 'Post on the Google profile every week', 'Fresh posts show you are active.', 'google'],
+    ['m2', 'Add 5 new photos', 'New photos keep the profile fresh.', 'google'],
+    ['m3', 'Reply to all new reviews', 'Good ones and bad ones.', 'google'],
+    ['m4', 'Check the ranking map', 'The same 25 spots and the same searches.', 'atlas'],
+    ['m5', 'Tell the client how the month went', 'A short message is enough.', '']] }
+];
+const FIELDS = [['name', 'Name'], ['phone', 'Phone'], ['web', 'Website'], ['cat', 'Category'], ['place', 'Where'], ['hours', 'Hours'], ['bio', 'Short text'], ['about', 'Description'], ['logo', 'Logo']];
+const OLD = ['name', 'phone', 'place'];
+const URLS = { Google: 'https://business.google.com/', Yelp: 'https://biz.yelp.com/', 'Apple Maps': 'https://businessconnect.apple.com/', Facebook: 'https://www.facebook.com/', BBB: 'https://www.bbb.org/', 'Jax Chamber': 'https://www.myjaxchamber.com/', 'Bing Places': 'https://www.bingplaces.com/', Nextdoor: 'https://business.nextdoor.com/', Foursquare: 'https://foursquare.com/' };
+const MORE = ['Bing Places', 'Nextdoor', 'Foursquare'];
+// in "says", a missing key matches, '' is not filled in, and null means that site has no such field
+const PLACE = {
+  riverside: { google: true, rating: '4.6', late: 3, month: [[412, 349], [18, 13], [64, 71]], done: 'g1 g2 g3 g4 g6 l1 r1 w2 w3 a1 m4',
+    info: { name: 'Riverside Auto', phone: '(904) 555-0142', web: 'riversideauto.example', cat: 'Auto repair shop', place: '418 Harbor Rd, Jacksonville', hours: 'Mon to Sat, 8 AM to 6 PM', bio: 'Auto repair in Jacksonville: oil changes, brakes and check engine lights.', about: 'Riverside Auto fixes most cars in Jacksonville. Oil changes, brake repair and check engine lights, with clear prices before we start.', logo: 'Current logo' },
+    notes: { g5: 'Brake repair is missing.', g7: '6 of 10 photos.', g8: 'The website is linked. There is no booking link.', w1: 'Jacksonville is live. Orange Park is next.', w5: '5.1 seconds on a phone.', w6: '2 of 5 service pages link to one.', a4: 'Not mentioned on December 10.', m1: '2 of 4 posts this month.', m2: '1 of 5 photos this month.', m4: 'Checked on December 14.' },
+    sites: [
+      { name: 'Yelp', on: 'live', says: { web: 'www.riversideauto.example', hours: 'Mon to Fri, 8 AM to 5 PM', about: '' } },
+      { name: 'Apple Maps', on: 'live', says: { bio: null, about: null } },
+      { name: 'Jax Chamber', on: 'live', says: { phone: '(904) 555-0107', cat: 'Automotive', hours: null, bio: null, logo: '' } },
+      { name: 'BBB', on: 'sent', when: 'Sent on December 9.', says: {} },
+      { name: 'Facebook', on: 'todo', says: {} }],
+    gsays: { bio: 'Auto repair in Jacksonville: oil changes and check engine lights.' },
+    log: [['fixer', 'Checked the website steps', 'Today, 7:00 AM'], ['atlas', 'Checked the ranking map', 'December 14'], ['', 'You sent the BBB listing', 'December 9'], ['', 'You found an old phone number on Jax Chamber', 'December 7']] },
+  palm: { google: true, rating: '4.8', late: 0, month: [[980, 815], [22, 17], [101, 88]], done: 'g1 g2 g3 g4 g5 g6 g7 l1 r1 r2 r3 w1 w2 w3 w5 a1 a2 m1 m3 m4',
+    info: { name: 'Palm Donuts', phone: '(904) 555-0168', web: 'palmdonuts.example', cat: 'Donut shop', place: '77 Palm Ave, Jacksonville', hours: 'Every day, 5 AM to 1 PM', bio: 'Fresh donuts made every morning in Jacksonville. Custom boxes for any event.', about: 'Palm Donuts makes fresh donuts every morning in Jacksonville. Walk in for a dozen, or order a custom box for a birthday, office or wedding.', logo: 'Current logo' },
+    notes: { g8: 'The website is linked. There is no order link.', w1: 'Only one shop, so one good page is enough.', w6: 'The custom orders page does not exist yet.', a2: 'Sponsored the school fair in October.', a4: 'Mentioned second on December 10.', m1: '4 of 4 posts this month.', m2: '3 of 5 photos this month.', m4: 'Checked on December 14.' },
+    sites: [
+      { name: 'Yelp', on: 'live', says: {} },
+      { name: 'Apple Maps', on: 'live', says: { bio: null, about: null } },
+      { name: 'Facebook', on: 'live', says: { hours: 'Every day, 6 AM to 1 PM' } },
+      { name: 'Jax Chamber', on: 'live', says: { hours: null, bio: null } },
+      { name: 'BBB', on: 'todo', says: {} }],
+    gsays: {},
+    log: [['fixer', 'Checked the website steps', 'Today, 7:00 AM'], ['atlas', 'Checked the ranking map', 'December 14'], ['', 'You replied to 2 new reviews', 'December 13'], ['', 'You posted on the Google profile', 'December 12']] },
+  oakleaf: { google: false, rating: '4.9', late: 1, month: [[365, 322], [9, 7], [43, 39]], done: 'g1 g2 g3 g4 g5 g6 l1 r1 r2 w2 w3 w5 a1 m4',
+    info: { name: 'Oakleaf Landscaping', phone: '(904) 555-0193', web: 'oakleaflandscaping.example', cat: 'Landscaper', place: 'Jacksonville, Orange Park and St. Johns', hours: 'Mon to Fri, 7 AM to 5 PM', bio: 'Sod, patios and lawn care across Jacksonville.', about: 'Oakleaf Landscaping takes care of yards across Jacksonville, Orange Park and St. Johns. Sod installation, paver patios and weekly lawn care.', logo: 'Current logo' },
+    notes: { g7: '4 of 10 photos, and none of a patio.', g8: 'The website is linked. There is no quote link.', w1: 'Jacksonville is live. St. Johns is next.', w6: 'The patio page has no links to it.', m1: '1 of 4 posts this month.', m2: '0 of 5 photos this month.', m4: 'Checked on December 14.' },
+    sites: [
+      { name: 'Yelp', on: 'live', says: { place: 'Jacksonville' } },
+      { name: 'Apple Maps', on: 'live', says: { bio: null, about: null } },
+      { name: 'Nextdoor', on: 'live', says: { about: '' } },
+      { name: 'BBB', on: 'todo', says: {} }],
+    gsays: {},
+    log: [['fixer', 'Checked the website steps', 'Today, 7:00 AM'], ['atlas', 'Checked the ranking map', 'December 14'], ['', 'You added the Nextdoor listing', 'December 5']] }
+};
+const WORDS = { ok: ['✓ Same', GREEN], diff: ['! Different', AMBER], bad: ['✕ Old', RED], gap: ['! Missing', AMBER], none: ['Not used here', GREY], wait: ['Waiting', GREY], todo: ['Not listed', GREY] };
+const WHO = { google: ['', 'Checked on Google'], fixer: ['#fixer', 'Checked by Fixer'], atlas: ['#atlas', 'Checked by Atlas'], list: ['', 'Checked from the table below'] };
+// the words that only one side has
+const apart = (a, b) => {
+  const A = a.split(' '), B = b.split(' '), T = A.map(() => 0).concat(0).map(() => B.map(() => 0).concat(0));
+  for (let i = A.length - 1; i >= 0; i--) for (let j = B.length - 1; j >= 0; j--) T[i][j] = A[i] === B[j] ? T[i + 1][j + 1] + 1 : Math.max(T[i + 1][j], T[i][j + 1]);
+  const x = A.map((t) => ({ t, add: 'add' })), y = B.map((t) => ({ t, cut: 'cut' }));
+  for (let i = 0, j = 0; i < A.length && j < B.length;) { if (A[i] === B[j]) { x[i].add = ''; y[j].cut = ''; i++; j++; } else if (T[i + 1][j] >= T[i][j + 1]) i++; else j++; }
+  return [x, y];
+};
+
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { view: props.start && props.start !== 'add' ? (props.start === 'blog' ? 'drafts' : props.start) : 'dashboard', add: props.start === 'add' ? { i: 0, sc: FOUND[0][2], ga: FOUND[0][3] } : null, added: props.start === 'setup' ? [{ i: 0, sc: FOUND[0][2], ga: FOUND[0][3] }] : [], fresh: 0, open: props.start === 'blog' ? 'd3' : 'd2', sent: {}, asking: false, change: '', set: { time: '7:00 AM', day: 'Monday', discord: true, email: false, blog: true }, range: 0, metric: 'clicks', done: {}, at: null, frame: 0, shop: 'riverside', word: 0, more: false, gm: 'clicks', tab: 'queries', idea: {}, asked: {} };
+    this.state = { view: props.start && props.start !== 'add' ? ({ blog: 'drafts', compare: 'local', connect: 'local' }[props.start] || props.start) : 'dashboard', add: props.start === 'add' ? { i: 0, sc: FOUND[0][2], ga: FOUND[0][3] } : null, added: props.start === 'setup' ? [{ i: 0, sc: FOUND[0][2], ga: FOUND[0][3] }] : [], fresh: 0, open: props.start === 'blog' ? 'd3' : 'd2', sent: {}, asking: false, change: '', set: { time: '7:00 AM', day: 'Monday', discord: true, email: false, blog: true }, range: 0, metric: 'clicks', done: {}, at: null, frame: 0, shop: props.start === 'connect' ? 'oakleaf' : 'riverside', seo: { done: {}, notes: {}, fixed: {}, open: {}, linked: {}, extra: {}, sent: {}, edit: null, text: '', only: false, copied: '', cmp: props.start === 'compare' ? { site: 'Jax Chamber', f: 'phone' } : null }, word: 0, more: false, gm: 'clicks', tab: 'queries', idea: {}, asked: {} };
     this.live = null;
   }
   componentWillUnmount() { cancelAnimationFrame(this.raf); }
@@ -651,6 +893,96 @@ class Component extends DCLogic {
     const top = Math.max(...a, ...b), unit = top > 1000 ? 500 : top > 100 ? 50 : top > 20 ? 10 : top > 5 ? 5 : 2;
     const max = Math.ceil(top / unit) * unit;
     return { a, b, max, n, goal: a.concat(b).map((v) => v / max) };
+  }
+  local(s, out, name) {
+    const shop = s.shop, P = PLACE[shop], K = s.seo, at = (id) => shop + ':' + id;
+    const put = (change) => this.setState((p) => ({ seo: { ...p.seo, ...(typeof change === 'function' ? change(p.seo) : change) } }));
+    const google = P.google || !!K.linked[shop], has = P.done.split(' ');
+    const sites = P.sites.concat((K.extra[shop] || []).map((n) => ({ name: n, on: 'todo', says: {} })))
+      .map((x) => K.sent[at(x.name)] ? { ...x, on: 'sent', when: 'Sent today.' } : x);
+    const state = (x, f) => {
+      if (x.on !== 'live') return x.on === 'sent' ? 'wait' : 'todo';
+      if (x.says[f] === null) return 'none';
+      if (!(f in x.says) || K.fixed[at(x.name + ':' + f)]) return 'ok';
+      return x.says[f] === '' ? 'gap' : OLD.includes(f) ? 'bad' : 'diff';
+    };
+    const off = (x) => FIELDS.filter(([f]) => ['gap', 'bad', 'diff'].includes(state(x, f)));
+    const area = /\d/.test(P.info.place) ? 'address' : 'area';
+    const old = sites.flatMap((x) => off(x).filter(([f]) => state(x, f) === 'bad').map(([f, l]) => [x, f, f === 'place' ? area : l.toLowerCase()]));
+    const reviews = LOCAL[shop].reviews, best = LOCAL[shop].rivals[0], all = [];
+    const show = (cmp) => () => put({ cmp, copied: '' });
+    const first = (x) => { const o = off(x); return (o.find(([f]) => state(x, f) === 'bad') || o[0] || FIELDS[0])[0]; };
+    const groups = STEPS.map((g) => {
+      const steps = g.steps.map(([id, title, why, who]) => {
+        const wait = who === 'google' && !google;
+        const done = wait ? false : id === 'l2' ? !old.length : id === 'r3' || id === 'm3' ? !P.late : id === 'r4' ? reviews > best[1] : K.done[at(id)] ?? has.includes(id);
+        const told = id === 'l2' ? (old.length ? old.map(([x, , l]) => x.name + ' shows an old ' + l + '.').join(' ') : '')
+          : id === 'r3' || id === 'm3' ? (P.late ? P.late + (P.late === 1 ? ' review is' : ' reviews are') + ' waiting.' : '') : id === 'r4' ? reviews + ' reviews. ' + best[0] + ' has ' + best[1] + '.' : '';
+        const note = wait ? '' : K.notes[at(id)] ?? (told || P.notes[id] || ''), editing = K.edit === at(id);
+        const t = { id, title, full: why, who, wait, done, note: editing ? '' : note, why: done || wait ? '' : why, mine: !who, auto: !!who,
+          fill: done ? GREEN : 'transparent', edge: done ? GREEN : '#8e8e93', tick: done ? '#1c1c1e' : 'transparent', dash: done ? 'none' : '3.500 3.720', color: wait ? GREY : '#f5f5f7',
+          state: title + (done ? ', done' : wait ? ', waiting for Google' : ', not done yet'), face: who ? WHO[who][0] : '', by: !wait && who && !done ? WHO[who][1] : '',
+          toggle: () => put((k) => ({ done: { ...k.done, [at(id)]: !done } })), editing, canNote: !editing && !who, editText: note ? 'Edit note' : 'Add note', editLabel: (note ? 'Edit note: ' : 'Add note: ') + title,
+          edit: () => put({ edit: at(id), text: note }), cancel: () => put({ edit: null }), save: () => put((k) => ({ edit: null, notes: { ...k.notes, [at(id)]: k.text.trim() } })) };
+        all.push(t);
+        return t;
+      });
+      const rows = g.id === 'listings' ? sites.map((x) => {
+        const o = off(x), bad = o.find(([f]) => state(x, f) === 'bad'), mark = (f) => x.on !== 'live' ? ['-', GREY] : state(x, f) === 'bad' ? ['✕', RED] : ['✓', GREEN], [nameOk, nameColor] = mark('name'), [phoneOk, phoneColor] = mark('phone');
+        return { name: x.name, ready: x.on === 'live' && !bad, status: { live: 'Live', sent: 'Sent', todo: 'Not yet' }[x.on], color: { live: GREEN, sent: AMBER, todo: GREY }[x.on], nameOk, nameColor, phoneOk, phoneColor,
+          note: x.on === 'sent' ? x.when + ' Waiting for them.' : x.on === 'todo' ? 'Not listed there yet' : bad ? 'Old ' + (bad[0] === 'place' ? area : bad[0]) + ': ' + x.says[bad[0]].replace(/ (?=\d)/g, '\u00a0').replace('-', '\u2011') : o.length ? o.length + (o.length === 1 ? ' small difference' : ' small differences') : 'Everything matches',
+          noteColor: bad ? RED : x.on === 'live' && o.length ? AMBER : '#d1d1d6', open: show({ site: x.name, f: first(x) }) };
+      }) : null;
+      const n = steps.filter((t) => t.done).length + (rows ? rows.filter((r) => r.ready).length : 0), of = steps.length + (rows ? rows.length : 0), open = K.open[g.id] ?? ['profile', 'listings', 'reviews'].includes(g.id);
+      return { title: g.title, sub: g.id === 'profile' && !google ? 'Connect Google to check these' : g.sub, steps, n, of, count: (n === of ? '✓ ' : '') + n + ' of ' + of, pct: Math.round(n / of * 100) + '%', color: n === of ? GREEN : '#f5f5f7', open, turn: open ? '180deg' : '0deg', sites: rows, rules: g.id === 'reviews',
+        reviews: g.id === 'reviews' && google ? { rating: P.rating, total: reviews + ' Google reviews', wait: P.late ? '! ' + P.late + ' waiting for a reply' : '✓ All answered', color: P.late ? AMBER : GREEN } : null,
+        toggle: () => put((k) => ({ open: { ...k.open, [g.id]: !open } })) };
+    });
+    const n = groups.reduce((t, g) => t + g.n, 0), of = groups.reduce((t, g) => t + g.of, 0);
+    const todo = old.length ? all.find((t) => t.id === 'l2') : all.find((t) => !t.done && !t.wait), bg = google ? '#0071e3' : '#636366';
+    const next = !todo ? { title: 'Everything is done', why: 'The monthly steps start again on the 1st.' } : { title: todo.who === 'list' ? 'Fix the old ' + old[0][2] + ' on ' + old[0][0].name : todo.title, why: todo.who === 'list' ? todo.full : todo.note || todo.full, bg, link: todo.who === 'google',
+      ...(todo.who === 'list' ? { act: show({ site: old[0][0].name, f: old[0][1] }), label: 'Compare listings' } : todo.who === 'fixer' ? { act: () => this.go({ view: 'fixer' }), label: 'See Fixer' } : todo.who === 'atlas' ? { act: () => this.go({ view: 'atlas', word: 0 }), label: 'See the ranking map' } : todo.who ? {} : { act: todo.toggle, label: 'Mark done' }) };
+    const copy = (text, key) => () => {
+      const done = (copied) => put({ copied });
+      try { navigator.clipboard.writeText(text).then(() => done(key), () => done('no')); } catch (e) { done('no'); }
+    };
+    const copied = (key, label) => K.copied === key ? '✓ Copied' : K.copied === 'no' ? 'Copy is blocked' : label;
+    const names = sites.map((x) => x.name), gs = all.filter((t) => t.who === 'google').length;
+    out.summary = (n === of ? 'Every step is done.' : n + ' of ' + of + ' steps are done.') + ' Atlas shows where ' + name + ' ranks. This is how to move up.';
+    out.title = 'Local SEO';
+    out.local = {
+      off: !google, offText: gs + ' steps then check themselves, and you see views, calls and reviews here. The app only reads. It never changes the profile.', connect: () => put((k) => ({ linked: { ...k.linked, [shop]: true } })),
+      count: n + ' of ' + of + ' steps done', pct: Math.round(n / of * 100) + '%', ring: (n / of * 245).toFixed(1) + ' 245.1', next, groups, text: K.text, type: (e) => { const text = e.target.value; put({ text }); },
+      compare: show({ site: (old[0] || [sites.find((x) => off(x).length) || sites[0]])[0].name, f: first((old[0] || [sites.find((x) => off(x).length) || sites[0]])[0]) }),
+      suggest: MORE.filter((m) => !names.includes(m)).map((m) => ({ name: m, label: 'Add ' + m, add: () => put((k) => ({ extra: { ...k.extra, [shop]: (k.extra[shop] || []).concat(m) } })) })),
+      month: google ? ['Views', 'Calls', 'Site clicks'].map((label, i) => { const [a, b] = P.month[i]; return { label, now: a, move: (a > b ? '↑ from ' : '↓ from ') + b, color: a > b ? GREEN : RED }; }) : null,
+      info: [['Name', 'name'], ['Phone', 'phone'], ['Website', 'web'], ['Where', 'place'], ['Hours', 'hours']].map(([label, f]) => ({ label, value: P.info[f] })),
+      copy: copy(FIELDS.slice(0, 6).map(([f, l]) => l + ': ' + P.info[f]).join('\n'), 'all'), copyText: copied('all', 'Copy'),
+      activity: P.log.map(([f, text, when]) => ({ face: f ? '#' + f : '', text, when }))
+    };
+    if (!K.cmp) return;
+    const cols = (google ? [{ name: 'Google', on: 'live', says: P.gsays }] : []).concat(sites), c = cols.find((x) => x.name === K.cmp.site) || cols[0], f = K.cmp.f;
+    const total = cols.reduce((t, x) => t + off(x).length, 0), cell = (x, id) => { const st = state(x, id), [word, color] = WORDS[st]; return { st, word, color, text: st === 'bad' || st === 'diff' ? x.says[id] : '' }; };
+    const score = (x) => { const used = FIELDS.filter(([id]) => state(x, id) !== 'none').length, o = off(x); return x.on === 'todo' ? ['Not listed yet', GREY] : x.on === 'sent' ? ['Waiting for them', GREY] : [(o.length ? '' : '✓ ') + (used - o.length) + ' of ' + used + ' match', o.length ? (o.some(([id]) => state(x, id) === 'bad') ? RED : AMBER) : GREEN]; };
+    const rows = FIELDS.filter(([id]) => !K.only || cols.some((x) => ['bad', 'diff', 'gap'].includes(state(x, id))));
+    const sel = (() => {
+      const { st, word, color } = cell(c, f), mine = P.info[f], label = FIELDS.find((x) => x[0] === f)[1], plain = (t) => t.split(' ').map((w) => ({ t: w }));
+      const [x, y] = st === 'bad' || st === 'diff' ? apart(mine, c.says[f]) : [plain(mine), plain({ ok: mine, gap: 'Nothing filled in.', none: 'This site does not ask for it.', wait: c.when + ' Waiting for them to approve it.', todo: 'Not listed there yet.' }[st])];
+      return { title: c.name + ', ' + label.toLowerCase() + ':', word, color, mine: x, theirs: y, there: 'On ' + c.name, go: 'Open ' + c.name, url: URLS[c.name],
+        act: ['bad', 'diff', 'gap'].includes(st) ? () => put((k) => ({ copied: '', fixed: { ...k.fixed, [at(c.name + ':' + f)]: true } })) : st === 'todo' ? () => put((k) => ({ sent: { ...k.sent, [at(c.name)]: true } })) : null, actText: st === 'todo' ? 'Mark as sent' : 'Mark as fixed' };
+    })();
+    const cards = rows.filter(([id]) => !K.only || off(c).some((o) => o[0] === id)), seen = rows.some((r) => r[0] === f);
+    out.cmp = {
+      left: total ? total + (total === 1 ? ' thing' : ' things') + ' to fix for ' + name : '✓ Everything matches for ' + name, leftColor: total ? AMBER : GREEN, only: K.only, flip: (e) => { const only = e.target.checked; put({ only }); },
+      close: () => put({ cmp: null, copied: '' }), key: (e) => { if (e.key === 'Escape') put({ cmp: null }); },
+      sites: cols.map((x) => { const [a, color] = score(x); return { name: x.name, score: a, color, on: x === c, bg: x === c ? '#58585c' : '#3f3f42', pick: show({ site: x.name, f: first(x) }) }; }),
+      rows: rows.map(([id, label]) => ({ label, mine: P.info[id], cells: cols.map((x) => { const on = x === c && id === f, v = cell(x, id); return { ...v, on, bg: on ? '#58585c' : 'transparent', label: x.name + ', ' + label + ': ' + v.word, pick: show({ site: x.name, f: id }) }; }) })),
+      chips: [], empty: !rows.length, sel: seen ? sel : null, copy: copy(P.info[f], 'one'), copyText: copied('one', 'Copy text'),
+      cards: cards.map(([id, label]) => { const v = cell(c, id), on = id === f && !K.cmp.shut; return { ...v, name: label, on, shut: !on, brief: v.text || P.info[id], tap: show({ site: c.name, f: id, shut: on }) }; }), noCards: !cards.length
+    };
+    // on a phone the sites that need work come first
+    const rank = (p) => [RED, AMBER, GREEN, GREY].indexOf(p.color);
+    out.cmp.chips = out.cmp.sites.slice().sort((a, b) => rank(a) - rank(b));
   }
   go(change) {
     const old = this.chart(this.state), c = this.chart({ ...this.state, ...change });
@@ -715,13 +1047,13 @@ class Component extends DCLogic {
     const total = (m) => IDS.reduce((t, id) => { const [n, w] = SITES[id].data[m][s.range]; return [t[0] + n, t[1] + w]; }, [0, 0]);
     const waiting = IDS.reduce((t, id) => t + wait(id), 0);
     const out = {
-      isDash: dash, isSunny: s.view === 'sunny', isAtlas: s.view === 'atlas', isFixer: s.view === 'fixer', isScout: s.view === 'scout',
+      isDash: dash, toMap: s.view === 'sunny' || s.view === 'local', isAtlas: s.view === 'atlas', isFixer: s.view === 'fixer', isScout: s.view === 'scout',
       hasSearches: s.view === 'sunny', isChart: ['sunny', 'pulse', 'scout'].includes(s.view),
       showRange: ['dashboard', 'sunny', 'pulse', 'scout'].includes(s.view),
-      barTitle: s.view === 'setup' ? 'Setting up' : s.view === 'settings' ? 'Your dashboard' : s.view === 'drafts' ? 'Thursday, December 17' : s.view === 'atlas' ? 'Checked Monday, December 14' : ['dashboard', 'penny', 'fixer'].includes(s.view) ? 'Thursday, December 17' : 'Compared with the period before',
+      barTitle: s.view === 'setup' ? 'Setting up' : s.view === 'settings' ? 'Your dashboard' : s.view === 'drafts' ? 'Thursday, December 17' : s.view === 'atlas' ? 'Checked Monday, December 14' : s.view === 'local' ? 'Saved in Client Hub' : ['dashboard', 'penny', 'fixer'].includes(s.view) ? 'Thursday, December 17' : 'Compared with the period before',
       hero: dash ? '#sunny' : s.view === 'signin' ? '#settings' : s.view === 'setup' ? LOGO['n' + s.fresh] : '#' + s.view, title: dash ? 'Good morning, Ali' : s.view === 'setup' ? FOUND[s.fresh][0] : s.view === 'drafts' ? 'Drafts' : HOME.includes(s.view) ? 'Settings' : s.view === 'sunny' ? name : AGENTS[s.view][0], summary: says[s.view],
       toAtlas: () => this.go({ view: 'atlas', word: 0 }),
-      showTips: dash || !HOME.includes(s.view),
+      showTips: dash || !HOME.concat('local').includes(s.view),
       client: HOME.includes(s.view) ? null : { name, status: mine.status, color: mine.color, label: 'Team for ' + name },
       rail: [{ name: 'Dashboard', label: 'Dashboard, all clients', ref: '#dash', on: dash, open: () => this.go({ view: 'dashboard' }) }, { name: 'Drafts', label: 'Drafts, ' + left + ' to read', ref: '#drafts', on: s.view === 'drafts', badge: left || '', open: () => this.go({ view: 'drafts' }) }]
         .concat(IDS.map((id) => ({ name: SITES[id].name.split(' ')[0], label: SITES[id].name + ', ' + SITES[id].status, ref: LOGO[id], on: !HOME.includes(s.view) && s.shop === id, badge: SITES[id].status === 'Needs you' ? '!' : '', open: pick(id) })))
@@ -784,6 +1116,7 @@ class Component extends DCLogic {
         return { owner: 'Found by Atlas, written by Penny', title, word, vol, why, points, open: !s.asked[id], closed: !!s.asked[id], write: ask(true), undo: ask(false), next: () => this.setState((p) => ({ idea: { ...p.idea, [id]: k + 1 } })) };
       });
     }
+    if (s.view === 'local') this.local(s, out, name);
     if (s.view === 'atlas') {
       const L = LOCAL[s.shop], w = L.words[s.word], g = grid(w), n = (f) => g.filter((d) => f(d.rank)).length;
       const top = n((k) => k <= 3), mid = n((k) => k > 3 && k <= 10), low = n((k) => k > 10);

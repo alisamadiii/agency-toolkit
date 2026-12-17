@@ -57,6 +57,13 @@
       "when": 1797517975303,
       "tag": "0007_ga_account",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797544174959,
+      "tag": "0008_local_seo",
+      "breakpoints": true
     }
   ]
 }

@@ -23,7 +23,7 @@ Check these first. They are what usually goes wrong.
 | Rail | 92 wide, `rail` color, padding 22 6, items 80 wide, gap 6 |
 | Rail item | icon 46, label 0.8125rem weight 500, gap 6, padding 8 0, radius 16. Open: `selected` background, `text` label. Closed: `textMuted` |
 | Rail badge | 20 circle, `red`, dark text, 3 ring in the rail color, top 2 right 10. "!" on a client that needs you. A number on Drafts |
-| Sidebar | 248 wide, `sidebar` color, padding 24 12 20. Client name 1.25rem 700, status under it, then 6 rows of 54 with icon 38. Last check time at the bottom |
+| Sidebar | 248 wide, `sidebar` color, padding 24 12 20. Client name 1.25rem 700, status under it, then 7 rows of 54 with icon 38: Sunny, Scout, Pulse, Atlas, **Local SEO**, Penny, Fixer. Last check time at the bottom |
 | Top bar | sticky, at least 68 high, `topbar` class (blurred). Left: date or context. Right: range control |
 | Content | padding 20 36 56, up to 1400 wide, 28 between sections |
 | Page header | emoji 84, title and lead, gap 22 |
@@ -112,6 +112,52 @@ Left card: the chosen search in quotes, `RankGrid`, the counts. Right: **What pe
 
 Green is 1 to 3, amber 4 to 10, red 11 or lower. Anything past 20 reads "20+". The lead sentence is built by code: "Riverside Auto is in the top 3 on Google Maps at 2 of 25 spots for "brake repair near me"."
 
+## 7b. Local SEO
+
+Pictures: `desktop-14`, `desktop-15`, `desktop-16`, `phone-14`, `phone-15`. Atlas shows **where** a client ranks. This page shows **what to do** to move up. It is a page, not an agent. Emoji: `local.svg`. The top bar reads "Saved in Client Hub".
+
+**Order on the page**
+1. Header, with "See local rankings" to Atlas.
+2. Only when Google is not connected: **Connect the Google Business Profile**, with the blue button.
+3. Progress card: ring 92 (stroke 9, `green` on `#48484a`), "13 of 34 steps done", the next step and one button.
+4. Left: the six groups. Right, 320 wide: Google profile this month, Business details with Copy, Recent activity. On a phone the right side goes below.
+
+**The next step** is the first match of: an old name, phone or place on any site, then the first open step. Button: "Compare listings", "Open Google profile", "See Fixer", "See the ranking map" or "Mark done". Blue, unless the Connect button is on the page.
+
+**Groups.** A card with a header button of at least 76: title, one line, bar 88 x 6 (not on a phone), "5 of 8", arrow. The first three start open. Opening is instant. A full group shows "✓ 8 of 8" in green.
+
+**A step**
+
+| State | Circle, 26 in a 44 target | Text |
+|---|---|---|
+| Open, yours | `#8e8e93` ring. It is a button | title, why, your note, "Add note" |
+| Open, checked by itself | dashed ring. **Not a button** | title, why, what was found, "Checked by Fixer" |
+| Done | filled `green` with a dark tick | title and note only |
+| Waiting for Google | dashed ring | title only, in grey. The group's line reads "Connect Google to check these" |
+
+**Who ticks what.** The texts are in the prototype (`STEPS`).
+
+| Checked by | Steps |
+|---|---|
+| Google | g1 to g8, r3, m1, m2, m3 |
+| Fixer | w2, w3, w5, w6 |
+| Atlas | r4, m4 |
+| The listings table | l2 |
+| You | l1, r1, r2, w1, w4, a1 to a4, m5 |
+
+Each listing in the table also counts as one step. "Every month" starts again on the 1st, and the old month is kept.
+
+**Compare listings.** A sheet, 40 from the top and 50 from the sides, up to 1340 wide. "Detail" and "Your details" stay in place while the sites scroll sideways. Cells: ✓ Same green, ! Different amber, ✕ Old red (name, phone or place), ! Missing amber, and grey for "Not used here", "Waiting" and "Not listed". Picking a cell fills the panel below, where the words only one side has are marked: green on yours, red and crossed out on theirs. Buttons: Copy text, Open {site}, and the blue **Mark as fixed** or **Mark as sent**. It opens on the most serious cell.
+
+On a phone it fills the screen. Sites are buttons in a row, worst first, and each detail opens in place.
+
+**Common misses**
+- No map here. Atlas has it.
+- A step that checks itself must not look or act like a button.
+- "Mark as fixed" updates the table, the counts, the ring and the next step together.
+- No logos or letter tiles for Yelp and the others. Names only.
+- Connected, but a number is missing: hide that number. Never show 0.
+
 ## 8. Words
 
 Short, warm, for a shop owner. Sentence case. No "please", no "successfully", no exclamation marks, no jargon without an explanation.
@@ -139,5 +185,7 @@ Real buttons, labels and tables. Touch targets 44 or more. Focus ring 3 wide in 
 | All of one client's clicks vanished and the property is `https://` | The amber one-address note on Scout, with a link to add a Domain property |
 | No address | Atlas asks for it, with one field |
 | No clients at all | Dashboard with "Add your first client" |
+| Client Hub cannot be reached | Local SEO works from the last copy. Under the title: "Client Hub is offline. Your ticks are saved and will be sent later." |
+| A listing nobody has read yet | "Not read yet" in grey. It is not a match |
 | A long client name | One line with an ellipsis in the rail, two lines elsewhere |
 | 30 clients | The rail scrolls by itself. Dashboard, Drafts and Settings stay reachable |

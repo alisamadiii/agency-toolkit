@@ -170,4 +170,50 @@ describe.skipIf(!reachable)("collector, against Postgres", async () => {
         .toBe("That Search Console property is not in your Google account.");
     });
   });
+
+  describe("local SEO", async () => {
+    const { updateClientIn } = await import("@/lib/client-update");
+    const { googleSites, jobs, localSteps, profileState, clientDetails } = await import("@/db/schema");
+    const { refreshProfile } = await import("./profile");
+    const { and, isNull } = await import("drizzle-orm");
+
+    it("links a Business Profile from the account, and reads it once", async () => {
+      const [c] = await db.select().from(clients).where(eq(clients.website, "palmdonuts.example"));
+      await db.insert(googleSites).values({ kind: "gbp", id: "locations/7", name: "Palm Donuts", url: "https://palmdonuts.example/", account: "accounts/3", detail: "1 Palm Rd" });
+      await sql`delete from jobs`;
+      const r = await updateClientIn(db, c.id, { name: c.name, website: c.website, gsc: c.gscProperty, ga: c.gaProperty, repo: c.repo, address: c.address, gbp: "locations/7" });
+      expect(r).toMatchObject({ error: null, changed: ["business profile"], reread: false });
+      const [after] = await db.select().from(clients).where(eq(clients.id, c.id));
+      expect([after.gbpLocation, after.gbpAccount]).toEqual(["locations/7", "accounts/3"]);
+      expect((await db.select().from(jobs)).map((j) => j.kind)).toEqual(["profile"]);
+      expect((await updateClientIn(db, c.id, { name: c.name, website: c.website, gsc: c.gscProperty, ga: c.gaProperty, repo: null, address: null, gbp: "locations/404" })).error)
+        .toBe("That Business Profile is not in your Google account.");
+    });
+
+    it("saves what Google says and starts the business details from it, once", async () => {
+      const [c] = await db.select().from(clients).where(eq(clients.website, "palmdonuts.example"));
+      const profile = { month: "2026-12", title: "Palm Donuts", phone: "(904) 555-0100", websiteUri: "https://palmdonuts.example/", description: null, primaryCategory: "Donut shop",
+        address: "1 Palm Rd, Jacksonville", serviceArea: [], hours: "Mon to Sun, 6 AM to 1 PM", services: 2, verified: true, photos: 12, photosThisMonth: 1, postDays: [], actionLinks: [],
+        reviews: { total: 40, rating: 4.8, waiting: 1, waitingOver2Days: 0, waitingThisMonth: 1 }, mapsUri: null, errors: [] };
+      const biz = { locations: async () => [], snapshot: async () => ({ profile, performance: { views: [300, 250] as [number, number], calls: [9, 7] as [number, number], siteClicks: [20, 30] as [number, number], lastDay: "2026-12-14" } }) };
+      await refreshProfile(db, biz, c, "2026-12-17");
+      const [p] = await db.select().from(profileState).where(eq(profileState.clientId, c.id));
+      expect(p).toMatchObject({ rating: 4.8, reviews: 40, unanswered: 1, photos: 12, views: [300, 250], lastDay: "2026-12-14" });
+      await db.update(clientDetails).set({ name: "Palm Donuts LLC" }).where(eq(clientDetails.clientId, c.id));
+      await refreshProfile(db, biz, c, "2026-12-17");
+      const [d] = await db.select().from(clientDetails).where(eq(clientDetails.clientId, c.id));
+      expect(d).toMatchObject({ name: "Palm Donuts LLC", phone: "(904) 555-0100", category: "Donut shop" });
+    });
+
+    it("keeps one row per step, and one per month for monthly steps", async () => {
+      const [c] = await db.select().from(clients).where(eq(clients.website, "palmdonuts.example"));
+      const tick = (stepId: string, forMonth: string | null, done: boolean) => db.insert(localSteps).values({ clientId: c.id, stepId, forMonth, done })
+        .onConflictDoUpdate({ target: [localSteps.clientId, localSteps.stepId, localSteps.forMonth], set: { done } });
+      await tick("r1", null, true); await tick("r1", null, false);
+      await tick("m5", "2026-12-01", true); await tick("m5", "2027-01-01", false);
+      expect(await db.select().from(localSteps).where(and(eq(localSteps.clientId, c.id), isNull(localSteps.forMonth)))).toHaveLength(1);
+      const months = await db.select({ m: localSteps.forMonth, done: localSteps.done }).from(localSteps).where(eq(localSteps.stepId, "m5"));
+      expect(months.sort((a, b) => a.m!.localeCompare(b.m!))).toEqual([{ m: "2026-12-01", done: true }, { m: "2027-01-01", done: false }]);
+    });
+  });
 });

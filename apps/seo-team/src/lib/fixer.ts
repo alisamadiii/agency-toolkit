@@ -130,3 +130,34 @@ export function duplicates(pages: { url: string; title: string | null; descripti
   }
   return out;
 }
+
+/** Types that carry a business's own details. Any JSON-LD node with an address and a phone counts too. */
+const BUSINESS_TYPE = /(LocalBusiness|Store|Restaurant|Bakery|CafeOrCoffeeShop|FoodEstablishment|AutoRepair|AutomotiveBusiness|HomeAndConstructionBusiness|Contractor|Plumber|Electrician|RoofingContractor|HVACBusiness|LegalService|MedicalBusiness|Dentist|HealthAndBeautyBusiness|ProfessionalService|LodgingBusiness|SportsActivityLocation|EntertainmentBusiness|FinancialService|RealEstateAgent|ChildCare|DryCleaningOrLaundry|EmergencyService|GovernmentOffice|Library|RecyclingCenter|SelfStorage|TouristInformationCenter|AnimalShelter|ArchiveOrganization|EmploymentAgency|InternetCafe|RadioStation|ShoppingCenter|TelevisionStation|TravelAgency)$/;
+
+/** Business details in the code: a LocalBusiness (or one of its kinds) in the page's JSON-LD. */
+export function hasLocalBusiness(html: string): boolean {
+  for (const m of html.matchAll(/<script\b[^>]*type\s*=\s*["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script>/gi)) {
+    let data: unknown;
+    try { data = JSON.parse(m[1]!.trim()); } catch { continue; }
+    const stack: unknown[] = [data];
+    while (stack.length) {
+      const node = stack.pop();
+      if (Array.isArray(node)) { stack.push(...node); continue; }
+      if (!node || typeof node !== "object") continue;
+      const o = node as Record<string, unknown>;
+      const types = ([] as unknown[]).concat(o["@type"] ?? []).map(String);
+      if (types.some((t) => BUSINESS_TYPE.test(t))) return true;
+      if (o.address && o.telephone) return true;
+      stack.push(...Object.values(o).filter((v) => v && typeof v === "object"));
+    }
+  }
+  return false;
+}
+
+/** The text of the page's footer, or null when it has none. Scripts and styles are left out. */
+export function footerText(html: string): string | null {
+  const parts = [...html.matchAll(/<footer\b[^>]*>([\s\S]*?)<\/footer>/gi)];
+  if (!parts.length) return null;
+  const body = parts.at(-1)![1]!.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, " ");
+  return text(body.replace(/<a\b[^>]*href\s*=\s*["']tel:([^"']+)["'][^>]*>/gi, " $1 ")).slice(0, 2000);
+}

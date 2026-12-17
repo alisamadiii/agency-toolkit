@@ -1,5 +1,5 @@
 /** Matching Search Console properties and Analytics properties to one website, by domain name. */
-export type GoogleSite = { kind: "gsc" | "ga"; id: string; name: string; url: string | null; account?: string | null };
+export type GoogleSite = { kind: "gsc" | "ga" | "gbp"; id: string; name: string; url: string | null; account?: string | null; detail?: string | null };
 export type Found = { domain: string; name: string; gsc: GoogleSite[]; ga: GoogleSite[] };
 
 /** "sc-domain:www.Example.com", "https://www.example.com/" and "example.com" all give "example.com". */
@@ -25,6 +25,7 @@ export function pairSites(sites: GoogleSite[], taken: string[]): Found[] {
   const skip = new Set(taken.map(domainOf).filter(Boolean));
   const out = new Map<string, Found>();
   for (const s of sites) {
+    if (s.kind === "gbp") continue; // a Business Profile alone is not a website to add
     const d = domainOf(s.kind === "gsc" ? s.id : s.url ?? "");
     if (!d || skip.has(d)) continue;
     const f = out.get(d) ?? { domain: d, name: "", gsc: [], ga: [] };
@@ -85,7 +86,7 @@ const gaLabel = (s: GoogleSite) => {
  * Every property of one kind, the ones that fit this website first. Nothing is hidden: a property named
  * differently, or for another domain, is still under "All other properties" for the owner to pick.
  */
-export function propertyOptions(kind: "gsc" | "ga", domain: string | null, sites: GoogleSite[]): PropertyGroups {
+export function propertyOptions(kind: "gsc" | "ga" | "gbp", domain: string | null, sites: GoogleSite[]): PropertyGroups {
   const d = domain ? domainOf(domain) : null;
   const matches: PropertyOption[] = [], others: PropertyOption[] = [];
   for (const s of sites.filter((x) => x.kind === kind)) {
@@ -96,6 +97,10 @@ export function propertyOptions(kind: "gsc" | "ga", domain: string | null, sites
       const covers = !!d && !exact && isWholeDomainProperty(s.id) && !!own && d.endsWith(`.${own}`);
       const label = covers ? `${s.id.slice(10)} (whole domain, includes ${d})` : propertyLabel(s.id);
       (exact || covers ? matches : others).push({ id: s.id, label, exact });
+    } else if (kind === "gbp") {
+      // A Business Profile matches by the website it links to. The owner still confirms it.
+      const exact = !!d && !!s.url && domainOf(s.url) === d;
+      (exact ? matches : others).push({ id: s.id, label: s.detail ? `${s.name} · ${s.detail}` : s.name, exact });
     } else {
       const exact = !!d && !!s.url && domainOf(s.url) === d;
       (exact ? matches : others).push({ id: s.id, label: gaLabel(s), exact });

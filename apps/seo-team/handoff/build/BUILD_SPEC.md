@@ -29,6 +29,8 @@ Keep the app off search engines (`noindex` header) and behind the password.
 | `SESSION_SECRET` | web |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN`, `PAGESPEED_API_KEY` | worker |
 | `CLAUDE_CODE_OAUTH_TOKEN` | worker |
+| `GOOGLE_BUSINESS_REFRESH_TOKEN` | worker |
+| `CLIENT_HUB_URL`, `CLIENT_HUB_TOKEN` | worker |
 | `DISCORD_WEBHOOK_URL` | worker |
 | `GITHUB_TOKEN` | worker |
 | `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD` | worker |
@@ -128,6 +130,34 @@ Needs the client's address. Ask for it, look the place up once, and save `place_
 - **Change:** this week's average against last week's. Under 0.3 is "No change".
 - Cost: 10 searches x 25 points is 250 requests for each client each week. Show the real spend in Settings, and stop at a monthly limit the owner sets.
 
+## 6b. Local SEO
+
+**One checklist, two apps.** Client Hub owns it, because the client sees it there. This app keeps a copy.
+- Look at Client Hub's code first. Its tables and routes were not available when this was written, so match the names below to what is really there.
+- Client Hub needs three small routes, for a server token only: read one project's details, steps and listings; save one step; save one listing. Limit the token to those routes.
+- The worker reads all projects each morning and when a client is opened. If the copy is over 5 minutes old, show it and refresh behind it.
+- A tick saves here at once with `needs_push`, adds a `hub_push` job, and is sent within seconds. If both sides changed the same row, the newer `updated_at` wins.
+- Steps that check themselves are worked out here and sent there. Nobody can tick them by hand in either app.
+- No `hub_project_id`: the checklist lives only here, and the top bar reads "Saved here".
+
+**Google Business Profile.** The owner's API access is approved. Use the Google Cloud project that was approved.
+- The only scope is `business.manage`, which can also edit. So it gets its own consent and its own token, apart from the read-only one, and one `googleBusiness()` helper that sends **GET only**. A test proves that any other method throws.
+- The owner must be a manager of the profile. Match it to the client by website, then let the owner confirm.
+- Read each morning, after checking the current API docs: verified or not, title, phone, categories, website, hours, address or area, services, links, photos, posts, reviews with replies, and daily views, calls and website clicks.
+- Performance numbers come late. Compare the same number of days in both months, up to the last day Google has.
+
+| Step | Done when |
+|---|---|
+| g1 to g6 | verified, main category set, title equals `client_details.name`, address or area set, every service on the website is on the profile, hours set |
+| g7, g8 | 10 photos or more; a website link and a booking, order or quote link |
+| r3, m3 | no review older than 2 days without a reply; no new review this month without one |
+| r4 | more reviews than the best of Atlas's rivals |
+| m1, m2 | a post in every week so far this month; 5 new photos this month |
+| m4 | the local job finished this month |
+| w2, w3, w5, w6 | Fixer found LocalBusiness schema on each page, the same name and phone in the footer, under 3 seconds, links from service pages to city pages |
+
+**Other listings** have no shared API. Someone looks at the site and types in what it says. Do not scrape them, because most forbid it. Use `reference/lib/listings.ts`: a field that nobody has read is "unknown", never "same". Pass open steps to the daily Claude run in `already_suggested`, so that the team does not suggest them twice.
+
 ## 7. Drafts and publishing
 
 Approve or Write a draft adds a job. Claude writes the draft, and the page shows "Preparing a draft" until it is ready.
@@ -152,6 +182,7 @@ Deploy at the end of each one. Each is useful alone.
 3. **The team thinks.** Fixer's checks, the daily Claude run, suggestions, Discord, Settings.
 4. **The team writes.** Approve, Penny, Drafts, change requests, publishing by pull request.
 5. **Atlas.** Local searches, the map, rivals, weekly blogs.
+6. **Local SEO.** The checklist, the Client Hub link, Google Business Profile, Compare listings. The checklist and listings do not need Atlas, so this can come before 5.
 
 ## 9. Decisions to confirm with the owner
 
@@ -160,4 +191,5 @@ Deploy at the end of each one. Each is useful alone.
 | Which client sites are in GitHub, and may the app merge by itself? | Copy the change |
 | Web address for the app | `seo.` on the agency domain |
 | Monthly limit for DataForSEO | $10 |
+| Where are the listings typed in? The design has no form for it | In Client Hub |
 | Will clients ever see this? | No. One owner, one password |

@@ -57,7 +57,7 @@ export type UpdateState = { error: string | null; saved: string | null };
 export async function updateClient(_: UpdateState, form: FormData): Promise<UpdateState> {
   const id = String(form.get("clientId") ?? "");
   const v = (k: string) => String(form.get(k) ?? "").trim();
-  const r = await updateClientIn(db, id, { name: v("name"), website: v("website"), gsc: v("gsc") || null, ga: v("ga") || null, repo: v("repo") || null, address: v("address") || null });
+  const r = await updateClientIn(db, id, { name: v("name"), website: v("website"), gsc: v("gsc") || null, ga: v("ga") || null, repo: v("repo") || null, address: v("address") || null, gbp: v("gbp") || null });
   if (r.error) return { error: r.error, saved: null };
   revalidatePath("/", "layout");
   if (!r.changed.length) return { error: null, saved: "Nothing changed." };

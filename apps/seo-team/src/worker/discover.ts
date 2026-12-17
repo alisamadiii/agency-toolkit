@@ -1,4 +1,4 @@
-import { lt, sql } from "drizzle-orm";
+import { and, inArray, lt, sql } from "drizzle-orm";
 import type { Db } from "@/db";
 import { connections, githubRepos, googleSites } from "@/db/schema";
 import type { GitHub } from "./github";
@@ -25,7 +25,7 @@ export async function discoverSites(db: Db, google: Google) {
     if (rows.length)
       await tx.insert(googleSites).values(rows.map((r) => ({ ...r, seenAt: started })))
         .onConflictDoUpdate({ target: [googleSites.kind, googleSites.id], set: { name: sql`excluded.name`, url: sql`excluded.url`, account: sql`excluded.account`, seenAt: sql`excluded.seen_at` } });
-    await tx.delete(googleSites).where(lt(googleSites.seenAt, started));
+    await tx.delete(googleSites).where(and(inArray(googleSites.kind, ["gsc", "ga"]), lt(googleSites.seenAt, started)));
   });
   return { searchConsole: sc.length, analytics: ga.length };
 }

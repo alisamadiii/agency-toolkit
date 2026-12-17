@@ -270,3 +270,10 @@ export async function sitemapState(clientId: string) {
   ]);
   return { list, job: job ?? null };
 }
+
+/** The owner's last "Run now": still going, or when it ended and how. */
+export async function runNowState() {
+  const [j] = await db.select({ status: jobs.status, error: jobs.error, createdAt: jobs.createdAt }).from(jobs)
+    .where(eq(jobs.kind, "run_now")).orderBy(desc(jobs.id)).limit(1);
+  return j ?? null;
+}
