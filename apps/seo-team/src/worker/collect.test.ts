@@ -144,6 +144,28 @@ describe.skipIf(!reachable)("collector, against Postgres", async () => {
       expect(await reviewChanges(db, gh, c, { ask })).toBe(0);
       expect(seen).toHaveLength(0);
     });
+
+    it("logs every Claude call with its input, answer and what was done with it", async () => {
+      const { aiCalls } = await import("@/db/schema");
+      const [c] = await db.select().from(clients).where(eq(clients.website, "riverside.example"));
+      const rows = new Map((await db.select().from(aiCalls).where(eq(aiCalls.clientId, c.id))).map((x) => [x.subject, x]));
+      expect(rows.get("2026-12-05")).toMatchObject({ task: "changes", outcome: "saved", reason: null, output: { summary: "The menu page got a clearer title." } });
+      expect(rows.get("2026-12-10")).toMatchObject({ outcome: "dropped", reason: "It had numbers not in the input: 47" });
+      expect((rows.get("2026-12-10")!.input as { day: string }).day).toBe("2026-12-10");
+    });
+
+    it("logs a failed call and a usage limit, and cuts a huge input", async () => {
+      const { aiCalls } = await import("@/db/schema");
+      const { askLogged, MAX_INPUT } = await import("./ai-log");
+      const [c] = await db.select().from(clients).where(eq(clients.website, "palmdonuts.example"));
+      const args = { systemFile: "x", schemaFile: "y", data: { big: "z".repeat(MAX_INPUT + 10) } };
+      await expect(askLogged(db, { clientId: c.id, task: "changes", subject: "a" }, args, (async () => { throw new Error("Claude stopped: usage limit reached"); }) as never)).rejects.toThrow();
+      await expect(askLogged(db, { clientId: c.id, task: "changes", subject: "b" }, args, (async () => { throw new Error("Claude stopped with code 1"); }) as never)).rejects.toThrow();
+      const rows = new Map((await db.select().from(aiCalls).where(eq(aiCalls.clientId, c.id))).map((x) => [x.subject, x]));
+      expect(rows.get("a")!.outcome).toBe("usage_limit");
+      expect(rows.get("b")).toMatchObject({ outcome: "failed", reason: "Claude stopped with code 1" });
+      expect(rows.get("b")!.input).toMatchObject({ cut: true });
+    });
   });
 
   describe("client settings", async () => {

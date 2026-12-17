@@ -49,8 +49,8 @@ async function run(db: Db, google: Google, gh: GitHub | null, biz: Business | nu
     if (!client?.gbpLocation) return;
     if (!biz) throw new NoRetry("Google Business Profile is not connected: run pnpm google:connect --business, then put the token on the worker");
     const s = await loadSettings(db);
-    await refreshProfile(db, biz, client, wallClock(new Date(), s.timeZone).day);
-    log("info", `${client.name}: Business Profile read`);
+    const p = await refreshProfile(db, biz, client, wallClock(new Date(), s.timeZone).day);
+    log("info", `${client.name}: Business Profile read${p?.errors.length ? " in part" : ""}`);
     return;
   }
   if (job.kind === "submit_sitemap") {

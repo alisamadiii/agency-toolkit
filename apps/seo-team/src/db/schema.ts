@@ -392,3 +392,23 @@ export const profileState = pgTable("profile_state", {
   snapshot: jsonb(), // Added: what Google said, for the step notes (see ProfileSnapshot in lib/local-seo)
   checkedAt: timestamp("checked_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/**
+ * Added. One row for every Claude call: what went in, what came back, and what the app did with it.
+ * The input is the same data Claude gets, which never holds a token. Kept for 90 days.
+ */
+export const aiCalls = pgTable("ai_calls", {
+  id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+  clientId: uuid("client_id").references(() => clients.id, { onDelete: "cascade" }), // null: the start-up test call
+  task: text().notNull(), // 'changes', 'check'; later 'daily', 'draft', 'blogs'
+  subject: text(), // what it was about, like the change day '2026-12-14'
+  startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+  ms: integer(),
+  outcome: text().notNull(),
+  reason: text(), // plain words: why it was dropped, or the error
+  input: jsonb(),
+  output: jsonb(),
+}, (t) => [
+  index("ai_calls_client_id_started_at_idx").on(t.clientId, t.startedAt.desc()),
+  check("ai_calls_outcome", sql`${t.outcome} in ('pending','saved','dropped','failed','usage_limit')`),
+]);

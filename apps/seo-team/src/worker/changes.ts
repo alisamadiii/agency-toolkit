@@ -10,6 +10,7 @@ import { unknownNumbers } from "@/lib/check-numbers";
 import { wallClock } from "@/lib/dates";
 import { domainOf } from "@/lib/sites";
 import type { GitHub } from "./github";
+import { askLogged, markOutcome } from "./ai-log";
 import { log } from "./log";
 
 type Client = typeof clients.$inferSelect;
@@ -73,10 +74,10 @@ export async function reviewChanges(db: Db, gh: GitHub, client: Client, opts: { 
       });
     }
 
-    let answer: Review | null = null;
+    let answer: Review | null = null, callId = 0;
     for (let attempt = 0; attempt < 2 && !answer; attempt++) {
       try {
-        answer = await ask<Review>({ systemFile: PROMPT, schemaFile: SCHEMA, data: input, bin: opts.bin });
+        ({ answer, id: callId } = await askLogged<Review>(db, { clientId: client.id, task: "changes", subject: d.day }, { systemFile: PROMPT, schemaFile: SCHEMA, data: input, bin: opts.bin }, ask));
       } catch (e) {
         const m = (e as Error).message;
         if (/usage limit|rate limit|quota/i.test(m)) throw new UsageLimit(m);
@@ -87,15 +88,19 @@ export async function reviewChanges(db: Db, gh: GitHub, client: Client, opts: { 
     let words: Review = { summary: "", seo_relevant: false, areas: [], watch: null };
     if (answer && check(answer)) {
       const bad = [...unknownNumbers(answer.summary, input), ...unknownNumbers(answer.watch ?? "", input)];
-      if (bad.length) log("warn", `${client.name}: dropped the review of ${d.day}, it had numbers not in the input: ${bad.join(", ")}`);
-      else words = answer;
+      if (bad.length) {
+        log("warn", `${client.name}: dropped the review of ${d.day}, it had numbers not in the input: ${bad.join(", ")}`);
+        await markOutcome(db, callId, "dropped", `It had numbers not in the input: ${bad.join(", ")}`);
+      } else words = answer;
     } else if (answer) {
       log("warn", `${client.name}: dropped the review of ${d.day}, it did not match the answer format`);
+      await markOutcome(db, callId, "dropped", "It did not match the answer format");
     }
     if (!answer) continue; // try again next run
     await db.insert(changeReviews)
       .values({ clientId: client.id, day: d.day, summary: words.summary, seoRelevant: words.seo_relevant, areas: words.areas, watch: words.watch, reviewedShas: shas })
       .onConflictDoUpdate({ target: [changeReviews.clientId, changeReviews.day], set: { summary: words.summary, seoRelevant: words.seo_relevant, areas: words.areas, watch: words.watch, reviewedShas: shas, createdAt: new Date() } });
+    if (words === answer) await markOutcome(db, callId, "saved");
     reviewed++;
   }
   return reviewed;
@@ -121,7 +126,8 @@ export async function changesAll(db: Db, gh: GitHub, timeZone: string) {
 export async function claudeCheck(db: Db, setConnection: (db: Db, name: string, ok: boolean, detail: string) => Promise<void>) {
   if (!process.env.CLAUDE_CODE_OAUTH_TOKEN) return setConnection(db, "claude", false, "Set CLAUDE_CODE_OAUTH_TOKEN on the worker");
   try {
-    const r = await askClaude<{ ok: boolean }>({ systemFile: join(process.cwd(), "prompts/check.md"), schemaFile: join(process.cwd(), "schemas/check.json"), data: { say: "ok" }, timeoutMs: 120_000 });
+    const { answer: r, id } = await askLogged<{ ok: boolean }>(db, { clientId: null, task: "check" }, { systemFile: join(process.cwd(), "prompts/check.md"), schemaFile: join(process.cwd(), "schemas/check.json"), data: { say: "ok" }, timeoutMs: 120_000 });
+    await markOutcome(db, id, r.ok === true ? "saved" : "dropped", r.ok === true ? null : "Gave an odd answer to a test call");
     await setConnection(db, "claude", r.ok === true, r.ok ? "Answered a test call" : "Gave an odd answer to a test call");
     log("info", "claude test call ok");
   } catch (e) {

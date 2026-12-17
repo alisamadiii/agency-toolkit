@@ -64,6 +64,7 @@ export function Sidebar({ id, name, site, logo, status, statusClass, footer, foo
       <div className="mt-auto px-2.5 text-sm text-text-muted max-[760px]:hidden">
         {footerWarn && <p className="mb-1 text-amber">{footerWarn}</p>}
         {footer.map((l) => <span key={l} className="block">{l}</span>)}
+        <Link href={`/clients/${id}/log`} aria-current={agent === "log" ? "page" : undefined} className="press -mx-1 mt-1 inline-flex min-h-11 items-center rounded-row px-1 text-blue-text">See the log</Link>
       </div>
     </nav>
     </div>

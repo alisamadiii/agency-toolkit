@@ -15,6 +15,7 @@ import type { Business } from "./google/business";
 import { refreshProfiles } from "./profile";
 import { findLogo } from "./logo";
 import { log } from "./log";
+import { trimAiLog } from "./ai-log";
 
 export const COLLECT_AT_ONCE = 3;
 let lastChangesDay: string | null = null;
@@ -111,6 +112,7 @@ export async function morningTick(db: Db, google: Google, gh: GitHub | null, biz
   // Website changes once a day, after the numbers. claimRun's ledger is per job, so this rides on the collect day.
   if (lastChangesDay !== w.day) {
     lastChangesDay = w.day;
+    await trimAiLog(db).catch((e) => log("warn", `could not trim the AI log: ${(e as Error).message}`));
     await checkAllSites(db);
     if (gh) { await discoverRepos(db, gh); await changesAll(db, gh, s.timeZone); }
   }

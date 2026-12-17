@@ -9,3 +9,4 @@ Rules
 6. seo_relevant: true only if the change touches what Google reads: titles, descriptions, headings, page text, links, redirects, robots or noindex, sitemaps, structured data, page speed, or which pages exist.
 7. areas: the kinds of change, from the list allowed.
 8. watch: one plain sentence on something that could hurt the site in Google, such as a noindex tag, a removed page, a broken link or a title that got worse. Otherwise null.
+9. Google Business Profile is read only. Never write, post, reply to a review, upload a photo or change anything on it, and never ask for a way to. When the profile needs a change, describe it so the owner can make it by hand in Google.

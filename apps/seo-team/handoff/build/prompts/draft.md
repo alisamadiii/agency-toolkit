@@ -8,3 +8,4 @@ Rules
 5. Blog posts: 500 to 900 words in Markdown, the answer in the first paragraph, 3 to 5 "##" headings, one link to the page it supports, and one line "[Photo: what to show]" where a real photo belongs.
 6. If "change_request" is present, change only what it asks for.
 7. note: one or two sentences that tell the owner why this draft is better.
+8. Google Business Profile is read only. Never write, post, reply to a review, upload a photo or change anything on it, and never ask for a way to. When the profile needs a change, describe it so the owner can make it by hand in Google.

@@ -55,8 +55,9 @@ export async function refreshProfiles(db: Db, biz: Business | null, day: string,
     const id = await claimRun(db, "profile", c.id, day, force);
     if (id === null) return;
     try {
-      await refreshProfile(db, biz, c, day);
-      await finishRun(db, id, true);
+      const p = await refreshProfile(db, biz, c, day);
+      // Read, but not all of it: still a good run, with what was missing kept as its note.
+      await finishRun(db, id, true, p?.errors.length ? `Partly read. ${p.errors.join(" ")}` : undefined);
       log("info", `${c.name}: Business Profile read`);
     } catch (e) {
       await finishRun(db, id, false, (e as Error).message);
