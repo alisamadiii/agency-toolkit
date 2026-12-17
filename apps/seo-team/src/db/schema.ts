@@ -102,6 +102,7 @@ export const siteChecks = pgTable("site_checks", {
   sitemapOk: boolean("sitemap_ok"),
   copies: jsonb().notNull().default(sql`'[]'`), // Added: [{url, reason}] other live copies of the site Google can index
   pagesChecked: integer("pages_checked"), // Added
+  pageIssues: jsonb("page_issues").notNull().default(sql`'[]'`), // Added: [{url, issue}] titles, descriptions, headings, canonicals
 }, (t) => [index("site_checks_client_id_checked_at_idx").on(t.clientId, t.checkedAt.desc().nullsFirst())]);
 
 export const keywords = pgTable("keywords", {
@@ -219,7 +220,7 @@ export const jobs = pgTable("jobs", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [
   index("jobs_status_run_after_idx").on(t.status, t.runAfter),
-  check("jobs_kind", sql`${t.kind} in ('first_report','write_draft','change_draft','publish','discover','sync_changes')`),
+  check("jobs_kind", sql`${t.kind} in ('first_report','write_draft','change_draft','publish','discover','sync_changes','submit_sitemap')`),
   check("jobs_status", sql`${t.status} in ('waiting','running','done','failed')`),
 ]);
 
@@ -317,3 +318,16 @@ export const changeReviews = pgTable("change_reviews", {
   reviewedShas: text("reviewed_shas").array().notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [primaryKey({ columns: [t.clientId, t.day] })]);
+
+/** Added. What Search Console says about each sitemap of a client, read by the worker after every collect. */
+export const sitemaps = pgTable("sitemaps", {
+  clientId: clientRef(),
+  path: text().notNull(), // the sitemap's full address
+  lastSubmitted: timestamp("last_submitted", { withTimezone: true }),
+  lastDownloaded: timestamp("last_downloaded", { withTimezone: true }),
+  pending: boolean().notNull().default(false),
+  errors: integer().notNull().default(0),
+  warnings: integer().notNull().default(0),
+  pages: integer(), // web pages Google found in it
+  checkedAt: timestamp("checked_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [primaryKey({ columns: [t.clientId, t.path] })]);

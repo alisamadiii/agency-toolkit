@@ -29,6 +29,8 @@ services:
       dockerfile: Dockerfile
     environment:
       - ROLE=worker
+      # First deploy only: becomes the owner password if none is stored yet.
+      - INITIAL_PASSWORD=${INITIAL_PASSWORD:-}
       - DATABASE_URL=postgres://postgres:${SERVICE_PASSWORD_POSTGRES}@postgres:5432/seo_team
       - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
       - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}

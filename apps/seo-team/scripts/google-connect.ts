@@ -9,7 +9,8 @@ import { exec } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 
-const SCOPES = ["https://www.googleapis.com/auth/webmasters.readonly", "https://www.googleapis.com/auth/analytics.readonly"];
+// webmasters (not .readonly) only so the owner can resubmit a sitemap from Scout. The app never deletes or changes a property.
+const SCOPES = ["https://www.googleapis.com/auth/webmasters", "https://www.googleapis.com/auth/analytics.readonly"];
 const clientId = process.env.GOOGLE_CLIENT_ID, clientSecret = process.env.GOOGLE_CLIENT_SECRET;
 if (!clientId || !clientSecret) {
   console.error("Add GOOGLE_CLIENT_ID=... and GOOGLE_CLIENT_SECRET=... to .env.local in this folder, then run this again.");

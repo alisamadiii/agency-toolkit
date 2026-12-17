@@ -3,12 +3,16 @@
  *   pnpm worker                    run forever
  *   pnpm collect:now [--force]     collect every client once for today and stop
  */
+import { hash } from "@node-rs/argon2";
 import { db, sql } from "@/db";
+import { settings } from "@/db/schema";
 import { wallClock } from "@/lib/dates";
 import { googleFromEnv, type Google } from "./google/api";
 import { changesAll, claudeCheck } from "./changes";
 import { discoverRepos, setConnection } from "./discover";
 import { githubFromEnv } from "./github";
+import { activeClients } from "./collect";
+import { refreshSitemaps } from "./sitemaps";
 import { drainJobs } from "./jobs";
 import { log } from "./log";
 import { collectAll, loadSettings, markFirstReports, morningTick } from "./morning";
@@ -36,10 +40,26 @@ async function once() {
   await sql.end();
 }
 
+/**
+ * First deploy only: with no password stored yet, INITIAL_PASSWORD becomes the owner password (Argon2id).
+ * Once a password exists this does nothing, so the setting can stay or go. The password is never logged.
+ */
+async function initialPassword() {
+  const pw = process.env.INITIAL_PASSWORD;
+  const [row] = await db.select({ x: settings.onlyRow }).from(settings).limit(1);
+  if (row || !pw) return;
+  if (pw.length < 12) return log("error", "INITIAL_PASSWORD needs at least 12 characters; no password was set");
+  await db.insert(settings).values({ passwordHash: await hash(pw, { algorithm: 2, memoryCost: 19456, timeCost: 2, parallelism: 1 }) }).onConflictDoNothing();
+  log("info", "owner password set from INITIAL_PASSWORD");
+}
+
 async function forever() {
   log("info", "worker started");
+  await initialPassword();
   await discoverRepos(db, gh);
   void claudeCheck(db, setConnection);
+  // Sitemap status is cheap to read: refresh it at start so Scout never shows an old answer.
+  for (const c of await activeClients(db)) await refreshSitemaps(db, google, c).catch(() => {});
   let stopping = false;
   const stop = () => { stopping = true; log("info", "worker stopping"); };
   process.on("SIGTERM", stop);

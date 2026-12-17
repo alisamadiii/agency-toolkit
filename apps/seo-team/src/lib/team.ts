@@ -39,7 +39,7 @@ export function fixerChecks(c: { hiddenPages: unknown[]; brokenLinks: unknown[];
 }
 
 /** Fixer's lead, from the checks only. */
-export function fixerSentence(c: { hiddenPages: unknown[]; brokenLinks: unknown[]; phoneLoadSeconds: number | null; sitemapOk: boolean | null; copies?: { url: string }[] } | null) {
+export function fixerSentence(c: { hiddenPages: unknown[]; brokenLinks: unknown[]; phoneLoadSeconds: number | null; sitemapOk: boolean | null; copies?: { url: string }[]; pageIssues?: { url: string }[] } | null) {
   if (!c) return "Fixer checks every page in the sitemap each morning. The first check has not run yet.";
   const parts: string[] = [];
   const copies = c.copies ?? [];
@@ -49,6 +49,8 @@ export function fixerSentence(c: { hiddenPages: unknown[]; brokenLinks: unknown[
   if (b) parts.push(b === 1 ? "one link is broken" : `${b} links are broken`);
   if (c.phoneLoadSeconds !== null && c.phoneLoadSeconds > 2.5) parts.push("the home page loads slowly");
   if (c.sitemapOk === false) parts.push("the sitemap is missing");
+  const titled = new Set((c.pageIssues ?? []).map((p) => p.url)).size;
+  if (titled) parts.push(titled === 1 ? "one page has a title or heading to fix" : `${titled} pages have a title or heading to fix`);
   if (!parts.length) return "Every page Google should see is working.";
   const text = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")}, and ${parts.at(-1)}`;
   return `${text[0].toUpperCase()}${text.slice(1)}.`;

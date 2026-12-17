@@ -1,5 +1,11 @@
 /** Fixer's rules: plain checks on a page as Google would see it. Each one has a test. */
 
+/** An attribute's value, with either kind of quote, so "Bunny's" survives inside double quotes. */
+export function attr(tag: string, name: string): string | null {
+  const m = tag.match(new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i"));
+  return m ? (m[1] ?? m[2] ?? m[3]) : null;
+}
+
 /** Disallow rules that apply to Google: its own group if there is one, else the "*" group. */
 export function robotsRules(txt: string): string[] {
   const groups: { agents: string[]; disallow: string[] }[] = [];
@@ -45,7 +51,7 @@ export function hasNoindex(html: string, header: string): boolean {
 export function canonicalOf(html: string, base: URL): string | null {
   for (const tag of html.match(/<link\b[^>]*>/gi) ?? []) {
     if (!/rel\s*=\s*["']?canonical/i.test(tag)) continue;
-    const href = tag.match(/href\s*=\s*["']([^"']+)["']/i)?.[1];
+    const href = attr(tag, "href");
     if (href) try { return new URL(href, base).href; } catch { return null; }
   }
   return null;
@@ -82,4 +88,45 @@ export function isCopy(c: { status: number; finalHost: string; noindex: boolean;
   if (c.status !== 200 || c.noindex || c.finalHost === mainHost) return null;
   if (c.canonical) { try { if (new URL(c.canonical).host === mainHost) return null; } catch {} }
   return "Google can index it, and it does not point to the real site";
+}
+
+const text = (s: string) => s.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
+
+/** Title, description, heading and canonical of one page. */
+export function pageParts(html: string, url: URL) {
+  const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1];
+  let description: string | null = null;
+  for (const tag of html.match(/<meta\b[^>]*>/gi) ?? [])
+    if (/name\s*=\s*["']description["']/i.test(tag)) description = attr(tag, "content") ?? "";
+  return {
+    title: title === undefined ? null : text(title),
+    description: description === null ? null : text(description),
+    h1: (html.match(/<h1[\s>]/gi) ?? []).length,
+    canonical: canonicalOf(html, url),
+  };
+}
+
+/** What Google reads first on a page, checked the way an SEO would. Plain words for the owner. */
+export function pageIssues(p: ReturnType<typeof pageParts>, url: string): string[] {
+  const out: string[] = [];
+  if (!p.title) out.push("No page title");
+  else if (p.title.length > 65) out.push(`Title is ${p.title.length} characters, Google shows about 60`);
+  if (p.description === null || p.description === "") out.push("No description");
+  else if (p.description.length > 170) out.push(`Description is ${p.description.length} characters, Google shows about 155`);
+  if (p.h1 === 0) out.push("No main heading (h1)");
+  if (p.h1 > 1) out.push(`${p.h1} main headings (h1), there should be one`);
+  if (!p.canonical) out.push("No canonical tag");
+  else if (p.canonical.replace(/\/$/, "") !== url.replace(/\/$/, "")) out.push(`Canonical points to another page: ${p.canonical}`);
+  return out;
+}
+
+/** The same title or description on several pages makes Google guess which one to show. */
+export function duplicates(pages: { url: string; title: string | null; description: string | null }[]) {
+  const out: { url: string; issue: string }[] = [];
+  for (const key of ["title", "description"] as const) {
+    const by = new Map<string, string[]>();
+    for (const p of pages) if (p[key]) by.set(p[key]!, [...(by.get(p[key]!) ?? []), p.url]);
+    for (const [, urls] of by) if (urls.length > 1) for (const url of urls) out.push({ url, issue: `Same ${key} as ${urls.length - 1} other ${urls.length === 2 ? "page" : "pages"}` });
+  }
+  return out;
 }

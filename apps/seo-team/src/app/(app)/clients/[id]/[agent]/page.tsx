@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Emoji } from "@/components/controls";
 import { Hero, Main, Note, SectionTitle, Suggestions } from "@/components/page/Main";
 import { MetricPanel, type Tile } from "@/components/page/MetricPanel";
-import { changesFor, gaFor, getClients, gscFor, suggestionRows, teamNotice, topRows, type ClientWithStatus } from "@/lib/data";
+import { changesFor, sitemapState, gaFor, getClients, gscFor, suggestionRows, teamNotice, topRows, type ClientWithStatus } from "@/lib/data";
 import { ChangesCard, chartMarkers } from "./changes-card";
 import { shortDay } from "@/lib/dates";
 import { appearanceName, countryName, deviceName } from "@/lib/names";
@@ -17,6 +17,7 @@ import { Fixer } from "./fixer";
 import { Penny } from "./penny";
 import { ScoutReports, type Report } from "./scout-reports";
 import { WrongAddress } from "./wrong-address";
+import { SitemapButton, type SitemapView } from "./sitemap-button";
 
 const AGENTS = { sunny: "Sunny", scout: "Scout", pulse: "Pulse", atlas: "Atlas", penny: "Penny", fixer: "Fixer" } as const;
 type Agent = keyof typeof AGENTS;
@@ -112,10 +113,11 @@ async function Scout({ c, range }: { c: ClientWithStatus; range: RangeId }) {
   })));
   const days = c.days.filter((d) => d.day >= g.periods.now.start && d.day <= g.periods.now.end).reverse();
   reports.push({ label: "Days", head: "Day", rows: days.map((d) => ({ name: shortDay(d.day), clicks: d.clicks, seen: d.impressions, position: d.position })) });
-  const [rows, changes] = await Promise.all([suggestionRows({ clientId: c.id, foundBy: "scout" }), changesFor(c.id)]);
+  const [rows, changes, sm] = await Promise.all([suggestionRows({ clientId: c.id, foundBy: "scout" }), changesFor(c.id), sitemapState(c.id)]);
   return (
     <Main title="Compared with the period before" range={range}>
-      <Hero icon={<Emoji name="scout" size={84} />} title="Scout" lead={seenSentence(c.name, g.now.impressions, g.before?.impressions ?? null, range)} />
+      <Hero icon={<Emoji name="scout" size={84} />} title="Scout" lead={seenSentence(c.name, g.now.impressions, g.before?.impressions ?? null, range)}
+        aside={<SitemapButton clientId={c.id} view={sitemapView(sm)} />} />
       <WrongAddress c={c} />
       <MetricPanel tiles={[clicksTile(g, "Clicks"), seenTile(g), ctrTile(g), positionTile(g)]} labels={g.labels} cols={4} changes={chartMarkers(changes, range, g.lastDay)} />
       <ScoutReports reports={reports} />
@@ -174,3 +176,18 @@ function pagePath(url: string) {
   try { const u = new URL(url); return decodeURI(u.pathname + u.search); } catch { return url; }
 }
 
+
+/** "Google read it Dec 16 · 27 pages", or what went wrong, in plain words. */
+function sitemapView(sm: Awaited<ReturnType<typeof sitemapState>>): SitemapView {
+  const busy = sm.job?.status === "waiting" || sm.job?.status === "running";
+  // A failed Resubmit is news for an hour; after that, show what Google says about the sitemap.
+  if (sm.job?.status === "failed" && Date.now() - sm.job.createdAt.getTime() < 3_600_000) return { busy, line: `! ${sm.job.error ?? "Google did not take it"}`, tone: "amber" };
+  const errors = sm.list.reduce((t, m) => t + m.errors, 0);
+  const pages = sm.list.reduce((t, m) => t + (m.pages ?? 0), 0);
+  const read = sm.list.map((m) => m.lastDownloaded).filter((d): d is Date => !!d).sort((a, b) => b.getTime() - a.getTime())[0];
+  const sent = sm.job?.status === "done" && Date.now() - sm.job.createdAt.getTime() < 86_400_000;
+  if (!sm.list.length) return { busy, line: sent ? "✓ Sent to Google" : "No sitemap in Search Console yet", tone: sent ? "green" : "muted" };
+  if (errors) return { busy, line: `! Google found ${errors} ${errors === 1 ? "error" : "errors"} in the sitemap`, tone: "amber" };
+  const when = read ? new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(read) : null;
+  return { busy, line: `${sent ? "✓ Sent to Google. " : ""}${when ? `Google read it ${when}` : "Google has not read it yet"}${pages ? ` · ${pages} pages` : ""}`, tone: sent ? "green" : "muted" };
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { blockedBy, canonicalOf, hasNoindex, internalLinks, isCopy, robotsRules, sitemapLocs } from "./fixer";
+import { blockedBy, canonicalOf, duplicates, hasNoindex, internalLinks, isCopy, pageIssues, pageParts, robotsRules, sitemapLocs } from "./fixer";
 
 describe("robots.txt", () => {
   const txt = "User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /cart\n\nUser-agent: GPTBot\nDisallow: /secret";
@@ -44,5 +44,29 @@ describe("copies of the site", () => {
     expect(isCopy({ status: 200, finalHost: "shop.x.com", noindex: true, canonical: null }, "www.x.com")).toBeNull();
     expect(isCopy({ status: 200, finalHost: "shop.x.com", noindex: false, canonical: "https://www.x.com/" }, "www.x.com")).toBeNull();
     expect(isCopy({ status: 404, finalHost: "shop.x.com", noindex: false, canonical: null }, "www.x.com")).toBeNull();
+  });
+});
+
+describe("titles and headings", () => {
+  const url = "https://www.x.com/menu";
+  it("reads the parts of a page", () => {
+    const p = pageParts('<title>Menu | X</title><meta content="Our menu" name="description"><link rel="canonical" href="/menu"><h1>Menu</h1>', new URL(url));
+    expect(p).toEqual({ title: "Menu | X", description: "Our menu", h1: 1, canonical: url });
+    expect(pageIssues(p, url)).toEqual([]);
+  });
+  it("names what is missing or wrong", () => {
+    const p = pageParts("<title></title><h1>a</h1><h1>b</h1>", new URL(url));
+    expect(pageIssues(p, url)).toEqual(["No page title", "No description", "2 main headings (h1), there should be one", "No canonical tag"]);
+    expect(pageIssues({ title: "x".repeat(70), description: "d", h1: 1, canonical: "https://www.x.com/" }, url)).toEqual([
+      "Title is 70 characters, Google shows about 60", "Canonical points to another page: https://www.x.com/",
+    ]);
+  });
+  it("keeps an apostrophe inside a double-quoted description", () => {
+    expect(pageParts(`<meta name="description" content="Bunny's Donut Shop, Bowden Rd">`, new URL(url)).description).toBe("Bunny's Donut Shop, Bowden Rd");
+  });
+  it("finds titles used twice", () => {
+    expect(duplicates([{ url: "/a", title: "T", description: "1" }, { url: "/b", title: "T", description: "2" }])).toEqual([
+      { url: "/a", issue: "Same title as 1 other page" }, { url: "/b", issue: "Same title as 1 other page" },
+    ]);
   });
 });

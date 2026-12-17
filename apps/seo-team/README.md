@@ -17,6 +17,13 @@ Two containers from one image, plus Postgres:
 
 The worker starts collecting 90 minutes before the report time (Settings, default 7:00 AM New York), 3 clients at a time. One line in `runs` per client and day means a restart never repeats finished work, and one client's failure never stops the others.
 
+## Google access
+
+`pnpm google:connect` asks for Search Console (`webmasters`) and Analytics read-only (`analytics.readonly`).
+The Search Console scope is the full one, not `.readonly`, only so Scout's **Resubmit sitemap** button can send a
+sitemap to Google (the handoff spec had read-only; the owner chose this). The app never adds, removes or changes a
+property, a user or a setting. Everything else it does with Google is reading.
+
 ## Website changes
 
 Link a client to its GitHub repo on Sunny. Every morning the worker reads new commits on the default branch (read-only token), and each change day shows as a numbered marker under the charts on Sunny, Scout and Pulse. Claude reads the day's code changes (as data, with no tools) and says in plain words what a visitor or Google would notice. Whether it helped is never Claude's call: it compares the same number of days before and after (14, else 7) and says Better, Worse, About the same, or Too early.

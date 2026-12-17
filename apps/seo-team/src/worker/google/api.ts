@@ -1,5 +1,6 @@
 /**
- * The only place that talks to Google. Read-only scopes: webmasters.readonly and analytics.readonly.
+ * The only place that talks to Google. Scopes: webmasters (read, plus sitemap submission, at the owner's request)
+ * and analytics.readonly. Nothing here deletes or changes a property.
  * Errors carry Google's message and the HTTP status, never a token.
  */
 export type GscRow = { keys: string[]; clicks: number; impressions: number; position: number };
@@ -11,7 +12,11 @@ export interface Google {
   gscQuery(site: string, body: { startDate: string; endDate: string; dimensions: string[]; rowLimit?: number }): Promise<GscRow[]>;
   gaReport(property: string, body: object): Promise<GaReport>;
   gaHasKeyEvents(property: string): Promise<boolean>;
+  listSitemaps(site: string): Promise<SitemapInfo[]>;
+  submitSitemap(site: string, feed: string): Promise<void>;
 }
+
+export type SitemapInfo = { path: string; lastSubmitted: string | null; lastDownloaded: string | null; pending: boolean; errors: number; warnings: number; pages: number | null };
 
 export class GoogleError extends Error {
   constructor(message: string, readonly status: number) { super(message); }
@@ -96,6 +101,22 @@ class GoogleApi implements Google {
 
   gaReport(property: string, body: object) {
     return this.call<GaReport>(`https://analyticsdata.googleapis.com/v1beta/${property}:runReport`, { method: "POST", body });
+  }
+
+  async listSitemaps(site: string) {
+    const r = await this.call<{ sitemap?: { path: string; lastSubmitted?: string; lastDownloaded?: string; isPending?: boolean; errors?: string; warnings?: string; contents?: { type: string; submitted?: string }[] }[] }>(
+      `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(site)}/sitemaps`,
+    );
+    return (r.sitemap ?? []).map((m) => ({
+      path: m.path, lastSubmitted: m.lastSubmitted ?? null, lastDownloaded: m.lastDownloaded ?? null, pending: !!m.isPending,
+      errors: Number(m.errors ?? 0), warnings: Number(m.warnings ?? 0),
+      pages: m.contents?.find((c) => c.type === "web")?.submitted ? Number(m.contents.find((c) => c.type === "web")!.submitted) : null,
+    }));
+  }
+
+  /** Needs the full webmasters scope. A read-only login gets 403 "insufficient permissions". */
+  async submitSitemap(site: string, feed: string) {
+    await this.call(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(site)}/sitemaps/${encodeURIComponent(feed)}`, { method: "PUT" });
   }
 
   async gaHasKeyEvents(property: string) {

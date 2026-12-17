@@ -7,6 +7,7 @@ import { domainOf } from "@/lib/sites";
 import { activeClients, collectClient } from "./collect";
 import { changesAll } from "./changes";
 import { checkAllSites } from "./fixer";
+import { refreshSitemaps } from "./sitemaps";
 import { discoverRepos, discoverSites } from "./discover";
 import type { GitHub } from "./github";
 import type { Google } from "./google/api";
@@ -75,6 +76,7 @@ export async function collectAll(db: Db, google: Google, day: string, force = fa
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         const r = await collectClient(db, google, client, today);
+        await refreshSitemaps(db, google, client).catch((e) => log("warn", `${client.name}: no sitemap status: ${(e as Error).message}`));
         if (!client.logoPath) await refreshLogo(db, client);
         await finishRun(db, id, true);
         log("info", `${client.name}: collected (Google data to ${r.lastDay ?? "none"}, ${r.gscDays} search days, ${r.gaDays} visitor days)`);

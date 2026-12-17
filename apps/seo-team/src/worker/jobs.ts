@@ -6,12 +6,14 @@ import { collectClient } from "./collect";
 import { reviewChanges, syncChanges } from "./changes";
 import { discoverRepos, discoverSites } from "./discover";
 import { checkSite } from "./fixer";
+import { refreshSitemaps, submitSitemaps } from "./sitemaps";
 import type { GitHub } from "./github";
 import type { Google } from "./google/api";
 import { log } from "./log";
 import { loadSettings, refreshLogo } from "./morning";
 
 type Job = typeof jobs.$inferSelect;
+class NoRetry extends Error {}
 
 /**
  * Takes the oldest waiting job this worker can do. Drafts and publishing come in milestone 4; until then those jobs wait.
@@ -20,12 +22,28 @@ type Job = typeof jobs.$inferSelect;
 async function claimJob(db: Db): Promise<Job | null> {
   const rows = await db.execute<Job>(sql`
     update jobs set status = 'running', tries = tries + 1
-    where id = (select id from jobs where status = 'waiting' and run_after <= now() and kind in ('discover','first_report','sync_changes') order by id for update skip locked limit 1)
+    where id = (select id from jobs where status = 'waiting' and run_after <= now() and kind in ('discover','first_report','sync_changes','submit_sitemap') order by id for update skip locked limit 1)
     returning id, kind, payload, status, tries, run_after as "runAfter", error, created_at as "createdAt"`);
   return rows[0] ?? null;
 }
 
 async function run(db: Db, google: Google, gh: GitHub | null, job: Job) {
+  if (job.kind === "submit_sitemap") {
+    const { clientId } = job.payload as { clientId: string };
+    const [client] = await db.select().from(clients).where(eq(clients.id, clientId));
+    if (!client) return;
+    try {
+      const feeds = await submitSitemaps(db, google, client);
+      log("info", `${client.name}: sent ${feeds.join(", ")} to Google`);
+    } catch (e) {
+      // A read-only Google login cannot submit. Say so plainly, and do not try again.
+      const m = (e as Error).message;
+      await refreshSitemaps(db, google, client).catch(() => {});
+      if (/insufficient|permission|403/i.test(m)) throw new NoRetry("Google needs write access for this. Run pnpm google:connect again, then put the new token on the worker");
+      throw e;
+    }
+    return;
+  }
   if (job.kind === "sync_changes") {
     const { clientId } = job.payload as { clientId: string };
     const [client] = await db.select().from(clients).where(eq(clients.id, clientId));
@@ -52,6 +70,7 @@ async function run(db: Db, google: Google, gh: GitHub | null, job: Job) {
     // The numbers are real as soon as they are read, so the client leaves "Setting up" now, not tomorrow morning.
     await db.update(clients).set({ firstReportAt: new Date() }).where(and(eq(clients.id, client.id), isNull(clients.firstReportAt)));
     log("info", `${client.name}: first read done (Google data to ${r.lastDay ?? "none"})`);
+    await refreshSitemaps(db, google, client).catch(() => {});
     await checkSite(db, client).catch((e) => log("warn", `${client.name}: Fixer could not check the site: ${(e as Error).message}`));
     return;
   }
@@ -66,7 +85,7 @@ export async function drainJobs(db: Db, google: Google, gh: GitHub | null) {
       await db.update(jobs).set({ status: "done", error: null }).where(eq(jobs.id, job.id));
     } catch (e) {
       const message = (e as Error).message.slice(0, 500);
-      const again = job.tries < 3;
+      const again = job.tries < 3 && !(e instanceof NoRetry);
       await db.update(jobs).set({ status: again ? "waiting" : "failed", error: message, runAfter: sql`now() + interval '5 minutes'` }).where(eq(jobs.id, job.id));
       log("error", `job ${job.id} (${job.kind}) failed: ${message}`);
     }

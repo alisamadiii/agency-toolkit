@@ -1,0 +1,1 @@
+ALTER TABLE "site_checks" ADD COLUMN "page_issues" jsonb DEFAULT '[]' NOT NULL;

@@ -2,7 +2,7 @@ import "server-only";
 import { and, asc, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import { cache } from "react";
 import { db } from "@/db";
-import { blogIdeas, changeReviews, clients, commits, connections, drafts, githubRepos, jobs, gaDaily, gaSources, gaTotals, googleSites, gscDaily, gscRows, keywords, rankPoints, rankRivals, runs, settings, siteChecks, suggestions } from "@/db/schema";
+import { blogIdeas, changeReviews, clients, commits, connections, drafts, githubRepos, jobs, gaDaily, gaSources, gaTotals, googleSites, gscDaily, gscRows, keywords, rankPoints, rankRivals, runs, settings, siteChecks, sitemaps, suggestions } from "@/db/schema";
 import type { SuggestionRow } from "@/components/page/SuggestionList";
 import { byLine, bySuggestionOrder } from "./team";
 import { changeDays } from "./changes";
@@ -187,7 +187,7 @@ export async function draftList() {
 
 export async function latestCheck(clientId: string) {
   const [c] = await db.select().from(siteChecks).where(eq(siteChecks.clientId, clientId)).orderBy(desc(siteChecks.checkedAt)).limit(1);
-  return c ? { ...c, hiddenPages: c.hiddenPages as { url: string; reason: string }[], brokenLinks: c.brokenLinks as { from: string; to: string; status: number }[], copies: c.copies as { url: string; reason: string }[] } : null;
+  return c ? { ...c, hiddenPages: c.hiddenPages as { url: string; reason: string }[], brokenLinks: c.brokenLinks as { from: string; to: string; status: number }[], copies: c.copies as { url: string; reason: string }[], pageIssues: c.pageIssues as { url: string; issue: string }[] } : null;
 }
 
 /** This week's blog idea: the lowest place still open or being written. */
@@ -261,4 +261,14 @@ export async function changesJobBusy(clientId: string) {
   const [j] = await db.select({ id: jobs.id }).from(jobs)
     .where(and(eq(jobs.kind, "sync_changes"), sql`${jobs.status} in ('waiting','running')`, sql`${jobs.payload}->>'clientId' = ${clientId}`)).limit(1);
   return !!j;
+}
+
+/** What Google says about the client's sitemaps, and the last time the owner pressed Resubmit. */
+export async function sitemapState(clientId: string) {
+  const [list, [job]] = await Promise.all([
+    db.select().from(sitemaps).where(eq(sitemaps.clientId, clientId)).orderBy(asc(sitemaps.path)),
+    db.select({ status: jobs.status, error: jobs.error, createdAt: jobs.createdAt }).from(jobs)
+      .where(and(eq(jobs.kind, "submit_sitemap"), sql`${jobs.payload}->>'clientId' = ${clientId}`)).orderBy(desc(jobs.id)).limit(1),
+  ]);
+  return { list, job: job ?? null };
 }

@@ -1,7 +1,7 @@
 import { and, eq, gt, sql } from "drizzle-orm";
 import type { Db } from "@/db";
 import { clients, gscRows, siteChecks } from "@/db/schema";
-import { blockedBy, canonicalOf, COPY_SUBDOMAINS, hasNoindex, internalLinks, isCopy, robotsRules, sitemapLocs } from "@/lib/fixer";
+import { blockedBy, canonicalOf, COPY_SUBDOMAINS, duplicates, hasNoindex, internalLinks, isCopy, pageIssues, pageParts, robotsRules, sitemapLocs } from "@/lib/fixer";
 import { domainOf } from "@/lib/sites";
 import { eachLimited } from "./morning";
 import { log } from "./log";
@@ -51,6 +51,7 @@ export async function checkSite(db: Db, client: Client) {
   const pages = [...new Set([...inSitemap, ...withClicks].map(clean).filter((u): u is string => !!u))].slice(0, MAX_PAGES);
   const hidden: { url: string; reason: string }[] = [];
   const links = new Map<string, string>(); // link -> first page it was found on
+  const parts = new Map<string, ReturnType<typeof pageParts>>(); // final address -> what Google reads first
   await eachLimited(pages, 2, async (url) => {
     const path = new URL(url).pathname + new URL(url).search;
     const blocked = blockedBy(path, rules);
@@ -60,6 +61,14 @@ export async function checkSite(db: Db, client: Client) {
     if (r.status >= 400) { hidden.push({ url, reason: `broken (${r.status})` }); return; }
     const html = isHtml(r.type) ? r.body.toString("utf8") : "";
     if (hasNoindex(html, r.robots)) { hidden.push({ url, reason: "noindex" }); return; }
+    // An old address that redirects is checked once, at the page it lands on.
+    if (html) {
+      const part = pageParts(html, r.url);
+      // "/menu?menu=x" that names "/menu" as its canonical is the same page, so it is checked as "/menu".
+      const noQuery = r.url.origin + r.url.pathname;
+      const key = r.url.search && part.canonical === noQuery ? noQuery : r.url.href;
+      if (!parts.has(key)) parts.set(key, part);
+    }
     for (const l of internalLinks(html, r.url)) if (!links.has(l)) links.set(l, url);
   });
 
@@ -86,7 +95,11 @@ export async function checkSite(db: Db, client: Client) {
     } catch { /* no such address: nothing to do */ }
   }
 
-  const row = { clientId: client.id, hiddenPages: hidden, brokenLinks: broken, phoneLoadSeconds: null, sitemapOk, copies, pagesChecked: pages.length };
+  const pageIssueList = [
+    ...[...parts].flatMap(([url, p]) => pageIssues(p, url).map((issue) => ({ url, issue }))),
+    ...duplicates([...parts].map(([url, p]) => ({ url, title: p.title, description: p.description }))),
+  ];
+  const row = { clientId: client.id, hiddenPages: hidden, brokenLinks: broken, phoneLoadSeconds: null, sitemapOk, copies, pageIssues: pageIssueList, pagesChecked: pages.length };
   await db.insert(siteChecks).values(row);
   return row;
 }
@@ -97,7 +110,7 @@ export async function checkAllSites(db: Db) {
   await eachLimited(list, 3, async (c) => {
     try {
       const r = await checkSite(db, c);
-      if (r) log("info", `${c.name}: Fixer checked ${r.pagesChecked} pages: ${r.hiddenPages.length} hidden, ${r.brokenLinks.length} broken links, ${r.copies.length} copies`);
+      if (r) log("info", `${c.name}: Fixer checked ${r.pagesChecked} pages: ${r.hiddenPages.length} hidden, ${r.brokenLinks.length} broken links, ${r.copies.length} copies, ${r.pageIssues.length} title or heading issues`);
     } catch (e) {
       log("error", `${c.name}: Fixer could not check the site: ${(e as Error).message}`);
     }

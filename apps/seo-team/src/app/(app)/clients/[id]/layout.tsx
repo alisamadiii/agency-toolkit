@@ -17,7 +17,7 @@ export default async function ClientLayout({ children, params }: { children: Rea
   return (
     <>
       <Suspense>
-        <Sidebar id={c.id} name={c.name} status={STATUS[c.status].label} statusClass={STATUS[c.status].className} footer={footer} footerWarn={warn} />
+        <Sidebar id={c.id} name={c.name} site={c.homeUrl ?? `https://${c.website}/`} logo={c.logoPath} status={STATUS[c.status].label} statusClass={STATUS[c.status].className} footer={footer} footerWarn={warn} />
       </Suspense>
       {children}
     </>

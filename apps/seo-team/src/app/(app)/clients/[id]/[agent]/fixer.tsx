@@ -1,5 +1,5 @@
 import { Emoji } from "@/components/controls";
-import { Hero, Main, Suggestions } from "@/components/page/Main";
+import { Hero, Main, SectionTitle, Suggestions } from "@/components/page/Main";
 import { getSettings, latestCheck, suggestionRows, type ClientWithStatus } from "@/lib/data";
 import { longToday } from "@/lib/dates";
 import { fixerChecks, fixerSentence } from "@/lib/team";
@@ -44,7 +44,24 @@ export async function Fixer({ c }: { c: ClientWithStatus }) {
           ))}
         </section>
       )}
-      {check && <p className="-mt-3 mx-1 text-sm text-text-muted">Checked {check.pagesChecked ?? 0} pages from the sitemap and Search Console. Phone speed is not checked yet.</p>}
+      {check && check.pageIssues.length > 0 && (
+        <section>
+          <SectionTitle small>Titles and headings</SectionTitle>
+          <div className="rounded-card bg-card px-5 py-1">
+            {check.pageIssues.map((p, i) => (
+              <p key={p.url + p.issue + i} className="border-line py-3.5 [overflow-wrap:anywhere] [&+&]:border-t">
+                <span className="text-amber">! {p.issue}:</span> <span className="text-text-soft">{p.url.replace(/^https?:\/\/[^/]+/, "") || "/"}</span>
+              </p>
+            ))}
+          </div>
+        </section>
+      )}
+      {check && (
+        <p className="-mt-3 mx-1 text-sm text-text-muted">
+          Checked {check.pagesChecked ?? 0} pages from the sitemap and Search Console: status, noindex, links, titles, descriptions, headings and canonicals.
+          {check.pageIssues.length === 0 && " ✓ Every title, description and heading is in order."} Phone speed is not checked yet.
+        </p>
+      )}
       <div className="flex flex-wrap items-start gap-x-6 gap-y-7"><Suggestions rows={rows} /></div>
     </Main>
   );

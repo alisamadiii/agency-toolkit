@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { Emoji } from "@/components/controls";
+import { ClientLogo, Emoji } from "@/components/controls";
 import { keepInView } from "./Rail";
 
 const TEAM = [
@@ -15,7 +15,7 @@ const TEAM = [
 ] as const;
 
 /** The 248 wide team bar. Only shows when a client is open. */
-export function Sidebar({ id, name, status, statusClass, footer, footerWarn }: { id: string; name: string; status: string; statusClass: string; footer: string[]; footerWarn?: string }) {
+export function Sidebar({ id, name, site, logo, status, statusClass, footer, footerWarn }: { id: string; name: string; site: string; logo: string | null; status: string; statusClass: string; footer: string[]; footerWarn?: string }) {
   const path = usePathname();
   const nav = useRef<HTMLDivElement>(null);
   // On a phone the bar scrolls sideways: keep the open item in view.
@@ -25,9 +25,17 @@ export function Sidebar({ id, name, status, statusClass, footer, footerWarn }: {
   return (
     <div className="flex-[0_0_248px] bg-sidebar max-[760px]:max-w-full max-[760px]:min-w-0 max-[760px]:flex-[1_1_100%]">
     <nav aria-label={`${name}: the team`} className="flex flex-col gap-3.5 px-3 pt-6 pb-5 max-[760px]:gap-2.5 max-[760px]:px-4 max-[760px]:py-3.5 min-[761px]:sticky min-[761px]:top-0 min-[761px]:h-dvh">
-      <div className="px-2.5 max-[760px]:hidden">
-        <div className="line-clamp-2 text-xl leading-tight font-bold tracking-[-0.015em]">{name}</div>
-        <div className={`mt-0.5 text-[0.9375rem] ${statusClass}`}>{status}</div>
+      <div className="max-[760px]:hidden">
+        <a href={site} target="_blank" rel="noreferrer" title={`Open ${site} in a new tab`}
+          className="press flex min-h-14 items-center gap-2.5 rounded-row border border-field-line px-2.5 py-2">
+          <ClientLogo src={logo} size={32} />
+          <span className="min-w-0 flex-1 leading-tight">
+            <span className="block truncate font-semibold">{name}</span>
+            <span className="block truncate text-sm text-text-muted">{site.replace(/^https?:\/\//, "").replace(/\/$/, "")}</span>
+          </span>
+          <svg viewBox="0 0 24 24" aria-hidden className="size-4 flex-none fill-none stroke-text-muted stroke-2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M9 7h8v8" /></svg>
+        </a>
+        <div className={`mt-2 px-2.5 text-[0.9375rem] ${statusClass}`}>{status}</div>
       </div>
       <div ref={nav} className="flex flex-col gap-0.5 max-[760px]:no-scrollbar max-[760px]:flex-row max-[760px]:overflow-x-auto">
         {TEAM.map(([key, who, what]) => {

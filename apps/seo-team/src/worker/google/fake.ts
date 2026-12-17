@@ -66,5 +66,7 @@ export function fakeGoogle(sites: FakeSite[], lastDay: string): Google {
       return { rows };
     },
     async gaHasKeyEvents(property) { return !!byGa.get(property)?.ga?.keyEvents; },
+    async listSitemaps() { return []; },
+    async submitSitemap() {},
   };
 }
