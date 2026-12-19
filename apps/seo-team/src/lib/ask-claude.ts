@@ -3,7 +3,8 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-type Ask = { systemFile: string; schemaFile: string; data: unknown; model?: string; timeoutMs?: number; bin?: string };
+/** `web`: the one exception to "no tools", for the Business tab's competitor check only (BUILD_SPEC 7c). Off unless the owner turns it on. */
+type Ask = { systemFile: string; schemaFile: string; data: unknown; model?: string; timeoutMs?: number; bin?: string; web?: boolean };
 
 /**
  * One unattended Claude run: data in through stdin, checked JSON out.
@@ -11,7 +12,7 @@ type Ask = { systemFile: string; schemaFile: string; data: unknown; model?: stri
  * - An empty folder and no tools: nothing to read, run or change.
  * - A clean environment: Claude never sees the Google, database or Discord secrets.
  */
-export async function askClaude<T>({ systemFile, schemaFile, data, model, timeoutMs = 300_000, bin = "claude" }: Ask): Promise<T> {
+export async function askClaude<T>({ systemFile, schemaFile, data, model, timeoutMs = 300_000, bin = "claude", web = false }: Ask): Promise<T> {
   const token = process.env.CLAUDE_CODE_OAUTH_TOKEN;
   if (!token) throw new Error("CLAUDE_CODE_OAUTH_TOKEN is missing");
   const cwd = await mkdtemp(join(tmpdir(), "claude-"));
@@ -21,7 +22,7 @@ export async function askClaude<T>({ systemFile, schemaFile, data, model, timeou
       "--system-prompt-file", systemFile,
       "--output-format", "json",
       "--json-schema", JSON.stringify(JSON.parse(await readFile(schemaFile, "utf8"))),
-      "--tools", "",
+      "--tools", web ? "WebSearch,WebFetch" : "",
       "--strict-mcp-config",
       "--setting-sources", "user",
       "--permission-prompts", "none",

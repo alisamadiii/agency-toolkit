@@ -52,8 +52,8 @@ export function verdict(i: Impact): Verdict {
   if (i.status === "pending") return { text: i.readyOn ? `Too early to tell. Ready ${shortDay(i.readyOn)}` : "Not enough days before this change to compare", className: "text-text-muted" };
   const d = i.after - i.before;
   const big = Math.abs(d) >= 5 && (i.before === 0 || Math.abs(d) / i.before >= 0.1);
-  if (big && d > 0) return { text: "↑ Better", className: "text-green" };
-  if (big && d < 0) return { text: "↓ Worse", className: "text-red" };
+  if (big && d > 0) return { text: "↑ Better", className: "text-good" };
+  if (big && d < 0) return { text: "↓ Worse", className: "text-bad" };
   return { text: "About the same", className: "text-text-soft" };
 }
 

@@ -19,14 +19,17 @@ export function useCopy() {
 }
 
 
-/** A step's circle: ring when yours, dashed when it checks itself or waits, green tick when done. */
-export function Circle({ state }: { state: StepView["state"] }) {
+/**
+ * A step's box (design spec 7b): 18, radius 6. Yours: solid muted border. Checks itself: dashed. Waiting for Google:
+ * dashed and faded. Done: filled green with a check in the card color. `size` 22 for the dashboard grid.
+ */
+export function Circle({ state, size = 18 }: { state: StepView["state"]; size?: number }) {
   const done = state === "done";
   return (
-    <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden>
-      <circle cx="13" cy="13" r="11.5" fill={done ? "#30d158" : "transparent"} stroke={done ? "#30d158" : "#8e8e93"} strokeWidth="2" strokeDasharray={done || state === "open" ? undefined : "3.5 3.72"} />
-      <path d="M8 13.4l3.4 3.4 6.8-7.2" stroke={done ? "#1c1c1e" : "transparent"} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
+    <span aria-hidden className={`grid flex-none place-items-center rounded-checkbox border-[1.5px] ${done ? "border-good bg-good text-card"
+      : state === "open" ? "border-text-muted" : state === "auto" ? "border-dashed border-text-muted" : "border-dashed border-text-muted opacity-45"}`}
+      style={{ width: size, height: size }}>
+      {done && <svg viewBox="0 0 24 24" width={size - 6} height={size - 6} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>}
+    </span>
   );
 }
-

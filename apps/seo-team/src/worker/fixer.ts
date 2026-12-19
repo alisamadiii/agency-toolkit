@@ -6,6 +6,8 @@ import { domainOf } from "@/lib/sites";
 import { eachLimited } from "./morning";
 import type { LocalFound } from "@/lib/local-seo";
 import { log } from "./log";
+import { writeLog } from "./log-entry";
+import { describeSiteCheck } from "@/lib/log-rows";
 import { phoneSeconds } from "./pagespeed";
 import { fetchOnDomain } from "./safe-fetch";
 
@@ -110,6 +112,7 @@ export async function checkSite(db: Db, client: Client) {
   local.phoneSeconds = await phoneSeconds(main.href).catch((e) => { log("warn", `${client.name}: no phone speed: ${(e as Error).message}`); return null; });
   const row = { clientId: client.id, hiddenPages: hidden, brokenLinks: broken, phoneLoadSeconds: local.phoneSeconds, local, sitemapOk, copies, pageIssues: pageIssueList, pagesChecked: pages.length };
   await db.insert(siteChecks).values(row);
+  await writeLog(db, client.id, describeSiteCheck(row));
   return row;
 }
 

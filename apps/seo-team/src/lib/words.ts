@@ -33,13 +33,13 @@ export function positionMove(now: number | null, before: number | null | undefin
   return now < before ? { text: `Better than ${b}`, tone: "up" } : { text: `Worse than ${b}`, tone: "down" };
 }
 
-export const toneClass: Record<Tone, string> = { up: "text-green", down: "text-red", same: "text-text-soft", none: "text-text-muted" };
+export const toneClass: Record<Tone, string> = { up: "text-good", down: "text-bad", same: "text-text-soft", none: "text-text-muted" };
 
-export const STATUS: Record<Status, { label: string; className: string }> = {
-  needs_you: { label: "Needs you", className: "text-red" },
-  quick_win: { label: "Quick win", className: "text-amber" },
-  all_good: { label: "All good", className: "text-green" },
-  setting_up: { label: "Setting up", className: "text-text-muted" },
+export const STATUS: Record<Status, { label: string; className: string; tone: "bad" | "warn" | "good" | "muted" }> = {
+  needs_you: { label: "Needs you", className: "text-bad", tone: "bad" },
+  quick_win: { label: "Quick win", className: "text-warn", tone: "warn" },
+  all_good: { label: "All good", className: "text-good", tone: "good" },
+  setting_up: { label: "Setting up", className: "text-text-muted", tone: "muted" },
 };
 
 /** "this week" for sentences about the chosen range. */

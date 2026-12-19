@@ -6,20 +6,22 @@ Specs: `handoff/build/BUILD_SPEC.md` (how it works) and `handoff/design/DESIGN_S
 
 ## Never
 - Never publish, merge or change a client website without the owner's click in Drafts.
-- Never let Claude write to a Google Business Profile. Every prompt in `prompts/` and `handoff/build/prompts/` says so, and a test checks it. Claude has no tools; profile changes are for the owner to make by hand.
-- Never call Claude without `askLogged` (`src/worker/ai-log.ts`): every call is logged with its input, answer and outcome, and shows on the client's Log page.
 - Never give Claude tools, secrets or a project folder. Use `askClaude` as it is. Never add `--bare`: it ignores the plan token.
 - Never show a number that is not from Google, DataForSEO or our own check. No estimates, no invented trends, no sample data in production.
+- Never let Claude write to a Google Business Profile. Every prompt in `prompts/` and `handoff/build/prompts/` says so, and a test checks it. Claude has no tools; profile changes are for the owner to make by hand.
+- Never call Claude without `askLogged` (`src/worker/ai-log.ts`): every call is logged with its input, answer and outcome.
 - Never change a Google Business Profile. Google has no read-only permission for it, so our code must send GET requests only (`src/worker/google/business.ts`).
 - Never let one client's failure stop the others.
 - Never print or log a token, cookie or webhook address.
 
 ## Design
-- Use the tokens in `theme.css`. No new colors, sizes or shadows.
-- Emoji are for the team and the app only. Clients show their own logo or just their name. No initials, no placeholder tile.
-- This is not a chat. Agents have pages with data.
-- Reuse `LineChart`, `RankGrid`, `Select`, `Switch`, `Segmented`, `ClientLogo`, `Emoji` and `lib/listings.ts`. Do not rebuild them, swap in a chart library, or "simplify" them.
-- Every animation has a reduced-motion version. Nothing bounces.
+- Use the tokens in `theme.css`. No new colors, sizes or shadows. Light and dark must both work: never hard-code a color.
+- A calm, dense work tool, like Linear: 14px text, hairline borders, 16px line icons from `Icon`. No emoji anywhere.
+- Clients show their own logo or just their name. No initials, no placeholder tile.
+- Coral is rare: the primary button, the open tab line, the chart, the ring. Text on coral is dark ink, never white.
+- This is not a chat. The team is tabs on each client, with data.
+- Reuse `LineChart`, `RankGrid`, `Select`, `Switch`, `Segmented`, `ClientLogo`, `Icon`, `lib/listings.ts` and `lib/month.ts`. Do not rebuild them, swap in a chart library, or "simplify" them.
+- Every animation has a reduced-motion version. Nothing bounces, nothing scales on press.
 - Color never carries meaning alone: keep the word or sign beside it (✓ ! ✕ ↑ ↓).
 - Plain words in the interface: "Seen", not "Impressions". Copy the words from the design spec.
 

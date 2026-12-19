@@ -2,6 +2,7 @@
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
+import { logYou } from "@/lib/log-you";
 import { clientDetails, clients, connections, listings, localSteps } from "@/db/schema";
 import { getSettings } from "@/lib/data";
 import { wallClock } from "@/lib/dates";
@@ -39,6 +40,7 @@ export async function toggleStep(clientId: string, stepId: string) {
   const { row, forMonth } = await stepRow(clientId, stepId);
   await db.insert(localSteps).values({ clientId, stepId, forMonth, done: !row?.done, note: row?.note ?? null })
     .onConflictDoUpdate({ target: [localSteps.clientId, localSteps.stepId, localSteps.forMonth], set: { done: !row?.done, updatedAt: new Date() } });
+  await logYou(clientId, row?.done ? "unticked" : "ticked", step.title);
   done(clientId);
 }
 

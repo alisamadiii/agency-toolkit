@@ -1,7 +1,8 @@
 "use client";
 import { useOptimistic, useState, useTransition } from "react";
 import { approveSuggestion, skipSuggestion, undoSuggestion } from "@/app/actions/suggestions";
-import { Emoji } from "@/components/controls";
+import { Icon } from "@/components/Icon";
+import { Pill } from "@/components/ui";
 import { PRIORITY } from "@/lib/team";
 
 export type SuggestionRow = {
@@ -17,7 +18,7 @@ export type SuggestionRow = {
 };
 
 /**
- * Suggestion rows. One blue button per page: Approve on the first open row; the rest are grey.
+ * Suggestion rows (design spec 4). One coral button per view: Approve on the first open row; the rest are outlined.
  * After Approve: "✓ Preparing a draft" with Undo. After Not now: "Skipped" with Undo.
  */
 export function SuggestionList({ rows, show = Infinity, notice }: { rows: SuggestionRow[]; show?: number; notice?: string }) {
@@ -28,42 +29,43 @@ export function SuggestionList({ rows, show = Infinity, notice }: { rows: Sugges
   const firstOpen = list.find((r) => r.status === "open")?.id;
   const shown = all ? list : list.slice(0, show);
   return (
-    <>
-      <div className="rounded-card bg-card px-5">
-        {list.length === 0 && <p className="py-[22px] text-green">✓ All clear. Nothing to approve here.</p>}
-        {notice && <p className="border-b border-line py-4 text-amber">{notice}</p>}
-        {shown.map((s, i) => (
-          <article key={s.id} className={`flex flex-wrap items-center gap-x-6 gap-y-3.5 py-5 ${i ? "border-t border-line" : ""}`}>
+    <div>
+      {notice && <p className="border-b border-line px-4 py-3 text-[13px] text-warn">! {notice}</p>}
+      {list.length === 0 && <p className="px-4 py-4 text-[13px] text-good">✓ All clear. Nothing to approve here.</p>}
+      {shown.map((s, i) => {
+        const p = PRIORITY[s.priority];
+        return (
+          <article key={s.id} className={`flex flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3.5 ${i ? "border-t border-line" : ""}`}>
             <div className="min-w-0 flex-[1_1_280px]">
-              <div className={`text-[0.9375rem] ${PRIORITY[s.priority]?.className ?? "text-text-muted"}`}>{PRIORITY[s.priority]?.label ?? s.priority}</div>
-              <h3 className="mt-0.5 mb-1 text-lg leading-[1.3] font-semibold tracking-[-0.01em] break-words">{s.title}</h3>
-              <p className="break-words text-text-soft">{s.why}</p>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-muted">
+                <Pill tone={p?.tone ?? "muted"}>{p?.label ?? s.priority}</Pill>
+                <span className="inline-flex items-center gap-1.5"><Icon name={s.agent} size={14} />{s.by}</span>
+              </div>
+              <h3 className="mt-2 text-sm font-semibold break-words">{s.title}</h3>
+              <p className="mt-0.5 text-[13px] break-words text-text-soft">{s.why}</p>
               {s.after && (
-                <p className="mt-2 break-words text-text-muted">Now: {s.before ?? "nothing"}<br /><span className="text-text">New: {s.after}</span></p>
+                <p className="mt-1.5 text-[13px] break-words text-text-muted">Now: <span className="text-text-soft">{s.before ?? "nothing"}</span> → New: <span className="text-text">{s.after}</span></p>
               )}
-              <div className="mt-2.5 flex items-center gap-2 text-sm text-text-muted"><Emoji name={s.agent} size={28} />{s.by}</div>
             </div>
             {s.status === "open" ? (
               <div className="flex gap-2 max-[760px]:w-full max-[760px]:[&>button]:flex-1">
-                <button type="button" onClick={() => act(s.id, "skipped", skipSuggestion)} className="press min-h-11 rounded-[22px] bg-button-quiet px-[18px] font-medium">Not now</button>
-                <button type="button" onClick={() => act(s.id, "approved", approveSuggestion)}
-                  className={`press min-h-11 rounded-[22px] px-5 font-semibold text-white ${s.id === firstOpen ? "bg-blue-button" : "bg-button-second"}`}>Approve</button>
+                <button type="button" onClick={() => act(s.id, "skipped", skipSuggestion)} className="btn btn-quiet">Not now</button>
+                <button type="button" onClick={() => act(s.id, "approved", approveSuggestion)} className={`btn ${s.id === firstOpen ? "btn-primary" : "btn-secondary"}`}>Approve</button>
               </div>
             ) : (
-              <div className="flex items-center gap-3">
-                <span role="status" className={s.status === "approved" ? "text-green" : "text-text-muted"}>{s.status === "approved" ? "✓ Preparing a draft" : "Skipped"}</span>
-                <button type="button" onClick={() => act(s.id, "open", undoSuggestion)} className="press min-h-11 rounded-[22px] bg-button-quiet px-4 font-medium">Undo</button>
+              <div className="flex items-center gap-2">
+                <span role="status" className={`text-[13px] ${s.status === "approved" ? "text-good" : "text-text-muted"}`}>{s.status === "approved" ? "✓ Preparing a draft" : "Skipped"}</span>
+                <button type="button" onClick={() => act(s.id, "open", undoSuggestion)} className="btn btn-quiet">Undo</button>
               </div>
             )}
           </article>
-        ))}
-      </div>
+        );
+      })}
       {list.length > show && (
-        <button type="button" onClick={() => setAll(!all)} aria-expanded={all} className="press mt-3 min-h-11 rounded-[22px] bg-selected px-5 font-medium">
-          {all ? "Show fewer" : `Show ${list.length - show} more`}
-        </button>
+        <div className="border-t border-line px-4 py-2.5">
+          <button type="button" onClick={() => setAll(!all)} aria-expanded={all} className="link">{all ? "Show fewer" : `Show ${list.length - show} more`}</button>
+        </div>
       )}
-      <p className="mx-1 mt-2.5 text-sm text-text-muted">Approving only prepares a draft. Nothing goes live until you publish it.</p>
-    </>
+    </div>
   );
 }

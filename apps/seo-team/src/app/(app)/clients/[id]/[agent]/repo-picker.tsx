@@ -13,15 +13,15 @@ export function RepoPicker({ clientId, repos }: { clientId: string; repos: { ful
   return (
     <div className="flex flex-wrap items-end gap-2.5">
       <label className="min-w-0 flex-[1_1_280px]">
-        <span className="mb-1.5 block text-[0.9375rem] text-text-soft">Repo</span>
+        <span className="mb-1 block text-xs font-medium text-text-soft">Repo</span>
         <Select value={pick} onChange={(e) => setPick(e.target.value)}>
           <option value="">Choose a repo</option>
           {repos.map((r) => <option key={r.fullName} value={r.fullName}>{r.fullName}{r.match ? " (matches the website)" : ""}</option>)}
         </Select>
       </label>
       <button type="button" disabled={!pick || pending} onClick={() => start(async () => setMessage((await linkRepo(clientId, pick)).message))}
-        className="press min-h-[46px] rounded-[23px] bg-button-second px-5 font-semibold text-white disabled:opacity-60">Link</button>
-      {message && <p role="status" className="w-full text-amber">{message}</p>}
+        className="btn btn-secondary">Link</button>
+      {message && <p role="status" className="w-full text-warn">{message}</p>}
     </div>
   );
 }
@@ -29,7 +29,7 @@ export function RepoPicker({ clientId, repos }: { clientId: string; repos: { ful
 export function UnlinkRepo({ clientId }: { clientId: string }) {
   const [pending, start] = useTransition();
   return (
-    <button type="button" disabled={pending} onClick={() => start(() => unlinkRepo(clientId))} className="press min-h-11 rounded-[22px] bg-button-quiet px-4 font-medium text-text">Unlink</button>
+    <button type="button" disabled={pending} onClick={() => start(() => unlinkRepo(clientId))} className="btn btn-quiet">Unlink</button>
   );
 }
 
@@ -40,7 +40,7 @@ export function LookAgain() {
   return (
     <div className="mt-3 flex items-center gap-3">
       <button type="button" disabled={pending} onClick={() => start(async () => { await lookForSites(); setAsked(true); })}
-        className="press min-h-11 rounded-[22px] bg-button-second px-5 font-semibold text-white">Look again</button>
+        className="btn btn-secondary">Look again</button>
       {asked && <span role="status" className="text-text-muted">Looking. This updates by itself.<AutoRefresh /></span>}
     </div>
   );

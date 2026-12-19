@@ -23,9 +23,9 @@ handoff/CHECKLIST.md and tell me which items pass, with proof.
 |---|---|
 | `CLAUDE.md` | Rules the builder must always follow |
 | `design/DESIGN_SPEC.md` | Every screen: layout, states, motion, words |
-| `design/screens/` | 31 pictures of every page, desktop and phone |
-| `design/emoji/` | The 10 team and app emoji as SVG |
-| `design/tokens.json`, `theme.css` | Colors, sizes and motion, ready for Tailwind v4 |
+| `design/screens/` | 36 pictures of every page: desktop, phone and dark |
+| `design/icons/` | The 18 line icons as SVG (the same paths are in `reference/components/Icon.tsx`) |
+| `design/tokens.json`, `theme.css` | Light and dark colors, sizes and motion, ready for Tailwind v4 |
 | `design/sample-data.json` | The made-up data from the design, for development |
 | `design/prototype/` | The prototype's source, for exact values |
 | `build/BUILD_SPEC.md` | How it works: Google, Claude, jobs, security, milestones |
@@ -58,5 +58,5 @@ Put every secret in Coolify. Never in the repo, and never in a chat.
 
 ## What was and was not tested
 
-- Tested: everything in `reference/` (type check and 18 tests), the database script, and the three answer formats.
+- Tested: everything in `reference/` (type check and 22 tests), the database script, and the three answer formats.
 - Not tested, because it needs your accounts: real calls to Google, DataForSEO, Client Hub and the Claude CLI. Check each API's current documentation when you build that part. Fix the calls, but do not change the design numbers or the safety rules.

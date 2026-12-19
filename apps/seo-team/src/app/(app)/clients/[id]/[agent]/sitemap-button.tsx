@@ -9,19 +9,19 @@ export type SitemapView = {
   tone: "muted" | "green" | "amber";
 };
 
-const TONE = { muted: "text-text-muted", green: "text-green", amber: "text-amber" } as const;
+const TONE = { muted: "text-text-muted", green: "text-good", amber: "text-warn" } as const;
 
-/** Scout's header button. Grey: the one blue button on a page belongs to the first suggestion. */
+/** On Scout's summary. Outlined: the one coral button on a page belongs to the first suggestion. */
 export function SitemapButton({ clientId, view }: { clientId: string; view: SitemapView }) {
   const [pending, start] = useTransition();
   const busy = pending || view.busy;
   return (
-    <div className="flex max-w-[300px] flex-col items-end gap-1.5 text-right max-[760px]:items-start max-[760px]:text-left">
+    <div className="flex max-w-[260px] flex-none flex-col items-end gap-1 text-right max-[760px]:max-w-none max-[760px]:basis-full max-[760px]:items-start max-[760px]:pl-10 max-[760px]:text-left">
       <button type="button" disabled={busy} onClick={() => start(() => resubmitSitemap(clientId))}
-        className="press flex min-h-11 items-center gap-2 rounded-[22px] bg-selected px-5 font-medium disabled:opacity-70">
+        className="btn btn-secondary">
         {busy ? "Sending to Google…" : "Resubmit sitemap"}
       </button>
-      {view.line && <span role="status" className={`text-sm ${TONE[view.tone]}`}>{view.line}</span>}
+      {view.line && <span role="status" className={`text-xs ${TONE[view.tone]}`}>{view.line}</span>}
       {view.busy && <AutoRefresh />}
     </div>
   );

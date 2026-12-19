@@ -33,8 +33,8 @@ describe("Fixer", () => {
 
 describe("Atlas", () => {
   it("calls under 0.3 no change, and a lower spot better", () => {
-    expect(spotMove(7.9, 3.8)).toEqual({ text: "↓ 4.1 worse", className: "text-red" });
-    expect(spotMove(4.4, 5.0)).toEqual({ text: "↑ 0.6 better", className: "text-green" });
+    expect(spotMove(7.9, 3.8)).toEqual({ text: "↓ 4.1 worse", className: "text-bad" });
+    expect(spotMove(4.4, 5.0)).toEqual({ text: "↑ 0.6 better", className: "text-good" });
     expect(spotMove(2.7, 2.8).text).toBe("No change");
   });
   it("builds the lead in code", () => {

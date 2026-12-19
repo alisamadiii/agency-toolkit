@@ -5,6 +5,7 @@ import { clientDetails, connections, listings, localSteps, profileState, runs, s
 import { getSettings, type Client } from "./data";
 import { wallClock } from "./dates";
 import type { Details, Says } from "./listings";
+import { daysLeft } from "./month";
 import { checklist, detailsFromProfile, isMonthly, monthOf, stepById, type ListingRow, type LocalFound, type ProfileSnapshot } from "./local-seo";
 
 export type Activity = { face: "fixer" | "atlas" | "local" | null; text: string; at: Date };
@@ -58,12 +59,11 @@ export async function localFor(c: Client) {
 export async function monthlyFor(list: Client[]) {
   const s = await getSettings();
   const today = wallClock(new Date(), s.timeZone).day;
-  const [y, m, d] = today.split("-").map(Number) as [number, number, number];
-  const daysLeft = new Date(Date.UTC(y, m, 0)).getUTCDate() - d + 1; // today counts
+  const left = daysLeft(new Date(), s.timeZone);
   const rows = await Promise.all(list.map(async (c) => {
     const l = await localFor(c);
     const g = l.groups.find((x) => x.id === "month")!;
     return { id: c.id, name: c.name, logo: c.logoPath, steps: g.steps, done: g.done, of: g.steps.length };
   }));
-  return { month: today.slice(0, 7), daysLeft, rows };
+  return { month: today.slice(0, 7), daysLeft: left, rows };
 }

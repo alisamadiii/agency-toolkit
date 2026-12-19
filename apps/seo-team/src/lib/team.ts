@@ -3,10 +3,10 @@ import { averageRank, countTones, rankLabel } from "./rank-grid";
 export type Agent = "scout" | "pulse" | "atlas" | "fixer" | "penny";
 export const AGENT_NAME: Record<Agent, string> = { scout: "Scout", pulse: "Pulse", atlas: "Atlas", fixer: "Fixer", penny: "Penny" };
 
-export const PRIORITY: Record<string, { label: string; className: string; order: number }> = {
-  fix_now: { label: "Fix now", className: "text-red", order: 0 },
-  quick_win: { label: "Quick win", className: "text-amber", order: 1 },
-  when_you_have_time: { label: "When you have time", className: "text-text-muted", order: 2 },
+export const PRIORITY: Record<string, { label: string; className: string; tone: "bad" | "warn" | "muted"; order: number }> = {
+  fix_now: { label: "Fix now", className: "text-bad", tone: "bad", order: 0 },
+  quick_win: { label: "Quick win", className: "text-warn", tone: "warn", order: 1 },
+  when_you_have_time: { label: "When you have time", className: "text-text-muted", tone: "muted", order: 2 },
 };
 
 /** "Found by Scout, written by Penny", with "Riverside Auto. " in front on pages for all clients. */
@@ -27,14 +27,14 @@ export function fixerChecks(c: { hiddenPages: unknown[]; brokenLinks: unknown[];
   const none: Check = { value: "Not checked yet", className: "text-text-muted" };
   if (!c) return { hidden: none, broken: none, speed: none, sitemap: none };
   const count = (n: number, one: string, many: string): Check =>
-    n === 0 ? { value: "✓ None", className: "text-green" } : { value: `✕ ${n} ${n === 1 ? one : many}`, className: "text-red" };
+    n === 0 ? { value: "✓ None", className: "text-good" } : { value: `✕ ${n} ${n === 1 ? one : many}`, className: "text-bad" };
   const s = c.phoneLoadSeconds;
   return {
     hidden: count(c.hiddenPages.length, "page", "pages"),
     broken: count(c.brokenLinks.length, "link", "links"),
     // Google calls a largest paint of 2.5 seconds or less good.
-    speed: s === null ? none : s <= 2.5 ? { value: `✓ ${s.toFixed(1)} sec`, className: "text-green" } : { value: `! ${s.toFixed(1)} sec`, className: "text-amber" },
-    sitemap: c.sitemapOk === null ? none : c.sitemapOk ? { value: "✓ Working", className: "text-green" } : { value: "✕ Not found", className: "text-red" },
+    speed: s === null ? none : s <= 2.5 ? { value: `✓ ${s.toFixed(1)} sec`, className: "text-good" } : { value: `! ${s.toFixed(1)} sec`, className: "text-warn" },
+    sitemap: c.sitemapOk === null ? none : c.sitemapOk ? { value: "✓ Working", className: "text-good" } : { value: "✕ Not found", className: "text-bad" },
   };
 }
 
@@ -61,7 +61,7 @@ export function spotMove(now: number, before: number | null): { text: string; cl
   if (before === null) return { text: "First check", className: "text-text-muted" };
   const d = +(now - before).toFixed(1);
   if (Math.abs(d) < 0.3) return { text: "No change", className: "text-text-muted" };
-  return d < 0 ? { text: `↑ ${Math.abs(d).toFixed(1)} better`, className: "text-green" } : { text: `↓ ${d.toFixed(1)} worse`, className: "text-red" };
+  return d < 0 ? { text: `↑ ${Math.abs(d).toFixed(1)} better`, className: "text-good" } : { text: `↓ ${d.toFixed(1)} worse`, className: "text-bad" };
 }
 
 /** Atlas's lead: "Riverside Auto is in the top 3 on Google Maps at 2 of 25 spots for "brake repair near me"." */

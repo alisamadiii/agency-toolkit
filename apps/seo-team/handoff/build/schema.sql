@@ -160,7 +160,7 @@ create table profile_state (                 -- Google Business Profile, read ev
 
 create table jobs (                          -- the web app asks, the worker does
   id bigint generated always as identity primary key,
-  kind text not null check (kind in ('first_report','write_draft','change_draft','publish','hub_push')),
+  kind text not null check (kind in ('first_report','write_draft','change_draft','publish','hub_push','business_draft')),
   payload jsonb not null,
   status text not null default 'waiting' check (status in ('waiting','running','done','failed')),
   tries smallint not null default 0, run_after timestamptz not null default now(), error text,
@@ -177,6 +177,38 @@ create table runs (                          -- one line per client and job, so 
   started_at timestamptz not null default now(), ended_at timestamptz,
   unique nulls not distinct (job, client_id, for_day)
 );
+
+-- The Log tab. Each row is written in plain words by reference/lib/log-words.ts when the work finishes.
+create table log_entries (
+  id bigint generated always as identity primary key,
+  client_id uuid not null references clients on delete cascade,
+  at timestamptz not null default now(),
+  kind text not null check (kind in ('ok','warn','note','you')),
+  agent text check (agent in ('sunny','scout','pulse','atlas','penny','fixer')),
+  title text not null, sub text,
+  details jsonb not null default '{}',       -- summary, tags, check, steps, steps_head, link, files, took_ms: already plain words
+  raw jsonb,                                 -- only for "Copy raw data". Never rendered
+  run_id bigint references runs on delete set null
+);
+create index on log_entries (client_id, at desc);
+
+-- The Business tab. Same shapes as the Client Hub export (build/business-info-export.md, section 2).
+create table business_answers (
+  client_id uuid primary key references clients on delete cascade,
+  answers jsonb not null default '{}',        -- Record<key, string[]>; positional lists keep inner blanks
+  updated_at timestamptz not null default now()
+);
+create table ad_groups (                       -- step 6 keyword groups, one per planned campaign
+  id uuid primary key default gen_random_uuid(),
+  client_id uuid not null references clients on delete cascade,
+  name text not null check (length(name) between 1 and 200),
+  niche text not null default '' check (length(niche) <= 500),
+  keywords jsonb not null default '[]',        -- [{text, avgMonthlySearches, maxCpc}], numbers from Atlas or null
+  ad_text jsonb not null default '{"headlines":[],"descriptions":[],"callouts":[]}',
+  position smallint not null default 0,
+  created_at timestamptz not null default now()
+);
+create index on ad_groups (client_id, position);
 
 create table settings (
   only_row boolean primary key default true check (only_row),

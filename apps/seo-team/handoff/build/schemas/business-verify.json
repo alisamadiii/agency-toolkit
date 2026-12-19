@@ -1,0 +1,83 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "who": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "verdict": {
+            "enum": [
+              "validated",
+              "partly",
+              "not"
+            ]
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "examples": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "brand": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "link": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                },
+                "mention": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "where": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "score": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10
+                }
+              },
+              "required": [
+                "brand",
+                "link",
+                "mention",
+                "where",
+                "score"
+              ]
+            }
+          }
+        },
+        "required": [
+          "who",
+          "verdict",
+          "summary",
+          "examples"
+        ]
+      }
+    }
+  },
+  "required": [
+    "results"
+  ]
+}

@@ -12,6 +12,9 @@ import type { Google } from "./google/api";
 import type { Business } from "./google/business";
 import { discoverProfiles, refreshProfile, refreshProfiles } from "./profile";
 import { log } from "./log";
+import { DraftFailed, runBusinessDraft, type BusinessPayload } from "./business";
+import { writeLog } from "./log-entry";
+import { describeJob } from "@/lib/log-rows";
 import { collectAll, loadSettings, markFirstReports, refreshLogo } from "./morning";
 
 type Job = typeof jobs.$inferSelect;
@@ -24,12 +27,18 @@ class NoRetry extends Error {}
 async function claimJob(db: Db): Promise<Job | null> {
   const rows = await db.execute<Job>(sql`
     update jobs set status = 'running', tries = tries + 1
-    where id = (select id from jobs where status = 'waiting' and run_after <= now() and kind in ('discover','first_report','sync_changes','submit_sitemap','profile','run_now') order by id for update skip locked limit 1)
+    where id = (select id from jobs where status = 'waiting' and run_after <= now() and kind in ('discover','first_report','sync_changes','submit_sitemap','profile','run_now','business_draft') order by id for update skip locked limit 1)
     returning id, kind, payload, status, tries, run_after as "runAfter", error, created_at as "createdAt"`);
   return rows[0] ?? null;
 }
 
 async function run(db: Db, google: Google, gh: GitHub | null, biz: Business | null, job: Job) {
+  if (job.kind === "business_draft") {
+    // A Business tab button. A bad answer is not tried again: the owner presses the button again if they want.
+    try { await runBusinessDraft(db, job.id, job.payload as BusinessPayload); }
+    catch (e) { throw e instanceof DraftFailed ? new NoRetry(e.message) : e; }
+    return;
+  }
   if (job.kind === "run_now") {
     // The owner's "Run now": the whole morning run, at once, even if it already ran today.
     const s = await loadSettings(db);
@@ -109,10 +118,12 @@ export async function drainJobs(db: Db, google: Google, gh: GitHub | null, biz: 
     try {
       await run(db, google, gh, biz, job);
       await db.update(jobs).set({ status: "done", error: null }).where(eq(jobs.id, job.id));
+      await writeLog(db, (job.payload as { clientId?: string }).clientId, describeJob(job.kind, "done", null));
     } catch (e) {
       const message = (e as Error).message.slice(0, 500);
       const again = job.tries < 3 && !(e instanceof NoRetry);
       await db.update(jobs).set({ status: again ? "waiting" : "failed", error: message, runAfter: sql`now() + interval '5 minutes'` }).where(eq(jobs.id, job.id));
+      if (!again) await writeLog(db, (job.payload as { clientId?: string }).clientId, describeJob(job.kind, "failed", message));
       log("error", `job ${job.id} (${job.kind}) failed: ${message}`);
     }
   }

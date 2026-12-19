@@ -2,6 +2,8 @@ import { eq, lt, sql } from "drizzle-orm";
 import type { Db } from "@/db";
 import { aiCalls } from "@/db/schema";
 import { askClaude } from "@/lib/ask-claude";
+import { describeAiCall } from "@/lib/log-rows";
+import { writeLog } from "./log-entry";
 
 export const MAX_INPUT = 100_000; // characters of input kept in the log
 const KEEP_DAYS = 90;
@@ -30,14 +32,17 @@ export async function askLogged<T>(db: Db, where: Where, args: AskArgs, ask: typ
     return { answer, id: r!.id };
   } catch (e) {
     const m = (e as Error).message;
-    await db.insert(aiCalls).values({ ...row, ms: Date.now() - started.getTime(), outcome: /usage limit|rate limit|quota/i.test(m) ? "usage_limit" : "failed", reason: m.slice(0, 500) });
+    const failed = { ...row, ms: Date.now() - started.getTime(), outcome: /usage limit|rate limit|quota/i.test(m) ? "usage_limit" : "failed", reason: m.slice(0, 500), output: null };
+    await db.insert(aiCalls).values(failed);
+    await writeLog(db, where.clientId, describeAiCall(failed));
     throw e;
   }
 }
 
 /** What the app did with an answer: saved it, or dropped it and why. */
 export async function markOutcome(db: Db, id: number, outcome: Outcome, reason: string | null = null) {
-  await db.update(aiCalls).set({ outcome, reason: reason?.slice(0, 500) ?? null }).where(eq(aiCalls.id, id));
+  const [a] = await db.update(aiCalls).set({ outcome, reason: reason?.slice(0, 500) ?? null }).where(eq(aiCalls.id, id)).returning();
+  if (a) await writeLog(db, a.clientId, describeAiCall(a));
 }
 
 /** The log keeps 90 days. */

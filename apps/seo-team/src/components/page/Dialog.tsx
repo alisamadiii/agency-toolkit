@@ -26,7 +26,7 @@ export function Dialog({ label, onClose, className, children, start }: { label: 
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
   };
   return createPortal(
-    <div className="fixed inset-0 z-20 bg-black/60" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="fixed inset-0 z-20 bg-black/45" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={box} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} onKeyDown={keys} className={`animate-rise outline-none ${className}`}>
         {children}
       </div>

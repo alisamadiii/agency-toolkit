@@ -1,9 +1,7 @@
 import { and, sql } from "drizzle-orm";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Emoji } from "@/components/controls";
 import { AutoRefresh } from "@/components/page/AutoRefresh";
-import { Hero, Main } from "@/components/page/Main";
+import { Summary } from "@/components/ui";
 import { db } from "@/db";
 import { githubRepos, googleSites, jobs } from "@/db/schema";
 import { getClients } from "@/lib/data";
@@ -23,16 +21,15 @@ export default async function ClientSettings({ params }: { params: Promise<{ id:
   ]);
   const all = sites as GoogleSite[];
   return (
-    <Main title={c.name}>
-      <Hero icon={<Emoji name="settings" size={84} />} title="Settings" lead={`Everything the team reads for ${c.name}. Change a property and the team reads the new numbers right away.`}
-        aside={<Link href={`/clients/${c.id}/log`} className="press flex min-h-11 items-center rounded-[22px] bg-selected px-5 font-medium">See the log</Link>} />
-      {busy && <p role="status" className="-mt-3 text-text-soft">The team is reading the new numbers. This page updates by itself.<AutoRefresh /></p>}
+    <>
+      <Summary icon="settings" who="Settings" what={c.name}>{`Everything the team reads for ${c.name}. Change a property and the team reads the new numbers right away.`}</Summary>
+      {busy && <p role="status" className="-mt-2 px-1 text-[13px] text-text-soft">The team is reading the new numbers. This page updates by itself.<AutoRefresh /></p>}
       <ClientForm
         client={{ id: c.id, name: c.name, website: c.website, gsc: c.gscProperty ?? "", ga: c.gaProperty ?? "", repo: c.repo ?? "", address: c.address ?? "", gbp: c.gbpLocation ?? "" }}
         sites={all.map(({ kind, id, name, url, account, detail }) => ({ kind, id, name, url, account, detail }))}
         repos={rankRepos(repos, c.website)}
         initialGroups={{ gsc: propertyOptions("gsc", c.website, all), ga: propertyOptions("ga", c.website, all), gbp: propertyOptions("gbp", c.website, all) }}
       />
-    </Main>
+    </>
   );
 }

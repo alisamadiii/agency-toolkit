@@ -71,6 +71,20 @@
       "when": 1797545684221,
       "tag": "0009_ai_calls",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797690494620,
+      "tag": "0010_log_entries",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797691398948,
+      "tag": "0011_business",
+      "breakpoints": true
     }
   ]
 }

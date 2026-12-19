@@ -7,14 +7,14 @@ import { propertyOptions, type GoogleSite, type PropertyGroups } from "@/lib/sit
 
 type Client = { id: string; name: string; website: string; gsc: string; ga: string; repo: string; address: string; gbp: string };
 
-const field = "min-h-[46px] w-full rounded-field border border-field-line bg-well px-3.5";
+const field = "field h-8 w-full px-2.5";
 
 function Row({ label, sub, htmlFor, children }: { label: string; sub: string; htmlFor?: string; children: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] items-center gap-x-6 gap-y-2 border-line py-4 max-[760px]:grid-cols-1 [&+&]:border-t">
+    <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] items-center gap-x-6 gap-y-2 border-line px-4 py-3 max-[760px]:grid-cols-1 [&+&]:border-t">
       <div className="min-w-0">
-        <label htmlFor={htmlFor} className="font-semibold">{label}</label>
-        <div className="text-[0.9375rem] text-text-muted">{sub}</div>
+        <label htmlFor={htmlFor} className="text-[13.5px] font-medium">{label}</label>
+        <div className="text-xs text-text-muted">{sub}</div>
       </div>
       <div className="min-w-0">{children}</div>
     </div>
@@ -34,7 +34,7 @@ export function ClientForm({ client, sites, repos, initialGroups }: { client: Cl
     <>
       <form action={action}>
         <input type="hidden" name="clientId" value={client.id} />
-        <section className="rounded-card bg-card px-5 py-1">
+        <section className="card">
           <Row label="Name" sub="How the client shows across the app" htmlFor="c-name">
             <input id="c-name" name="name" value={v.name} onChange={(e) => set({ name: e.target.value })} className={field} required maxLength={120} />
           </Row>
@@ -60,28 +60,28 @@ export function ClientForm({ client, sites, repos, initialGroups }: { client: Cl
             <input id="c-addr" name="address" value={v.address} onChange={(e) => set({ address: e.target.value })} className={field} placeholder="1200 Main Street, Jacksonville, FL" autoComplete="street-address" />
           </Row>
         </section>
-        {warn.map((w) => <p key={w} className="mx-1 mt-2.5 text-[0.9375rem] text-amber">{w}</p>)}
-        <p className="mx-1 mt-2.5 text-sm text-text-muted">A new Search Console or Analytics property replaces the old numbers with the new property&apos;s, history included. A new repo replaces the change history.</p>
+        {warn.map((w) => <p key={w} className="mx-1 mt-2.5 text-[13px] text-warn">{w}</p>)}
+        <p className="mx-1 mt-2.5 text-xs text-text-muted">A new Search Console or Analytics property replaces the old numbers with the new property&apos;s, history included. A new repo replaces the change history.</p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <button type="submit" disabled={pending} className="press min-h-[46px] rounded-[23px] bg-blue-button px-6 font-semibold text-white">{pending ? "Saving…" : "Save"}</button>
-          {state.error && <span role="alert" className="text-amber">! {state.error}</span>}
-          {state.saved && <span role="status" className="text-green">{state.saved}</span>}
+          <button type="submit" disabled={pending} className="btn btn-primary">{pending ? "Saving…" : "Save"}</button>
+          {state.error && <span role="alert" className="text-[13px] text-warn">! {state.error}</span>}
+          {state.saved && <span role="status" className="text-[13px] text-good">{state.saved}</span>}
         </div>
       </form>
 
-      <section className="rounded-card bg-card p-5">
+      <section className="card mt-5 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0 flex-[1_1_280px]">
-            <div className="font-semibold">Remove client</div>
-            <div className="text-[0.9375rem] text-text-muted">Hides it from every page and stops the morning checks. Its data stays; adding the website again brings it back.</div>
+            <div className="text-[13.5px] font-medium">Remove client</div>
+            <div className="text-xs text-text-muted">Hides it from every page and stops the morning checks. Its data stays; adding the website again brings it back.</div>
           </div>
           {confirm ? (
             <div className="flex gap-2">
-              <button type="button" onClick={() => setConfirm(false)} className="press min-h-11 rounded-[22px] bg-button-quiet px-4 font-medium">Keep it</button>
-              <button type="button" onClick={() => removeClient(client.id)} className="press min-h-11 rounded-[22px] bg-button-second px-4 font-semibold text-red">Yes, remove {client.name}</button>
+              <button type="button" onClick={() => setConfirm(false)} className="btn btn-quiet">Keep it</button>
+              <button type="button" onClick={() => removeClient(client.id)} className="btn btn-secondary text-bad">Yes, remove {client.name}</button>
             </div>
           ) : (
-            <button type="button" onClick={() => setConfirm(true)} className="press min-h-11 rounded-[22px] bg-button-quiet px-5 font-medium">Remove…</button>
+            <button type="button" onClick={() => setConfirm(true)} className="btn btn-secondary">Remove…</button>
           )}
         </div>
       </section>

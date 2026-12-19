@@ -16,6 +16,7 @@ import { refreshProfiles } from "./profile";
 import { findLogo } from "./logo";
 import { log } from "./log";
 import { trimAiLog } from "./ai-log";
+import { logRun, trimLog } from "./log-entry";
 
 export const COLLECT_AT_ONCE = 3;
 let lastChangesDay: string | null = null;
@@ -39,8 +40,11 @@ export async function claimRun(db: Db, job: "collect" | "profile", clientId: str
   return rows[0]?.id ?? null;
 }
 
-export const finishRun = (db: Db, id: number, ok: boolean, error?: string) =>
-  db.update(runs).set({ ok, error: error?.slice(0, 500) ?? null, endedAt: new Date() }).where(eq(runs.id, id));
+/** Records how a run ended, and writes its row on the client's Log tab. */
+export async function finishRun(db: Db, id: number, ok: boolean, error?: string) {
+  await db.update(runs).set({ ok, error: error?.slice(0, 500) ?? null, endedAt: new Date() }).where(eq(runs.id, id));
+  await logRun(db, id);
+}
 
 /** Runs `work` for every item, at most `limit` at a time. One failure never stops the others. */
 export async function eachLimited<T>(items: T[], limit: number, work: (item: T) => Promise<void>) {
@@ -113,6 +117,7 @@ export async function morningTick(db: Db, google: Google, gh: GitHub | null, biz
   if (lastChangesDay !== w.day) {
     lastChangesDay = w.day;
     await trimAiLog(db).catch((e) => log("warn", `could not trim the AI log: ${(e as Error).message}`));
+    await trimLog(db).catch((e) => log("warn", `could not trim the Log tab: ${(e as Error).message}`));
     await checkAllSites(db);
     if (gh) { await discoverRepos(db, gh); await changesAll(db, gh, s.timeZone); }
   }

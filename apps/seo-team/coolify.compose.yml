@@ -42,6 +42,8 @@ services:
       - GITHUB_OWNER=${GITHUB_OWNER:-}
       # From `claude setup-token`. Never set ANTHROPIC_API_KEY.
       - CLAUDE_CODE_OAUTH_TOKEN=${CLAUDE_CODE_OAUTH_TOKEN:-}
+      # Where the daily report goes. Never print it.
+      - DISCORD_WEBHOOK_URL=${DISCORD_WEBHOOK_URL:-}
     depends_on:
       postgres:
         condition: service_healthy

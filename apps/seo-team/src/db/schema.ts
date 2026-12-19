@@ -225,7 +225,7 @@ export const jobs = pgTable("jobs", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [
   index("jobs_status_run_after_idx").on(t.status, t.runAfter),
-  check("jobs_kind", sql`${t.kind} in ('first_report','write_draft','change_draft','publish','discover','sync_changes','submit_sitemap','hub_push','profile','run_now')`),
+  check("jobs_kind", sql`${t.kind} in ('first_report','write_draft','change_draft','publish','discover','sync_changes','submit_sitemap','hub_push','profile','run_now','business_draft')`),
   check("jobs_status", sql`${t.status} in ('waiting','running','done','failed')`),
 ]);
 
@@ -256,6 +256,8 @@ export const settings = pgTable("settings", {
   weeklyBlogs: boolean("weekly_blogs").notNull().default(true),
   passwordHash: text("password_hash").notNull(),
   ownerName: text("owner_name").notNull().default("Ali"), // Added: "Good morning, Ali"
+  // Added. The Business tab's competitor check is the one Claude run with web search. Off until the owner turns it on.
+  businessWebCheck: boolean("business_web_check").notNull().default(false),
 }, (t) => [
   check("settings_only_row", sql`${t.onlyRow}`),
   check("settings_local_weekday", sql`${t.localWeekday} between 1 and 7`),
@@ -411,4 +413,48 @@ export const aiCalls = pgTable("ai_calls", {
 }, (t) => [
   index("ai_calls_client_id_started_at_idx").on(t.clientId, t.startedAt.desc()),
   check("ai_calls_outcome", sql`${t.outcome} in ('pending','saved','dropped','failed','usage_limit')`),
+]);
+
+/**
+ * The Log tab. Each row is already in plain words (lib/log-rows.ts) when the work finishes. `raw` is only for
+ * "Copy raw data" and is never rendered. Kept for 90 days.
+ */
+export const logEntries = pgTable("log_entries", {
+  id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+  clientId: uuid("client_id").notNull().references(() => clients.id, { onDelete: "cascade" }),
+  at: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  kind: text().notNull(), // ok, warn, note, you
+  agent: text(), // sunny, scout, pulse, atlas, penny, fixer
+  title: text().notNull(),
+  sub: text(),
+  details: jsonb().notNull().default({}), // summary, tags, check, steps, steps_head, link, files, took_ms: already plain words
+  raw: jsonb(),
+  runId: bigint("run_id", { mode: "number" }).references(() => runs.id, { onDelete: "set null" }),
+}, (t) => [
+  index("log_entries_client_id_at_idx").on(t.clientId, t.at.desc()),
+  check("log_entries_kind", sql`${t.kind} in ('ok','warn','note','you')`),
+  check("log_entries_agent", sql`${t.agent} in ('sunny','scout','pulse','atlas','penny','fixer')`),
+]);
+
+/** The Business tab. Same shapes as the Client Hub export (handoff/build/business-info-export.md, section 2). */
+export const businessAnswers = pgTable("business_answers", {
+  clientId: uuid("client_id").primaryKey().references(() => clients.id, { onDelete: "cascade" }),
+  answers: jsonb().$type<Record<string, string[]>>().notNull().default({}), // positional lists keep inner blanks
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Step 6 keyword groups, one per planned campaign. Numbers come from Atlas or stay null; nobody types them. */
+export const adGroups = pgTable("ad_groups", {
+  id: uuid().primaryKey().defaultRandom(),
+  clientId: uuid("client_id").notNull().references(() => clients.id, { onDelete: "cascade" }),
+  name: text().notNull(),
+  niche: text().notNull().default(""),
+  keywords: jsonb().$type<{ text: string; avgMonthlySearches: number | null; maxCpc: number | null }[]>().notNull().default([]),
+  adText: jsonb("ad_text").$type<{ headlines: string[]; descriptions: string[]; callouts: string[] }>().notNull().default({ headlines: [], descriptions: [], callouts: [] }),
+  position: smallint().notNull().default(0),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  index("ad_groups_client_id_position_idx").on(t.clientId, t.position),
+  check("ad_groups_name", sql`length(${t.name}) between 1 and 200`),
+  check("ad_groups_niche", sql`length(${t.niche}) <= 500`),
 ]);

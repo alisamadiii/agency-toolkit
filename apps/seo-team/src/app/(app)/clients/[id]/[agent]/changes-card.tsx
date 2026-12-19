@@ -1,4 +1,5 @@
 import { AutoRefresh } from "@/components/page/AutoRefresh";
+import { CardHeader } from "@/components/ui";
 import type { Marker } from "@/components/page/ChangeMarkers";
 import { changesFor, changesJobBusy, connectionStates, latestCheck, repoChoices, type ClientWithStatus } from "@/lib/data";
 import { aiBrief } from "@/lib/ai-brief";
@@ -39,10 +40,7 @@ async function Header({ c, changes, range, lastDay, visitors }: { c: ClientWithS
     })),
   });
   return (
-    <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-      <h2 className="text-2xl leading-[1.2] font-bold tracking-[-0.017em]">Website changes</h2>
-      <AiBriefButton text={text} file={`${c.website.replace(/[^a-z0-9.-]/gi, "")}-seo-brief.md`} />
-    </div>
+    <CardHeader title="Website changes" action={<AiBriefButton text={text} file={`${c.website.replace(/[^a-z0-9.-]/gi, "")}-seo-brief.md`} />} />
   );
 }
 
@@ -54,9 +52,9 @@ export async function ChangesCard({ c, changes, range, lastDay, visitors }: {
   if (!c.repo) {
     const repos = conn?.ok ? await repoChoices(c.website) : [];
     return (
-      <section>
+      <section className="card overflow-hidden">
         <Header c={c} changes={changes} range={range} lastDay={lastDay} visitors={visitors} />
-        <div className="rounded-card bg-card p-5">
+        <div className="p-4 text-[13px]">
           {!conn?.ok ? (
             <>
               <p className="text-text-soft">{(conn?.detail ?? "Set GITHUB_TOKEN on the worker (read only: Contents and Metadata)").replace(/\.?$/, ".")} Then each change to the website shows on the chart, with what it did to the numbers.</p>
@@ -79,13 +77,13 @@ export async function ChangesCard({ c, changes, range, lastDay, visitors }: {
   const shown = lastDay ? changes.days.filter((d) => d.day >= periods(range, lastDay).now.start).reverse() : [];
   const allDays = changes.days.map((d) => d.day);
   return (
-    <section>
+    <section className="card overflow-hidden">
       <Header c={c} changes={changes} range={range} lastDay={lastDay} visitors={visitors} />
-      <div className="rounded-card bg-card px-5">
-        {busy && <p role="status" className="border-b border-line py-4 text-text-soft">Reading the changes from {c.repo}. This updates by itself.<AutoRefresh /></p>}
-        {!busy && shown.length === 0 && <p className="py-[22px] text-text-muted">No changes to {c.repo} in these dates.</p>}
+      <div className="px-4 text-[13px]">
+        {busy && <p role="status" className="border-b border-line py-3 text-text-soft">Reading the changes from {c.repo}. This updates by itself.<AutoRefresh /></p>}
+        {!busy && shown.length === 0 && <p className="py-4 text-text-muted">No changes to {c.repo} in these dates.</p>}
         {shown.map((d, i) => <Day key={d.day} d={d} first={i === 0} review={changes.reviews.get(d.day)} clicks={lastDay && firstDay ? changeImpact(clicks, d.day, firstDay, lastDay, allDays) : null} visitors={visitors && lastDay && firstDay ? changeImpact(visitors, d.day, firstDay, lastDay, allDays) : null} />)}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line py-3.5 text-sm text-text-muted">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line py-2.5 text-xs text-text-muted">
           <span>From {c.repo}, the default branch. Claude reads the code changes only; the numbers come from Google.</span>
           <UnlinkRepo clientId={c.id} />
         </div>
@@ -97,24 +95,24 @@ export async function ChangesCard({ c, changes, range, lastDay, visitors }: {
 function Day({ d, first, review, clicks, visitors }: { d: ChangeDay; first: boolean; review?: { summary: string; watch: string | null; seoRelevant: boolean }; clicks: ReturnType<typeof changeImpact> | null; visitors: ReturnType<typeof changeImpact> | null }) {
   const v = clicks ? verdict(clicks) : null;
   return (
-    <article className={`flex gap-3.5 py-5 ${first ? "" : "border-t border-line"}`}>
-      <span aria-hidden className="grid h-7 min-w-7 flex-none place-items-center rounded-full bg-selected-strong px-1.5 text-[0.75rem] font-semibold tabular-nums">{d.n}</span>
+    <article className={`flex gap-3 py-3.5 ${first ? "" : "border-t border-line"}`}>
+      <span aria-hidden className="grid h-7 min-w-7 flex-none place-items-center rounded-full border border-line-strong px-1.5 text-[11px] font-semibold tabular-nums">{d.n}</span>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h3 className="font-semibold">{shortDay(d.day)}<span className="sr-only">, change {d.n}</span></h3>
-          {v && <span className={`text-[0.9375rem] ${v.className}`}>{v.text}</span>}
+          <h3 className="text-sm font-semibold">{shortDay(d.day)}<span className="sr-only">, change {d.n}</span></h3>
+          {v && <span className={`text-[13px] ${v.className}`}>{v.text}</span>}
         </div>
         {review?.summary
           ? <p className="mt-1 break-words text-text-soft">{review.summary}</p>
           : <p className="mt-1 text-text-muted">{review ? "Claude could not describe this change." : "Claude reads this change at the next check."}</p>}
-        {review?.watch && <p className="mt-1.5 break-words text-amber">! {review.watch}</p>}
-        <ul className="mt-2 space-y-0.5 text-sm">
+        {review?.watch && <p className="mt-1.5 break-words text-warn">! {review.watch}</p>}
+        <ul className="mt-2 space-y-0.5">
           {d.commits.map((c) => (
-            <li key={c.sha} className="break-words"><a href={c.url} target="_blank" rel="noreferrer" className="text-blue-text hover:underline">{c.title}</a></li>
+            <li key={c.sha} className="break-words"><a href={c.url} target="_blank" rel="noreferrer" className="text-text-soft underline decoration-line-strong underline-offset-2 hover:text-text">{c.title}</a></li>
           ))}
         </ul>
-        {clicks && impactLine("Clicks", clicks) && <p className="mt-2 text-sm text-text-muted">{impactLine("Clicks", clicks)}</p>}
-        {visitors && impactLine("Visitors", visitors) && <p className="text-sm text-text-muted">{impactLine("Visitors", visitors)}</p>}
+        {clicks && impactLine("Clicks", clicks) && <p className="mt-2 text-xs text-text-muted">{impactLine("Clicks", clicks)}</p>}
+        {visitors && impactLine("Visitors", visitors) && <p className="text-xs text-text-muted">{impactLine("Visitors", visitors)}</p>}
       </div>
     </article>
   );

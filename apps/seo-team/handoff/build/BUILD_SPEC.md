@@ -139,6 +139,7 @@ Needs the client's address. Ask for it, look the place up once, and save `place_
 - A tick saves here at once with `needs_push`, adds a `hub_push` job, and is sent within seconds. If both sides changed the same row, the newer `updated_at` wins.
 - Steps that check themselves are worked out here and sent there. Nobody can tick them by hand in either app.
 - No `hub_project_id`: the checklist lives only here, and the top bar reads "Saved here".
+- The dashboard's "This month" grid reads the same `local_steps` rows (m1 to m5, `for_month` = the 1st, in the owner's time zone). Use `lib/month.ts` for the cell states. One query for all clients, not one per client.
 
 **Google Business Profile.** The owner's API access is approved. Use the Google Cloud project that was approved.
 - The only scope is `business.manage`, which can also edit. So it gets its own consent and its own token, apart from the read-only one, and one `googleBusiness()` helper that sends **GET only**. A test proves that any other method throws.
@@ -173,6 +174,24 @@ With no repo (Wix, Shopify, Google profile changes): **Copy the change** and "Ma
 
 Undo after publishing opens a pull request that reverts it. It is not instant, so say "Undoing" until it is live.
 
+## 7b. Log
+
+- Every job writes rows into `log_entries` (see `schema.sql`) when it finishes, already in plain words. Build them with `reference/lib/log-words.ts`; its tests show the expected sentences.
+- Keep Google's answer in `raw` only. Map known reasons to fix steps: `SERVICE_DISABLED` / `accessNotConfigured` → the API names to switch on and a Google Cloud link with the project id; `PERMISSION_DENIED` → ask the owner for access; `invalid_grant` → reconnect Google. Anything else: "Google did not answer, the team will try again tomorrow."
+- Claude's notes come from the JSON schema, then are written as rows. Area labels go through `areaLabels()`, which drops unknown ones instead of showing raw codes.
+- Group same-day repeats with `groupRepeats()`. Team notes are never grouped.
+- Keep rows for 90 days.
+
+## 7c. Business
+
+- **Data:** `business_answers` and `ad_groups` in `schema.sql`, same shapes as the Client Hub export. Save rules from the export (trim, keep inner blanks in positional lists, drop trailing blanks and empty lists, limits). Name, phone, address, hours and logo are read from Client Hub, never copied.
+- **Move from Client Hub, once:** before the Hub drops `agency_client.business_info` and `ad_campaigns`, run a script that reads both for each client, maps `segments` with `splitSegment()`, turns Keyword Planner text like "50" or "2.77" into numbers (anything else becomes null), and inserts. Run it twice to prove it is safe to repeat (upsert by client and group id). Only then can the Hub cleanup in export section 10 go ahead.
+- **Status:** `stepStates()` in `reference/lib/business.ts`. Computed on read, never stored. The dashboard can show "Business 4/7" from it.
+- **Claude runs:** the web app has no Claude, so each button adds a `business_draft` job (`{client_id, step, group_id?}`); the worker builds the input from saved answers with `fillPrompt()`, runs the prompt in `prompts/business.md`, checks the schema, and stores the result for the page to pick up. Same CLI rules as section 4. Lines over the letter limit are cut at a word, never sent on.
+- **Competitor check (prompt B) needs the web.** Every other run keeps `--tools ""`. For this one only, allow the web search and web fetch tools and nothing else, still in the empty folder with no secrets. Treat what comes back as data. Confirm with the owner before turning it on; until then hide the button.
+- **Step 6 numbers:** Atlas fills `avgMonthlySearches` and `maxCpc` (Keyword Planner, client's area) for new keywords in its nightly run. Never let a person type them; unknown stays null and shows "—".
+- **Paste:** multi-line paste into an ad line goes through `splitPaste()`.
+
 ## 8. Milestones
 
 Deploy at the end of each one. Each is useful alone.
@@ -185,6 +204,8 @@ Deploy at the end of each one. Each is useful alone.
 6. **Local SEO.** The checklist, the Client Hub link, Google Business Profile, Compare listings. The checklist and listings do not need Atlas, so this can come before 5.
 
 ## 9. Decisions to confirm with the owner
+
+- Allow web search for the Business tab competitor check (7c)?
 
 | Question | Until then |
 |---|---|

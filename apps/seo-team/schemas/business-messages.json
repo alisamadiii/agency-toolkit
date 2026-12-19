@@ -1,0 +1,44 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "who": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "problem": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "solution": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "key_message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "who",
+          "problem",
+          "solution",
+          "key_message"
+        ]
+      }
+    }
+  },
+  "required": [
+    "groups"
+  ]
+}

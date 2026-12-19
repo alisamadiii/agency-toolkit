@@ -48,7 +48,7 @@ export async function addClient(_: AddState, form: FormData): Promise<AddState> 
     await db.insert(jobs).values({ kind: "first_report", payload: { clientId: id } });
   }
   revalidatePath("/", "layout");
-  redirect(`/clients/${id}/sunny`);
+  redirect(`/clients//overview`);
 }
 
 export type UpdateState = { error: string | null; saved: string | null };

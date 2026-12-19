@@ -9,6 +9,7 @@ import { settings } from "@/db/schema";
 import { wallClock } from "@/lib/dates";
 import { googleFromEnv, type Google } from "./google/api";
 import { changesAll, claudeCheck } from "./changes";
+import { backfillLog } from "./log-entry";
 import { discoverRepos, setConnection } from "./discover";
 import { githubFromEnv } from "./github";
 import { businessFromEnv } from "./google/business";
@@ -63,6 +64,7 @@ async function forever() {
   await discoverRepos(db, gh);
   await discoverProfiles(db, biz);
   void claudeCheck(db, setConnection);
+  void backfillLog(db).then((n) => n && log("info", `Log tab: wrote ${n} rows from earlier work`)).catch((e) => log("warn", `could not fill the Log tab: ${(e as Error).message}`));
   // Sitemap status is cheap to read: refresh it at start so Scout never shows an old answer.
   for (const c of await activeClients(db)) await refreshSitemaps(db, google, c).catch(() => {});
   let stopping = false;

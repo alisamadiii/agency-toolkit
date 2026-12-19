@@ -2,6 +2,7 @@ import { and, eq, gte, lte, max, sql } from "drizzle-orm";
 import type { Db } from "@/db";
 import { clients, gaDaily, gaSources, gaTotals, gscDaily, gscRows } from "@/db/schema";
 import { shiftDay } from "@/lib/dates";
+import { keepTop } from "@/lib/top-rows";
 import { periods, RANGES, type RangeId } from "@/lib/periods";
 import { domainOf } from "@/lib/sites";
 import { groupSources } from "@/lib/sources";
@@ -12,7 +13,6 @@ const RANGE_IDS = Object.keys(RANGES) as RangeId[];
 const KINDS = [["query", "query"], ["page", "page"], ["country", "country"], ["device", "device"], ["appearance", "searchAppearance"]] as const;
 export const FIRST_RUN_DAYS = 182; // two 91-day periods: "3 months" and the period before it
 export const REREAD_DAYS = 10; // Google still corrects the last few days
-export const TOP_ROWS = 250;
 
 type Client = typeof clients.$inferSelect;
 export type CollectResult = { lastDay: string | null; gscDays: number; gaDays: number };
@@ -50,8 +50,9 @@ export async function collectClient(db: Db, google: Google, client: Client, toda
         const p = periods(range, lastDay);
         for (const period of ["now", "before"] as const) {
           for (const [kind, dimension] of KINDS) {
-            const rows = await google.gscQuery(site, { startDate: p[period].start, endDate: p[period].end, dimensions: [dimension], rowLimit: TOP_ROWS });
-            for (const r of rows.slice(0, TOP_ROWS))
+            // Every row Google has (up to 25,000), then the top ones by clicks and by times seen.
+            const rows = await google.gscQuery(site, { startDate: p[period].start, endDate: p[period].end, dimensions: [dimension] });
+            for (const r of keepTop(rows))
               tops.push({ clientId: client.id, range, period, kind, key: r.keys[0], clicks: r.clicks, impressions: r.impressions, position: r.position, lastDay });
           }
         }

@@ -16,7 +16,9 @@ Say "pass" only with proof: a test, a screenshot or a query result.
 ## 2. Looks right
 - [ ] Each page at 1440 beside its picture: list the differences, then fix them
 - [ ] Each page at 390, and nothing scrolls sideways
-- [ ] Rail, sidebar and the nine "common misses" in the design spec
+- [ ] The sidebar, the tabs and the eleven "common misses" in the design spec
+- [ ] Every page in dark mode beside its `dark-*` picture, and the theme button switches without a reload
+- [ ] This month: ticking a square shows on Local SEO, rows never move, and it fits 390 wide
 - [ ] Clicking two tiles quickly: the chart turns smoothly with no jump
 - [ ] Average position has 1 at the top, and a lower number is green
 - [ ] A client with no logo shows only its name
@@ -60,3 +62,27 @@ Say "pass" only with proof: a test, a screenshot or a query result.
 - [ ] "Mark as fixed" updates the table, the counts, the ring and the next step
 - [ ] On January 1 the monthly steps are open again and December is still saved
 - [ ] Compare listings at 1440, 900 and 390 beside the pictures, and Escape closes it
+
+## 7. Log
+- [ ] No JSON, code or Google error text shows anywhere on the Log tab, in light or dark
+- [ ] The Google Business Profile "switched off" error shows the 3 APIs to turn on and opens Google Cloud on the right project
+- [ ] The same result twice on one day shows once with "ran 2 times"
+- [ ] An older repeat of a problem is one line pointing to the newest day
+- [ ] "Copy raw data" copies the JSON and nothing renders it
+- [ ] The filter counts match the rows shown
+- [ ] At 390 wide there is no empty top bar and nothing scrolls sideways
+
+## 8. Business
+- [ ] Every label, hint and limit matches `build/business-info-export.md`
+- [ ] Step states match the export's table for an empty client, a half-done one and a finished one
+- [ ] Moving from Client Hub twice gives the same rows; numbers that are not numbers become "—"
+- [ ] Claude never overwrites a field that has text; Keep and Kept undo each other
+- [ ] A Claude answer that fails the schema shows "Claude could not write this one. Try again." and saves nothing
+- [ ] The competitor check is hidden until the owner turns on web search
+- [ ] Step 6 numbers cannot be typed; unknown shows "—"
+- [ ] Letter counters turn warm at limit − 3 and red over; the ad preview updates as you type
+- [ ] At 390 wide the step row scrolls, nothing else scrolls sideways
+
+## 9. Inputs
+- [ ] Every input, textarea and select uses the light gray fill at rest, in light and dark
+- [ ] Focus shows white fill, coral border and ring, and no second outline

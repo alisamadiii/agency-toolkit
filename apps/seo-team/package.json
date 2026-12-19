@@ -15,7 +15,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "google:connect": "tsx --env-file-if-exists=.env.local scripts/google-connect.ts",
-    "set-password": "tsx --env-file-if-exists=.env.local scripts/set-password.ts"
+    "set-password": "tsx --env-file-if-exists=.env.local scripts/set-password.ts",
+    "business:move": "tsx --env-file-if-exists=.env.local scripts/move-business-from-hub.ts"
   },
   "packageManager": "pnpm@10.17.0",
   "dependencies": {

@@ -25,21 +25,21 @@ export function ListingSheet({ listing, details, onClose }: { listing: ListingRo
   }, { error: null, saved: false });
   const [removing, startRemove] = useTransition();
   const [sure, setSure] = useState(false);
-  const field = "min-h-11 w-full rounded-field border border-field-line bg-well px-3";
+  const field = "field h-8 w-full px-2.5";
 
   return (
     <Dialog label={`${listing.site}: what it says`} onClose={onClose}
-      className="absolute inset-x-4 top-10 bottom-10 mx-auto flex max-w-[720px] flex-col overflow-clip rounded-sheet bg-card shadow-[0_30px_80px_rgba(0,0,0,0.55)] max-[760px]:inset-0 max-[760px]:rounded-none">
+      className="absolute inset-x-4 top-10 bottom-10 mx-auto flex max-w-[720px] flex-col overflow-clip rounded-sheet border border-line bg-card shadow-card max-[760px]:inset-0 max-[760px]:rounded-none">
       <form action={action} className="flex min-h-0 flex-auto flex-col">
         <input type="hidden" name="id" value={listing.id} />
-        <header className="flex-none px-6 pt-[22px] pb-4 max-[760px]:px-4">
-          <h2 className="text-[1.625rem] leading-[1.2] font-bold tracking-[-0.018em]">{listing.site}</h2>
-          <p className="mt-1 text-text-muted">Open the site, read the listing and type what it says. {details ? "" : "Save your business details first to compare."}</p>
+        <header className="flex-none px-5 py-3.5 max-[760px]:px-4">
+          <h2 className="text-sm font-semibold">{listing.site}</h2>
+          <p className="mt-0.5 text-[13px] text-text-muted">Open the site, read the listing and type what it says. {details ? "" : "Save your business details first to compare."}</p>
         </header>
-        <div className="min-h-0 flex-auto overflow-y-auto border-t border-line px-6 py-4 max-[760px]:px-4">
+        <div className="min-h-0 flex-auto overflow-y-auto border-t border-line px-5 py-3 max-[760px]:px-4">
           <div className="grid grid-cols-2 gap-3 max-[560px]:grid-cols-1">
             <label className="block">
-              <span className="text-sm text-text-muted">Status</span>
+              <span className="mb-1 block text-xs font-medium text-text-soft">Status</span>
               <Select name="status" value={status} onChange={(e) => setStatus(e.target.value as ListingRow["status"])}>
                 <option value="todo">Not listed yet</option>
                 <option value="sent">Sent, waiting for them</option>
@@ -47,7 +47,7 @@ export function ListingSheet({ listing, details, onClose }: { listing: ListingRo
               </Select>
             </label>
             <label className="block">
-              <span className="text-sm text-text-muted">Listing address</span>
+              <span className="mb-1 block text-xs font-medium text-text-soft">Listing address</span>
               <input name="url" type="url" defaultValue={listing.url ?? ""} placeholder="https://" className={field} />
             </label>
           </div>
@@ -55,7 +55,7 @@ export function ListingSheet({ listing, details, onClose }: { listing: ListingRo
             <div className="mt-4">
               {FIELDS.map((f) => (
                 <div key={f} className="grid grid-cols-[120px_170px_minmax(0,1fr)] items-start gap-2.5 border-t border-line py-3 max-[560px]:grid-cols-[minmax(0,1fr)_170px]">
-                  <div className="pt-2.5 font-semibold">{LABEL[f]}{details && f !== "logo" && <span className="block text-sm font-normal break-words text-text-muted">Yours: {details[f] || "not set"}</span>}</div>
+                  <div className="pt-1.5 text-[13px] font-medium">{LABEL[f]}{details && f !== "logo" && <span className="block text-xs font-normal break-words text-text-muted">Yours: {details[f] || "not set"}</span>}</div>
                   <Select name={`${f}-kind`} value={kinds[f]} aria-label={`${LABEL[f]} on ${listing.site}`} onChange={(e) => setKinds({ ...kinds, [f]: e.target.value as Kind })}>
                     <option value="unread">Not read yet</option>
                     <option value="says">It says…</option>
@@ -63,21 +63,21 @@ export function ListingSheet({ listing, details, onClose }: { listing: ListingRo
                     <option value="not_used">Not used here</option>
                   </Select>
                   {kinds[f] === "says" && (f === "description" || f === "shortText"
-                    ? <textarea name={f} value={values[f]} onChange={(e) => setValues({ ...values, [f]: e.target.value })} rows={3} maxLength={750} aria-label={`What ${listing.site} says: ${LABEL[f]}`} className={`${field} col-span-full block resize-y py-2.5 min-[561px]:col-start-3`} />
+                    ? <textarea name={f} value={values[f]} onChange={(e) => setValues({ ...values, [f]: e.target.value })} rows={3} maxLength={750} aria-label={`What ${listing.site} says: ${LABEL[f]}`} className="field col-span-full block w-full resize-y px-2.5 py-2 min-[561px]:col-start-3" />
                     : <input name={f} value={values[f]} onChange={(e) => setValues({ ...values, [f]: e.target.value })} maxLength={750} aria-label={`What ${listing.site} says: ${LABEL[f]}`} className={`${field} max-[560px]:col-span-full`} />)}
                 </div>
               ))}
             </div>
           )}
         </div>
-        <footer className="flex flex-none flex-wrap items-center gap-2 border-t border-line px-6 py-4 max-[760px]:px-4">
-          <button disabled={pending} className="press min-h-11 rounded-[22px] bg-blue-button px-5 font-semibold text-white">{pending ? "Saving…" : "Save"}</button>
-          <button type="button" onClick={onClose} className="press min-h-11 rounded-[22px] bg-button-quiet px-5 font-medium">Cancel</button>
-          {state.error && <span role="alert" className="text-amber">! {state.error}</span>}
+        <footer className="flex flex-none flex-wrap items-center gap-2 border-t border-line px-5 py-3 max-[760px]:px-4">
+          <button disabled={pending} className="btn btn-primary">{pending ? "Saving…" : "Save"}</button>
+          <button type="button" onClick={onClose} className="btn btn-quiet">Cancel</button>
+          {state.error && <span role="alert" className="text-[13px] text-warn">! {state.error}</span>}
           <span className="flex-1" />
           {sure
-            ? <button type="button" disabled={removing} onClick={() => startRemove(async () => { await removeListing(listing.id); onClose(); })} className="press min-h-11 rounded-[22px] bg-button-second px-4 font-semibold text-red">Yes, remove {listing.site}</button>
-            : <button type="button" onClick={() => setSure(true)} className="press min-h-11 rounded-[22px] bg-button-quiet px-4 font-medium">Remove…</button>}
+            ? <button type="button" disabled={removing} onClick={() => startRemove(async () => { await removeListing(listing.id); onClose(); })} className="btn btn-secondary text-bad">Yes, remove {listing.site}</button>
+            : <button type="button" onClick={() => setSure(true)} className="btn btn-secondary">Remove…</button>}
         </footer>
       </form>
     </Dialog>
