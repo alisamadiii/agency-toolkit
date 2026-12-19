@@ -46,11 +46,16 @@ export const MINUTES_PER_STEP = 10;
 
 /** Which prompt each button runs, its answer format, and what the page does with the answer. */
 export const DRAFTS = {
-  segments: { step: 2, schema: "business-segments.json", button: "Draft 3 groups with Claude", title: "Claude drafted 3 groups", note: "From what they sell and their features. Keep what fits, then edit." },
-  verify: { step: 2, schema: "business-verify.json", button: "Check them against competitors", title: "Checked against competitors", note: "Claude looked for real shops that clearly speak to each group." },
-  messages: { step: 3, schema: "business-messages.json", button: "Fill empty lines with Claude", title: "Claude filled the empty lines", note: "One problem, fix and headline for each group. Change anything." },
-  taglines: { step: 4, schema: "business-taglines.json", button: "Write 10 taglines with Claude", title: "Claude wrote 10 taglines", note: "Using their name, what they sell and their groups. Keep the ones that sound like them." },
-  ad: { step: 7, schema: "business-ad.json", button: "Write this ad with Claude", title: "Claude filled the empty lines", note: "At full length, using this group’s keywords. Edit anything." },
+  segments: { step: 2, schema: "business-segments.json", button: "Draft 3 groups with Claude", title: "Claude drafted 3 groups", note: "From what they sell and their features. Keep what fits, then edit.",
+    stages: ["Reading what they sell…", "Thinking about who needs it most…", "Writing the groups…"], shapes: 3 },
+  verify: { step: 2, schema: "business-verify.json", button: "Check them against competitors", title: "Checked against competitors", note: "Claude looked for real shops that clearly speak to each group.",
+    stages: ["Reading the groups…", "Looking for real shops…", "Weighing what it found…"], shapes: 3 },
+  messages: { step: 3, schema: "business-messages.json", button: "Fill empty lines with Claude", title: "Claude filled the empty lines", note: "One problem, fix and headline for each group. Change anything.",
+    stages: ["Reading the groups…", "Finding each group’s problem…", "Writing the messages…"], shapes: 3 },
+  taglines: { step: 4, schema: "business-taglines.json", button: "Write 10 taglines with Claude", title: "Claude wrote 10 taglines", note: "Using their name, what they sell and their groups. Keep the ones that sound like them.",
+    stages: ["Reading the name and groups…", "Trying different angles…", "Picking the best lines…"], shapes: 4 },
+  ad: { step: 7, schema: "business-ad.json", button: "Write this ad with Claude", title: "Claude filled the empty lines", note: "At full length, using this group’s keywords. Edit anything.",
+    stages: ["Reading the keywords…", "Writing the headlines…", "Writing the descriptions…"], shapes: 3 },
 } as const;
 export type DraftKind = keyof typeof DRAFTS;
 
@@ -232,4 +237,13 @@ export function draftProblem(error: string | null): string {
   if (/rate limit|quota|credit/i.test(e)) return "Claude's limit is reached for now. Try again later.";
   if (/did not match|no usable answer/i.test(e)) return "The answer did not fit. Nothing was saved.";
   return "Something went wrong on the way. Nothing was saved.";
+}
+
+/**
+ * Where a running Claude draft is, from how long it has run. Claude does not report progress, so this is paced on
+ * the usual 10 to 20 seconds: three steps, and a bar that slows down and never reaches the end by itself.
+ */
+export function draftStage(ms: number): { stage: 0 | 1 | 2; percent: number } {
+  const t = Math.max(0, ms) / 1000;
+  return { stage: t < 4 ? 0 : t < 11 ? 1 : 2, percent: Math.round(Math.min(92, 100 * (1 - Math.exp(-t / 12)))) };
 }

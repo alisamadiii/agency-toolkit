@@ -1,13 +1,14 @@
 "use client";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type ClipboardEvent, type ReactNode } from "react";
+import { Bone } from "@/components/page/Skeleton";
 import { useAction } from "@/components/page/Toast";
 import { addGroup, askDraft, removeGroup, saveAnswers, saveGroup } from "@/app/actions/business";
 import { Segmented } from "@/components/controls";
 import { Icon } from "@/components/Icon";
 import { Pill } from "@/components/ui";
 import { calloutChips, groupSummary, lineTone, splitPaste, splitSegment, stepStates, type AdGroup, type Answers } from "@/lib/business";
-import { AD_LIM, BSTEPS, DRAFTS, joinSegment, MINUTES_PER_STEP, promptFor, PURPOSE_Q, TIPS, UNLOCKS, type AdPart, type DraftKind } from "@/lib/business-info";
+import { AD_LIM, BSTEPS, DRAFTS, draftStage, joinSegment, MINUTES_PER_STEP, promptFor, PURPOSE_Q, TIPS, UNLOCKS, type AdPart, type DraftKind } from "@/lib/business-info";
 import type { BusinessData, DraftJob } from "@/lib/business-data";
 
 const SAVE_AFTER_MS = 600;
@@ -401,29 +402,48 @@ function StepAd({ g, features, site, businessName, set }: { g: AdGroup; features
 
 // ---------- Parts ----------
 
-/** The gray Claude box (design spec 8c): idle, writing, ready with cards, or could not write. */
+/** The gray Claude box (design spec 8c): idle, writing (three paced steps), ready with cards, or could not write. */
 function DraftBox({ kind, job, missing, cards, run, goStep }: { kind: DraftKind; job?: DraftJob; missing: { label: string; step: number }[]; cards?: ReactNode; run: () => Promise<void>; goStep: (n: number) => void }) {
   const [pending, start] = useAction();
+  const [clickedAt, setClickedAt] = useState(0);
   const D = DRAFTS[kind];
-  const busy = pending || job?.status === "waiting" || job?.status === "running";
+  const running = job?.status === "waiting" || job?.status === "running";
+  const busy = pending || running;
   const ready = !busy && job?.status === "done";
   const failed = !busy && job?.status === "failed";
-  const go = () => start(run, "Claude could not start. Try again.");
+  const go = () => { setClickedAt(Date.now()); start(run, "Claude could not start. Try again."); };
+  // Paced from when the job was made, so a reload keeps the same step.
+  const since = running && job ? Date.parse(job.at) : clickedAt;
   return (
-    <div className="rounded-card border border-line bg-sidebar">
+    <div className={`rounded-card border bg-sidebar transition-[border-color] duration-200 ${busy ? "border-[color-mix(in_srgb,var(--accent)_45%,var(--line))]" : "border-line"}`}>
       <div className="flex flex-wrap items-center gap-3 px-3.5 py-3">
-        <span aria-hidden className="grid size-7 flex-none place-items-center rounded-control bg-accent-soft text-accent-text"><Icon name="spark" size={14} /></span>
+        <span aria-hidden className={`relative grid size-7 flex-none place-items-center rounded-control border bg-card text-accent-text ${busy ? "border-transparent" : "border-line"}`}>
+          <Icon name="spark" size={14} />
+          {/* While Claude works, a coral line runs around the square's own edge. */}
+          {busy && <svg viewBox="0 0 28 28" className="absolute -inset-px size-7 overflow-visible"><rect x="0.5" y="0.5" width="27" height="27" rx="6.5" fill="none" stroke="var(--line)" /><rect x="0.5" y="0.5" width="27" height="27" rx="6.5" pathLength={100} fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="28 72" strokeLinecap="round" className="ai-trace" /></svg>}
+        </span>
         <div className="min-w-0 flex-[1_1_220px]" role="status">
-          {busy ? <><div className="text-[13px] font-semibold">Claude is writing…</div><div className="text-xs text-text-muted">About 20 seconds. You can keep editing.</div></>
-            : ready ? <><div className="text-[13px] font-semibold">{D.title}</div><div className="text-xs text-text-muted">{D.note}</div></>
-            : failed ? <><div className="text-[13px] font-semibold text-warn">Claude could not write this one. Try again.</div><div className="text-xs text-text-muted">{job?.problem ?? "Nothing was saved."}</div></>
+          {busy ? <Working stages={D.stages} since={since} />
+            : ready ? <div key="ready" className="ai-enter"><div className="text-[13px] font-semibold">{D.title}</div><div className="text-xs text-text-muted">{D.note}</div></div>
+            : failed ? <div key="failed" className="ai-enter"><div className="text-[13px] font-semibold text-warn">Claude could not write this one. Try again.</div><div className="text-xs text-text-muted">{job?.problem ?? "Nothing was saved."}</div></div>
             : <><div className="text-[13px] font-semibold">Not sure? Claude can write the first draft.</div><div className="text-xs text-text-muted">It uses everything already saved for this client.</div></>}
         </div>
         {!busy && (ready
           ? <button type="button" className="btn btn-quiet" onClick={go}>Draft again</button>
           : <button type="button" className="btn btn-secondary max-[760px]:w-full" onClick={go}><Icon name="spark" size={14} />{failed ? "Try again" : D.button}</button>)}
       </div>
-      {missing.length > 0 && !ready && (
+      {busy && <Progress since={since} />}
+      {busy && (
+        <div aria-hidden className="ai-stagger flex flex-col gap-2 px-3.5 pb-3.5">
+          {Array.from({ length: D.shapes }, (_, i) => (
+            <div key={i} className="flex items-center gap-3 rounded-control border border-line bg-card px-3 py-3">
+              <div className="flex min-w-0 flex-1 flex-col gap-2"><Bone w={`${62 - (i % 3) * 8}%`} h={11} /><Bone w={`${78 - (i % 2) * 10}%`} h={9} /></div>
+              <Bone w={74} h={30} className="!rounded-[7px]" />
+            </div>
+          ))}
+        </div>
+      )}
+      {missing.length > 0 && !ready && !busy && (
         <div className="mx-3.5 mb-3 rounded-control px-3 py-2.5" style={{ background: "color-mix(in srgb, var(--warn) 9%, transparent)" }}>
           <div className="text-xs font-semibold text-warn">Fill these in first for a better draft</div>
           {missing.map((m) => (
@@ -432,7 +452,43 @@ function DraftBox({ kind, job, missing, cards, run, goStep }: { kind: DraftKind;
           ))}
         </div>
       )}
-      {ready && cards && <div className="flex flex-col gap-2 px-3.5 pb-3.5">{cards}</div>}
+      {ready && cards && <div className="ai-stagger flex flex-col gap-2 px-3.5 pb-3.5">{cards}</div>}
+    </div>
+  );
+}
+
+/** Ticks twice a second while Claude works. 0 until the first tick, which reads as "just started". */
+function useNow(): number {
+  const [now, setNow] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 500);
+    return () => clearInterval(t);
+  }, []);
+  return now;
+}
+
+/** "Thinking about who needs it most…  2 of 3", each step easing in. */
+function Working({ stages, since }: { stages: readonly string[]; since: number }) {
+  const now = useNow();
+  const { stage } = draftStage(now && since ? now - since : 0);
+  return (
+    <div className="flex items-start justify-between gap-3">
+      <div key={stage} className="ai-enter min-w-0">
+        <div className="text-[13px] font-semibold">{stages[stage]}</div>
+        <div className="text-xs text-text-muted">About 20 seconds. You can keep editing.</div>
+      </div>
+      <span className="flex-none pt-px text-xs text-text-muted tabular-nums">{stage + 1} of {stages.length}</span>
+    </div>
+  );
+}
+
+/** The thin coral line under the head. Never full until the answer is in. */
+function Progress({ since }: { since: number }) {
+  const now = useNow();
+  const { percent } = draftStage(now && since ? now - since : 0);
+  return (
+    <div className="mx-3.5 mb-3 h-0.5 overflow-hidden rounded-full bg-line">
+      <div className="ai-bar h-full rounded-full bg-accent" style={{ width: `${Math.max(4, percent)}%` }} />
     </div>
   );
 }
