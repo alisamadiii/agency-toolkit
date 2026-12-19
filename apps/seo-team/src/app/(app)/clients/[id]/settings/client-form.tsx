@@ -1,5 +1,6 @@
 "use client";
 import { useActionState, useState } from "react";
+import { useAction } from "@/components/page/Toast";
 import { removeClient, updateClient, type UpdateState } from "@/app/actions/clients";
 import { Select } from "@/components/controls";
 import { PropertySelect, propertyWarning } from "@/components/shell/PropertySelect";
@@ -25,6 +26,7 @@ function Row({ label, sub, htmlFor, children }: { label: string; sub: string; ht
 export function ClientForm({ client, sites, repos, initialGroups }: { client: Client; sites: GoogleSite[]; repos: { fullName: string; match: boolean }[]; initialGroups: { gsc: PropertyGroups; ga: PropertyGroups; gbp: PropertyGroups } }) {
   const [v, setV] = useState(client);
   const [state, action, pending] = useActionState<UpdateState, FormData>(updateClient, { error: null, saved: null });
+  const [removing, remove] = useAction();
   const [confirm, setConfirm] = useState(false);
   const set = (patch: Partial<Client>) => setV({ ...v, ...patch });
   const groups = v.website === client.website ? initialGroups : { gsc: propertyOptions("gsc", v.website, sites), ga: propertyOptions("ga", v.website, sites), gbp: propertyOptions("gbp", v.website, sites) };
@@ -63,7 +65,7 @@ export function ClientForm({ client, sites, repos, initialGroups }: { client: Cl
         {warn.map((w) => <p key={w} className="mx-1 mt-2.5 text-[13px] text-warn">{w}</p>)}
         <p className="mx-1 mt-2.5 text-xs text-text-muted">A new Search Console or Analytics property replaces the old numbers with the new property&apos;s, history included. A new repo replaces the change history.</p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <button type="submit" disabled={pending} className="btn btn-primary">{pending ? "Saving…" : "Save"}</button>
+          <button type="submit" disabled={pending} aria-busy={pending} className="btn btn-primary">{pending ? "Saving…" : "Save"}</button>
           {state.error && <span role="alert" className="text-[13px] text-warn">! {state.error}</span>}
           {state.saved && <span role="status" className="text-[13px] text-good">{state.saved}</span>}
         </div>
@@ -78,7 +80,7 @@ export function ClientForm({ client, sites, repos, initialGroups }: { client: Cl
           {confirm ? (
             <div className="flex gap-2">
               <button type="button" onClick={() => setConfirm(false)} className="btn btn-quiet">Keep it</button>
-              <button type="button" onClick={() => removeClient(client.id)} className="btn btn-secondary text-bad">Yes, remove {client.name}</button>
+              <button type="button" disabled={removing} aria-busy={removing} onClick={() => remove(() => removeClient(client.id), "The client was not removed. Try again.")} className="btn btn-secondary text-bad">Yes, remove {client.name}</button>
             </div>
           ) : (
             <button type="button" onClick={() => setConfirm(true)} className="btn btn-secondary">Remove…</button>

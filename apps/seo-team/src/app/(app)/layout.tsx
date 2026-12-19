@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { ToastProvider } from "@/components/page/Toast";
 import { Sidebar } from "@/components/shell/Sidebar";
 import { draftsReady, getClients, getFoundSites, getSettings, type ClientWithStatus } from "@/lib/data";
 import { longDay, shortDay, wallClock } from "@/lib/dates";
@@ -11,12 +12,14 @@ export const dynamic = "force-dynamic";
  */
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-wrap content-start bg-page min-[761px]:flex-nowrap">
-      <Suspense fallback={<Sidebar />}>
-        <SidebarWithData />
-      </Suspense>
-      {children}
-    </div>
+    <ToastProvider>
+      <div className="flex min-h-dvh flex-wrap content-start bg-page min-[761px]:flex-nowrap">
+        <Suspense fallback={<Sidebar />}>
+          <SidebarWithData />
+        </Suspense>
+        {children}
+      </div>
+    </ToastProvider>
   );
 }
 

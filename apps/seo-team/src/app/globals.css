@@ -63,3 +63,17 @@
 @media (prefers-reduced-motion: reduce) {
   .skeleton::after { animation: none; display: none; }
 }
+
+/* A busy button: a small ring before its label. Set aria-busy while its action runs. */
+@layer components {
+  .btn[aria-busy="true"] { cursor: progress; }
+  .btn[aria-busy="true"]::before {
+    content: ""; width: 12px; height: 12px; flex: none; border-radius: 9999px;
+    border: 2px solid currentColor; border-right-color: transparent; opacity: 0.8;
+    animation: btn-spin 0.7s linear infinite;
+  }
+}
+@keyframes btn-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .btn[aria-busy="true"]::before { animation: none; border-right-color: currentColor; opacity: 0.45; }
+}

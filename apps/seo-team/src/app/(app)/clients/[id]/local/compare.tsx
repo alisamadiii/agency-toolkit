@@ -1,5 +1,6 @@
 "use client";
-import { useState, useTransition } from "react";
+import { useState } from "react";
+import { useAction } from "@/components/page/Toast";
 import { markFixed, markSent } from "@/app/actions/local";
 import { Switch } from "@/components/controls";
 import { Icon } from "@/components/Icon";
@@ -43,7 +44,7 @@ export function CompareSheet({ clientName, details, listings, profile, profileUr
   };
   const [sel, setSel] = useState<Pick | null>(pick ?? worst());
   const [only, setOnly] = useState(false);
-  const [pending, start] = useTransition();
+  const [pending, start] = useAction();
   const { copy, label } = useCopy();
   const total = cols.reduce((n, c) => n + FIELDS.filter((f) => OFF.includes(cell(c, f))).length, 0);
   const rows = FIELDS.filter((f) => !only || cols.some((c) => OFF.includes(cell(c, f))));

@@ -1,6 +1,7 @@
 import { Main } from "@/components/page/Main";
 import { PageTitle } from "@/components/ui";
 import { AutoRefresh } from "@/components/page/AutoRefresh";
+import { SubmitButton } from "@/components/page/SubmitButton";
 import { connectionStates, getSettings, runNowState } from "@/lib/data";
 import { runNow } from "@/app/actions/settings";
 import { signOut } from "@/app/sign-in/actions";
@@ -43,14 +44,14 @@ export default async function SettingsPage() {
         <Section title="The daily check" order="order-5">
           <Row name="Run the daily check now" sub={runSub}>
             {running ? <span role="status" className="text-[13px] text-text-soft">Running<AutoRefresh /></span>
-              : <form action={runNow}><button className="btn btn-primary">Run now</button></form>}
+              : <form action={runNow}><SubmitButton className="btn btn-primary" busyText="Starting…">Run now</SubmitButton></form>}
           </Row>
         </Section>
         <Section title="Safety" order="order-4">
           <Row name="You approve everything" sub="The team can never publish without you"><span className="text-[13px] text-good">✓ Always on</span></Row>
           <PasswordRow />
           <Row name="Sign out" sub="Signs out this browser">
-            <form action={signOut}><button className="btn btn-secondary">Sign out</button></form>
+            <form action={signOut}><SubmitButton className="btn btn-secondary">Sign out</SubmitButton></form>
           </Row>
         </Section>
       </div>

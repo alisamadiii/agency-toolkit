@@ -1,5 +1,6 @@
 "use client";
-import { useActionState, useState, useTransition, type ReactNode } from "react";
+import { useActionState, useState, type ReactNode } from "react";
+import { useAction } from "@/components/page/Toast";
 import { changePassword, saveSetting, type PasswordState } from "@/app/actions/settings";
 import { Select, Switch } from "@/components/controls";
 import { clockLabel } from "@/lib/dates";
@@ -30,8 +31,8 @@ export function Row({ name, sub, htmlFor, children }: { name: string; sub: strin
 
 /** Changes save by themselves. */
 export function Fields(p: { reportTime: string; zone: string; toDiscord: boolean; toEmail: boolean; weekday: number; blogs: boolean }) {
-  const [, start] = useTransition();
-  const save = (c: Parameters<typeof saveSetting>[0]) => start(() => saveSetting(c));
+  const [, start] = useAction();
+  const save = (c: Parameters<typeof saveSetting>[0]) => start(() => saveSetting(c), "That setting did not save. Try again.");
   return (
     <>
       <Section title="Morning report" order="order-1">
@@ -77,7 +78,7 @@ export function PasswordRow() {
           <label className="grid gap-1 text-xs font-medium text-text-soft">New password<input name="next" type="password" autoComplete="new-password" required minLength={12} className={field} /></label>
           <label className="grid gap-1 text-xs font-medium text-text-soft">New password again<input name="again" type="password" autoComplete="new-password" required className={field} /></label>
           {state.message && <p role="status" className={`text-[13px] ${state.ok ? "text-good" : "text-warn"}`}>{state.message}</p>}
-          <button type="submit" disabled={pending} className="btn btn-primary justify-self-start">Save password</button>
+          <button type="submit" disabled={pending} aria-busy={pending} className="btn btn-primary justify-self-start">Save password</button>
         </form>
       )}
     </div>

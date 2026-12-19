@@ -221,3 +221,15 @@ export function fromHub(businessInfo: unknown, adCampaigns: unknown): { answers:
   }));
   return { answers, groups };
 }
+
+/**
+ * Why a Claude draft failed, in words the owner can act on. The raw error is never shown:
+ * a setup problem names the fix, anything else is a plain "try again".
+ */
+export function draftProblem(error: string | null): string {
+  const e = error ?? "";
+  if (/ANTHROPIC_API_KEY is missing|\b401\b|authentication/i.test(e)) return "Claude is not connected. Add ANTHROPIC_API_KEY to the worker, then try again.";
+  if (/rate limit|quota|credit/i.test(e)) return "Claude's limit is reached for now. Try again later.";
+  if (/did not match|no usable answer/i.test(e)) return "The answer did not fit. Nothing was saved.";
+  return "Something went wrong on the way. Nothing was saved.";
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanAnswers, cleanGroup, cutToWord, fromHub, promptFor, toNumber } from "./business-info";
+import { cleanAnswers, cleanGroup, cutToWord, draftProblem, fromHub, promptFor, toNumber } from "./business-info";
 
 describe("business save rules", () => {
   it("trims, keeps inner blanks, drops trailing blanks, empty lists and old keys", () => {
@@ -44,5 +44,16 @@ describe("drafts", () => {
     const p = promptFor("taglines", { productDescription: ["donuts"] }, "Palm Donuts");
     expect(p.text).toContain("called Palm Donuts, that sells donuts to [AUDIENCE SEGMENTS]");
     expect(p.missing).toEqual([{ label: "Audience groups", step: 2 }]);
+  });
+});
+
+describe("draftProblem", () => {
+  it("names the fix for setup problems and never shows the raw error", () => {
+    expect(draftProblem("ANTHROPIC_API_KEY is missing")).toContain("Add ANTHROPIC_API_KEY");
+    expect(draftProblem("Claude API 401 authentication_error: invalid x-api-key")).toContain("not connected");
+    expect(draftProblem("Claude API 429 rate limit: slow down")).toContain("limit is reached");
+    expect(draftProblem("It did not match the answer format")).toBe("The answer did not fit. Nothing was saved.");
+    const other = draftProblem("Claude API 529 overloaded_error: Overloaded");
+    expect(other).not.toContain("529");
   });
 });

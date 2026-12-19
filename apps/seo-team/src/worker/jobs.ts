@@ -12,7 +12,7 @@ import type { Google } from "./google/api";
 import type { Business } from "./google/business";
 import { discoverProfiles, refreshProfile, refreshProfiles } from "./profile";
 import { log } from "./log";
-import { DraftFailed, runBusinessDraft, type BusinessPayload } from "./business";
+import { runBusinessDraft, type BusinessPayload } from "./business";
 import { writeLog } from "./log-entry";
 import { describeJob } from "@/lib/log-rows";
 import { collectAll, loadSettings, markFirstReports, refreshLogo } from "./morning";
@@ -34,9 +34,10 @@ async function claimJob(db: Db): Promise<Job | null> {
 
 async function run(db: Db, google: Google, gh: GitHub | null, biz: Business | null, job: Job) {
   if (job.kind === "business_draft") {
-    // A Business tab button. A bad answer is not tried again: the owner presses the button again if they want.
+    // A Business tab button. Never tried again by itself: the owner is waiting on the page, so a failure shows at once
+    // with its reason, and they press the button again.
     try { await runBusinessDraft(db, job.id, job.payload as BusinessPayload); }
-    catch (e) { throw e instanceof DraftFailed ? new NoRetry(e.message) : e; }
+    catch (e) { throw new NoRetry((e as Error).message); }
     return;
   }
   if (job.kind === "run_now") {

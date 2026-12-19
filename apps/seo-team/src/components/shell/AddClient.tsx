@@ -124,7 +124,7 @@ function Sheet({ found, sites, looking, onClose }: { found: Found[]; sites: Goog
           {state.error && <p role="alert" className="mt-2 text-[13px] text-warn">! {state.error}</p>}
           <div className="mt-5 flex justify-end gap-2 border-t border-line pt-4">
             <button type="button" onClick={onClose} className="btn btn-quiet">Cancel</button>
-            <button type="submit" disabled={pending} aria-disabled={!ready} onClick={(e) => !ready && e.preventDefault()}
+            <button type="submit" disabled={pending} aria-busy={pending} aria-disabled={!ready} onClick={(e) => !ready && e.preventDefault()}
               className="btn btn-primary aria-disabled:opacity-60">Add client</button>
           </div>
         </form>

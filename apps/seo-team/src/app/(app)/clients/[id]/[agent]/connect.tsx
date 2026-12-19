@@ -12,7 +12,7 @@ export function ConnectMissing({ clientId, what }: { clientId: string; what: "Se
       <p className="min-w-0 flex-[1_1_260px] text-[13px] text-text-soft">
         {state.message ?? `Add this website to Google ${what}, then press Connect.`}
       </p>
-      <button type="submit" disabled={pending} className="btn btn-primary">Connect</button>
+      <button type="submit" disabled={pending} aria-busy={pending} className="btn btn-primary">Connect</button>
     </form>
   );
 }

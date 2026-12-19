@@ -1,5 +1,6 @@
 "use client";
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useState } from "react";
+import { useAction } from "@/components/page/Toast";
 import { removeListing, saveListing, type ListingState } from "@/app/actions/local";
 import { Select } from "@/components/controls";
 import { Dialog } from "@/components/page/Dialog";
@@ -23,7 +24,7 @@ export function ListingSheet({ listing, details, onClose }: { listing: ListingRo
     if (r.saved) onClose();
     return r;
   }, { error: null, saved: false });
-  const [removing, startRemove] = useTransition();
+  const [removing, startRemove] = useAction();
   const [sure, setSure] = useState(false);
   const field = "field h-8 w-full px-2.5";
 
@@ -71,12 +72,12 @@ export function ListingSheet({ listing, details, onClose }: { listing: ListingRo
           )}
         </div>
         <footer className="flex flex-none flex-wrap items-center gap-2 border-t border-line px-5 py-3 max-[760px]:px-4">
-          <button disabled={pending} className="btn btn-primary">{pending ? "Saving…" : "Save"}</button>
+          <button disabled={pending} aria-busy={pending} className="btn btn-primary">{pending ? "Saving…" : "Save"}</button>
           <button type="button" onClick={onClose} className="btn btn-quiet">Cancel</button>
           {state.error && <span role="alert" className="text-[13px] text-warn">! {state.error}</span>}
           <span className="flex-1" />
           {sure
-            ? <button type="button" disabled={removing} onClick={() => startRemove(async () => { await removeListing(listing.id); onClose(); })} className="btn btn-secondary text-bad">Yes, remove {listing.site}</button>
+            ? <button type="button" disabled={removing} aria-busy={removing} onClick={() => startRemove(async () => { await removeListing(listing.id); onClose(); })} className="btn btn-secondary text-bad">Yes, remove {listing.site}</button>
             : <button type="button" onClick={() => setSure(true)} className="btn btn-secondary">Remove…</button>}
         </footer>
       </form>

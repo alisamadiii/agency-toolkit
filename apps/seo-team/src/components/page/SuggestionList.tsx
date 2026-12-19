@@ -1,5 +1,6 @@
 "use client";
-import { useOptimistic, useState, useTransition } from "react";
+import { useOptimistic, useState } from "react";
+import { useAction } from "@/components/page/Toast";
 import { approveSuggestion, skipSuggestion, undoSuggestion } from "@/app/actions/suggestions";
 import { Icon } from "@/components/Icon";
 import { Pill } from "@/components/ui";
@@ -23,7 +24,7 @@ export type SuggestionRow = {
  */
 export function SuggestionList({ rows, show = Infinity, notice }: { rows: SuggestionRow[]; show?: number; notice?: string }) {
   const [all, setAll] = useState(false);
-  const [, start] = useTransition();
+  const [, start] = useAction();
   const [list, set] = useOptimistic(rows, (cur, { id, status }: { id: string; status: SuggestionRow["status"] }) => cur.map((r) => (r.id === id ? { ...r, status } : r)));
   const act = (id: string, status: SuggestionRow["status"], run: (id: string) => Promise<void>) => start(async () => { set({ id, status }); await run(id); });
   const firstOpen = list.find((r) => r.status === "open")?.id;

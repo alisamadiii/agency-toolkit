@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useState } from "react";
+import { useAction } from "@/components/page/Toast";
+import { SubmitButton } from "@/components/page/SubmitButton";
 import { addListing, saveDetails, saveNote, toggleStep, type DetailsState } from "@/app/actions/local";
 import { Icon } from "@/components/Icon";
 import { IconSquare } from "@/components/ui";
@@ -16,7 +18,7 @@ export type LocalData = Awaited<ReturnType<typeof localFor>>;
 export function LocalBoard({ clientId, clientName, data }: { clientId: string; clientName: string; data: LocalData }) {
   const [compare, setCompare] = useState<Pick | null | undefined>(undefined); // undefined: closed; null: open on the worst cell
   const [editing, setEditing] = useState<string | null>(null); // a listing id
-  const [pending, start] = useTransition();
+  const [pending, start] = useAction();
   const profileUrl = data.profile?.mapsUri ?? "https://business.google.com/";
   const editingRow = data.listings.find((l) => l.id === editing);
 
@@ -143,7 +145,7 @@ function Group({ group, startOpen, clientId, above, below, monthName }: { group:
 const STATE_WORDS: Record<StepView["state"], string> = { done: "Done", open: "Not done", auto: "Not done yet, checked by itself", waiting: "Waiting" };
 
 function Step({ step, clientId }: { step: StepView; clientId: string }) {
-  const [pending, start] = useTransition();
+  const [pending, start] = useAction();
   const [note, setNote] = useState<string | null>(null); // the note being typed
   const mine = step.tickable;
   const done = step.state === "done", waiting = step.state === "waiting";
@@ -173,7 +175,7 @@ function Step({ step, clientId }: { step: StepView; clientId: string }) {
             <textarea rows={2} aria-label="Note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="What you did, or what is next" maxLength={500} autoFocus
               className="field block w-full resize-y px-2.5 py-2" />
             <div className="mt-2 flex gap-2">
-              <button className="btn btn-secondary">Save note</button>
+              <SubmitButton className="btn btn-secondary" busyText="Saving…">Save note</SubmitButton>
               <button type="button" onClick={() => setNote(null)} className="btn btn-quiet">Cancel</button>
             </div>
           </form>
@@ -188,7 +190,7 @@ function Step({ step, clientId }: { step: StepView; clientId: string }) {
 }
 
 function ListingsTable({ data, clientId, onOpen, onCompare }: { data: LocalData; clientId: string; onOpen: (id: string) => void; onCompare: () => void }) {
-  const [pending, start] = useTransition();
+  const [pending, start] = useAction();
   const [other, setOther] = useState("");
   const d = data.details;
   const have = new Set(data.listings.map((l) => l.site.toLowerCase()));

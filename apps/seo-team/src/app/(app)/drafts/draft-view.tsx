@@ -1,5 +1,6 @@
 "use client";
-import { useState, useTransition } from "react";
+import { useState } from "react";
+import { useAction } from "@/components/page/Toast";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { askForChange, discardDraft, markDone, publishDraft, undoDiscard, undoDone } from "@/app/actions/drafts";
@@ -16,7 +17,7 @@ const AGENT = { penny: "Penny", fixer: "Fixer" } as Record<string, string>;
 
 /** One draft: what changes, and the buttons. Text from Claude is shown as text; Markdown never becomes raw HTML. */
 export function DraftView({ draft: d }: { draft: Draft }) {
-  const [pending, start] = useTransition();
+  const [pending, start] = useAction();
   const [asking, setAsking] = useState(false);
   const [change, setChange] = useState("");
   const [copied, setCopied] = useState(false);

@@ -1,5 +1,6 @@
 "use client";
-import { useOptimistic, useTransition } from "react";
+import { useOptimistic } from "react";
+import { useAction } from "@/components/page/Toast";
 import { anotherIdea, undoBlog, writeBlog } from "@/app/actions/team";
 import { Icon } from "@/components/Icon";
 import { Card } from "@/components/ui";
@@ -9,7 +10,7 @@ export type Idea = { id: string; title: string; why: string; phrase: string; mon
 
 /** "Blog idea for this week" (design spec 7): Write a draft (primary) and Another idea. */
 export function BlogIdea({ idea }: { idea: Idea }) {
-  const [, start] = useTransition();
+  const [, start] = useAction();
   const [writing, setWriting] = useOptimistic(idea.writing);
   const run = (next: boolean, act: (id: string) => Promise<void>) => start(async () => { setWriting(next); await act(idea.id); });
   return (

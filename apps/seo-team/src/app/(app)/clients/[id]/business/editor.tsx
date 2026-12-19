@@ -1,6 +1,7 @@
 "use client";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState, useTransition, type ClipboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ClipboardEvent, type ReactNode } from "react";
+import { useAction } from "@/components/page/Toast";
 import { addGroup, askDraft, removeGroup, saveAnswers, saveGroup } from "@/app/actions/business";
 import { Segmented } from "@/components/controls";
 import { Icon } from "@/components/Icon";
@@ -20,7 +21,7 @@ export function BusinessEditor({ clientId, businessName, site, data }: Props) {
   const params = useSearchParams(), path = usePathname();
   const [a, setA] = useState<Answers>(data.answers);
   const [groups, setGroups] = useState<AdGroup[]>(data.groups);
-  const [saved, setSaved] = useState<"idle" | "saving" | "saved">("idle");
+  const [saved, setSaved] = useState<"idle" | "saving" | "saved" | "failed">("idle");
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
 
   const S = stepStates(a, groups, businessName);
@@ -37,7 +38,11 @@ export function BusinessEditor({ clientId, businessName, site, data }: Props) {
   const later = (key: string, fn: () => Promise<unknown>) => {
     clearTimeout(timers.current.get(key));
     setSaved("saving");
-    timers.current.set(key, setTimeout(async () => { await fn(); timers.current.delete(key); if (!timers.current.size) setSaved("saved"); }, SAVE_AFTER_MS));
+    timers.current.set(key, setTimeout(async () => {
+      // A failed save keeps the text on the page; the next edit sends it again.
+      try { await fn(); timers.current.delete(key); if (!timers.current.size) setSaved("saved"); }
+      catch { timers.current.delete(key); setSaved("failed"); }
+    }, SAVE_AFTER_MS));
   };
   useEffect(() => () => { for (const t of timers.current.values()) clearTimeout(t); }, []);
   const setAns = (patch: Answers) => {
@@ -217,7 +222,7 @@ export function BusinessEditor({ clientId, businessName, site, data }: Props) {
             </div>
             <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-sidebar px-5 py-3 max-[760px]:px-4">
               <span className="text-xs text-text-muted" role="status">
-                {saved === "saving" ? "Saving…" : <><span className="text-good">✓</span> {saved === "saved" ? "Saved just now" : "Saved"}</>} · Used for: {B.used}
+                {saved === "failed" ? <span className="text-warn">! Not saved. Check the connection; it saves again when you type.</span> : saved === "saving" ? "Saving…" : <><span className="text-good">✓</span> {saved === "saved" ? "Saved just now" : "Saved"}</>} · Used for: {B.used}
               </span>
               <div className="flex gap-2 max-[760px]:w-full max-[760px]:[&>button]:flex-1">
                 {step > 1 && <button type="button" className="btn btn-quiet" onClick={() => go(step - 1)}>Back</button>}
@@ -272,7 +277,7 @@ function StepOne({ a, setAns, details }: { a: Answers; setAns: (p: Answers) => v
 }
 
 function StepKeywords({ groups, setGroup, add, remove }: { groups: AdGroup[]; setGroup: (id: string, p: Partial<AdGroup>) => void; add: () => Promise<void>; remove: (id: string) => Promise<void> }) {
-  const [pending, start] = useTransition();
+  const [pending, start] = useAction();
   const [sure, setSure] = useState<string | null>(null);
   const many = (v: number | null) => (v == null ? "—" : v.toLocaleString("en-US"));
   const money = (v: number | null) => (v == null ? "—" : `$${v.toFixed(2)}`);
@@ -310,13 +315,13 @@ function StepKeywords({ groups, setGroup, add, remove }: { groups: AdGroup[]; se
               {sure === g.id ? (
                 <span className="flex items-center gap-2 text-[13px]">Delete &ldquo;{g.name}&rdquo;?
                   <button type="button" className="btn btn-quiet" onClick={() => setSure(null)}>Keep it</button>
-                  <button type="button" className="btn btn-secondary text-bad" disabled={pending} onClick={() => start(() => remove(g.id))}>Delete group</button></span>
+                  <button type="button" className="btn btn-secondary text-bad" disabled={pending} aria-busy={pending} onClick={() => start(() => remove(g.id), "The group was not deleted. Try again.")}>Delete group</button></span>
               ) : <button type="button" className="link !text-bad" onClick={() => setSure(g.id)}>Delete group</button>}
             </div>
           </div>
         );
       })}
-      <button type="button" className="btn btn-secondary self-start" disabled={pending} onClick={() => start(add)}><Icon name="plus" />Add keyword group</button>
+      <button type="button" className="btn btn-secondary self-start" disabled={pending} aria-busy={pending} onClick={() => start(add, "The group was not added. Try again.")}><Icon name="plus" />Add keyword group</button>
       <p className="text-xs text-text-muted">A month and Click cost come from Google&apos;s Keyword Planner through Atlas, for the client&apos;s area. Nobody types them. A dash means there is no number yet.</p>
     </>
   );
@@ -398,12 +403,12 @@ function StepAd({ g, features, site, businessName, set }: { g: AdGroup; features
 
 /** The gray Claude box (design spec 8c): idle, writing, ready with cards, or could not write. */
 function DraftBox({ kind, job, missing, cards, run, goStep }: { kind: DraftKind; job?: DraftJob; missing: { label: string; step: number }[]; cards?: ReactNode; run: () => Promise<void>; goStep: (n: number) => void }) {
-  const [pending, start] = useTransition();
+  const [pending, start] = useAction();
   const D = DRAFTS[kind];
   const busy = pending || job?.status === "waiting" || job?.status === "running";
   const ready = !busy && job?.status === "done";
   const failed = !busy && job?.status === "failed";
-  const go = () => start(run);
+  const go = () => start(run, "Claude could not start. Try again.");
   return (
     <div className="rounded-card border border-line bg-sidebar">
       <div className="flex flex-wrap items-center gap-3 px-3.5 py-3">
@@ -411,7 +416,7 @@ function DraftBox({ kind, job, missing, cards, run, goStep }: { kind: DraftKind;
         <div className="min-w-0 flex-[1_1_220px]" role="status">
           {busy ? <><div className="text-[13px] font-semibold">Claude is writing…</div><div className="text-xs text-text-muted">About 20 seconds. You can keep editing.</div></>
             : ready ? <><div className="text-[13px] font-semibold">{D.title}</div><div className="text-xs text-text-muted">{D.note}</div></>
-            : failed ? <><div className="text-[13px] font-semibold text-warn">Claude could not write this one. Try again.</div><div className="text-xs text-text-muted">Nothing was saved.</div></>
+            : failed ? <><div className="text-[13px] font-semibold text-warn">Claude could not write this one. Try again.</div><div className="text-xs text-text-muted">{job?.problem ?? "Nothing was saved."}</div></>
             : <><div className="text-[13px] font-semibold">Not sure? Claude can write the first draft.</div><div className="text-xs text-text-muted">It uses everything already saved for this client.</div></>}
         </div>
         {!busy && (ready
@@ -445,7 +450,7 @@ function KeepCard({ title, sub, on, toggle }: { title: string; sub?: string; on:
 
 /** The competitor check. Only shows while the owner allows web search (off for now). */
 function VerifyBox({ job, run }: { job?: DraftJob; run: () => Promise<void> }) {
-  const [pending, start] = useTransition();
+  const [pending, start] = useAction();
   const busy = pending || job?.status === "waiting" || job?.status === "running";
   const results = job?.status === "done" ? ((job.result as { results?: { who: string; verdict: "validated" | "partly" | "not"; summary: string }[] })?.results ?? []) : [];
   const V = { validated: ["Validated", "good"], partly: ["Partly validated", "warn"], not: ["Not validated", "bad"] } as const;

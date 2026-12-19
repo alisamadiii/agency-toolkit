@@ -16,7 +16,7 @@ export function SignInForm() {
         aria-invalid={state.error ? true : undefined} aria-describedby={state.error ? "pw-error" : undefined}
         className="field h-9 w-full px-3" />
       {state.error && <p id="pw-error" role="alert" className="mt-2 text-[13px] text-bad">{state.error}</p>}
-      <button type="submit" disabled={pending} className="btn btn-primary mt-4 w-full !min-h-9">Sign in</button>
+      <button type="submit" disabled={pending} aria-busy={pending} className="btn btn-primary mt-4 w-full !min-h-9">{pending ? "Signing in…" : "Sign in"}</button>
     </form>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useOptimistic, useTransition } from "react";
+import { useOptimistic } from "react";
+import { useAction } from "@/components/page/Toast";
 import { toggleStep } from "@/app/actions/local";
 import { ClientLogo } from "@/components/controls";
 import { Card } from "@/components/ui";
@@ -17,7 +18,7 @@ export type MonthRow = { id: string; name: string; logo: string | null; steps: S
 export function MonthGrid({ rows, monthName, daysLeft }: { rows: MonthRow[]; monthName: string; daysLeft: number }) {
   const [list, tick] = useOptimistic(rows, (cur, { client, step }: { client: string; step: string }) =>
     cur.map((r) => (r.id !== client ? r : { ...r, steps: r.steps.map((s) => (s.id === step ? { ...s, state: s.state === "done" ? "open" : "done" } as StepView : s)) })));
-  const [, start] = useTransition();
+  const [, start] = useAction();
   const done = list.reduce((n, r) => n + r.steps.filter((s) => s.state === "done").length, 0);
   const of = list.reduce((n, r) => n + r.steps.length, 0);
   const left = daysLeft === 0 ? "last day" : `${daysLeft} ${daysLeft === 1 ? "day" : "days"} left`;
