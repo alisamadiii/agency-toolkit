@@ -26,7 +26,7 @@ describe.skipIf(!reachable)("Business tab, against Postgres", async () => {
   const { DraftFailed, runBusinessDraft } = await import("./business");
   const { moveFromHub } = await import("./hub-move");
   let clientId = "";
-  process.env.CLAUDE_CODE_OAUTH_TOKEN ??= "test";
+  process.env.ANTHROPIC_API_KEY ??= "test";
 
   const fake = (answer: unknown) => (async () => answer) as never;
   const job = async (payload: object) => (await db.insert(jobs).values({ kind: "business_draft", payload }).returning())[0]!;

@@ -44,7 +44,7 @@ export class UsageLimit extends Error {}
  * Claude puts each change day into plain words. It reads the diffs as data, with no tools and no secrets.
  * An answer with a number that is not in the input is dropped and logged; the day then shows without words.
  */
-export async function reviewChanges(db: Db, gh: GitHub, client: Client, opts: { bin?: string; ask?: typeof askClaude } = {}) {
+export async function reviewChanges(db: Db, gh: GitHub, client: Client, opts: { ask?: typeof askClaude } = {}) {
   if (!client.repo) return 0;
   const ask = opts.ask ?? askClaude;
   const rows = await db.select().from(commits).where(eq(commits.clientId, client.id));
@@ -77,7 +77,7 @@ export async function reviewChanges(db: Db, gh: GitHub, client: Client, opts: { 
     let answer: Review | null = null, callId = 0;
     for (let attempt = 0; attempt < 2 && !answer; attempt++) {
       try {
-        ({ answer, id: callId } = await askLogged<Review>(db, { clientId: client.id, task: "changes", subject: d.day }, { systemFile: PROMPT, schemaFile: SCHEMA, data: input, bin: opts.bin }, ask));
+        ({ answer, id: callId } = await askLogged<Review>(db, { clientId: client.id, task: "changes", subject: d.day }, { systemFile: PROMPT, schemaFile: SCHEMA, data: input }, ask));
       } catch (e) {
         const m = (e as Error).message;
         if (/usage limit|rate limit|quota/i.test(m)) throw new UsageLimit(m);
@@ -124,7 +124,7 @@ export async function changesAll(db: Db, gh: GitHub, timeZone: string) {
 
 /** One tiny call when the worker starts, so Settings only says "Connected" after Claude really answered. */
 export async function claudeCheck(db: Db, setConnection: (db: Db, name: string, ok: boolean, detail: string) => Promise<void>) {
-  if (!process.env.CLAUDE_CODE_OAUTH_TOKEN) return setConnection(db, "claude", false, "Set CLAUDE_CODE_OAUTH_TOKEN on the worker");
+  if (!process.env.ANTHROPIC_API_KEY) return setConnection(db, "claude", false, "Set ANTHROPIC_API_KEY on the worker");
   try {
     const { answer: r, id } = await askLogged<{ ok: boolean }>(db, { clientId: null, task: "check" }, { systemFile: join(process.cwd(), "prompts/check.md"), schemaFile: join(process.cwd(), "schemas/check.json"), data: { say: "ok" }, timeoutMs: 120_000 });
     await markOutcome(db, id, r.ok === true ? "saved" : "dropped", r.ok === true ? null : "Gave an odd answer to a test call");

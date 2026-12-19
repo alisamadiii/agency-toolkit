@@ -40,8 +40,9 @@ services:
       # Read only: Contents + Metadata on the client repos.
       - GITHUB_TOKEN=${GITHUB_TOKEN:-}
       - GITHUB_OWNER=${GITHUB_OWNER:-}
-      # From `claude setup-token`. Never set ANTHROPIC_API_KEY.
-      - CLAUDE_CODE_OAUTH_TOKEN=${CLAUDE_CODE_OAUTH_TOKEN:-}
+      # Claude API key from console.anthropic.com. Optional model, default claude-sonnet-5-5.
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - CLAUDE_MODEL=${CLAUDE_MODEL:-}
       # Where the daily report goes. Never print it.
       - DISCORD_WEBHOOK_URL=${DISCORD_WEBHOOK_URL:-}
     depends_on:

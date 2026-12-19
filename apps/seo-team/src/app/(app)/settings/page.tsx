@@ -24,7 +24,7 @@ export default async function SettingsPage() {
     return x.ok ? { text: "✓ Connected", className: "text-good", sub: x.detail ?? "" } : { text: "! Not connected", className: "text-warn", sub: x.detail ?? notYet };
   };
   const google = state("google", "Run pnpm google:connect, then put the token on the worker");
-  const claude = state("claude", "Set CLAUDE_CODE_OAUTH_TOKEN on the worker");
+  const claude = state("claude", "Set ANTHROPIC_API_KEY on the worker");
   const seo = state("dataforseo", "Atlas uses it for Maps rankings");
   const gh = state("github", "Set GITHUB_TOKEN on the worker (read only)");
   const business = state("business", "Run pnpm google:connect --business, then put the token on the worker");
@@ -36,7 +36,7 @@ export default async function SettingsPage() {
         <Section title="Connections" order="order-2">
           <Row name="Google account" sub={c.google?.ok ? "Search Console and Analytics, read only" : google.sub}><span className={`text-[13px] ${google.className}`}>{google.text}</span></Row>
           <Row name="Google Business Profile" sub={business.sub}><span className={`text-[13px] ${business.className}`}>{business.text}</span></Row>
-          <Row name="Claude on your VPS" sub={claude.sub}><span className={`text-[13px] ${claude.className}`}>{claude.text}</span></Row>
+          <Row name="Claude API" sub={claude.sub}><span className={`text-[13px] ${claude.className}`}>{claude.text}</span></Row>
           <Row name="GitHub" sub={gh.sub}><span className={`text-[13px] ${gh.className}`}>{gh.text}</span></Row>
           <Row name="DataForSEO" sub={seo.sub}><span className={`text-[13px] ${seo.className}`}>{seo.text}</span></Row>
         </Section>

@@ -1,8 +1,8 @@
-import { chmodSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { askClaude } from "./ask-claude";
+import { apiSchema, askClaude } from "./ask-claude";
 import { unknownNumbers } from "./check-numbers";
 import { averagePosition, periods, toPoints } from "./periods";
 import { averageRank, countTones, gridPoints, rankLabel } from "./rank-grid";
@@ -87,22 +87,42 @@ describe("made-up numbers", () => {
 
 describe("askClaude", () => {
   const dir = mkdtempSync(join(tmpdir(), "fake-"));
-  const fake = (name: string, js: string) => { const f = join(dir, name); writeFileSync(f, `#!${process.execPath}\n${js}`); chmodSync(f, 0o755); return f; };
   writeFileSync(join(dir, "s.json"), '{"type":"object"}');
-  const ask = { systemFile: "/x.md", schemaFile: join(dir, "s.json"), data: { hello: 1 } };
-  process.env.CLAUDE_CODE_OAUTH_TOKEN = "test-token";
-  process.env.GOOGLE_REFRESH_TOKEN = "secret";
+  writeFileSync(join(dir, "p.md"), "Be plain.");
+  const ask = { systemFile: join(dir, "p.md"), schemaFile: join(dir, "s.json"), data: { hello: 1 } };
+  process.env.ANTHROPIC_API_KEY = "test-key";
+  type Sent = { headers: Record<string, string>; body: { system: string; tools?: unknown; output_config: unknown; messages: { content: string }[] } };
+  const fake = (status: number, reply: unknown, sent: Sent[] = []) =>
+    (async (_url: string, init: RequestInit) => {
+      sent.push({ headers: init.headers as Record<string, string>, body: JSON.parse(String(init.body)) });
+      return new Response(JSON.stringify(reply), { status });
+    }) as unknown as typeof fetch;
 
-  it("sends the data, hides other secrets and never uses bare mode", async () => {
-    const bin = fake("ok", `let i="";process.stdin.on("data",d=>i+=d).on("end",()=>console.log(JSON.stringify({structured_output:{got:JSON.parse(i),args:process.argv.slice(2),env:Object.keys(process.env)}})))`);
-    const r = await askClaude<{ got: unknown; args: string[]; env: string[] }>({ ...ask, bin });
-    expect(r.got).toEqual({ hello: 1 });
-    expect(r.env).not.toContain("GOOGLE_REFRESH_TOKEN");
-    expect(r.args).not.toContain("--bare");
-    expect(r.args[r.args.indexOf("--tools") + 1]).toBe("");
+  it("sends the data and the system text, asks for the schema, and gives Claude no tools", async () => {
+    const sent: Sent[] = [];
+    const r = await askClaude<{ ok: boolean }>({ ...ask, fetchImpl: fake(200, { content: [{ type: "text", text: '{"ok":true}' }], stop_reason: "end_turn" }, sent) });
+    expect(r).toEqual({ ok: true });
+    const { headers, body } = sent[0]!;
+    expect(headers["x-api-key"]).toBe("test-key");
+    expect(body.system).toBe("Be plain.");
+    expect(body.messages[0]!.content).toContain('{"hello":1}');
+    expect(body.messages[0]!.content).not.toContain("test-key");
+    expect(body.tools).toBeUndefined();
+    expect(body.output_config).toEqual({ format: { type: "json_schema", schema: { type: "object", additionalProperties: false } } });
   });
-  it("fails loudly on a bad login or an empty answer", async () => {
-    await expect(askClaude({ ...ask, bin: fake("bad", `console.log("Invalid token");process.exit(1)`) })).rejects.toThrow("Invalid token");
-    await expect(askClaude({ ...ask, bin: fake("none", `console.log(JSON.stringify({result:"I cannot"}))`) })).rejects.toThrow("no usable answer");
+  it("turns size limits into words and closes every object, for the API's structured output", () => {
+    const s = apiSchema({ type: "object", properties: { list: { type: "array", minItems: 1, maxItems: 3, items: { type: "string", maxLength: 30 } } }, required: ["list"] });
+    expect(s).toEqual({ type: "object", additionalProperties: false, required: ["list"], properties: {
+      list: { type: "array", minItems: 1, description: "Use at most 3 items.", items: { type: "string", description: "Use at most 30 characters." } },
+    } });
+  });
+  it("fails loudly on a bad key, a limit or an empty answer, and never shows the key", async () => {
+    const bad = askClaude({ ...ask, fetchImpl: fake(401, { error: { type: "authentication_error", message: "invalid x-api-key test-key" } }) });
+    await expect(bad).rejects.toThrow("Claude API 401 authentication_error");
+    await expect(askClaude({ ...ask, fetchImpl: fake(401, { error: { message: "test-key" } }) })).rejects.not.toThrow("test-key");
+    await expect(askClaude({ ...ask, fetchImpl: fake(429, { error: { type: "rate_limit_error", message: "slow down" } }) })).rejects.toThrow("rate limit");
+    await expect(askClaude({ ...ask, fetchImpl: fake(400, { error: { type: "invalid_request_error", message: "Your credit balance is too low" } }) })).rejects.toThrow("quota");
+    await expect(askClaude({ ...ask, fetchImpl: fake(200, { content: [{ type: "text", text: "I cannot" }], stop_reason: "refusal" }) })).rejects.toThrow("no usable answer");
+    await expect(askClaude({ ...ask, web: true, fetchImpl: fake(200, {}) })).rejects.toThrow("not available");
   });
 });

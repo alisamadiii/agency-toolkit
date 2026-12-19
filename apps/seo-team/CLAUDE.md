@@ -6,7 +6,7 @@ Specs: `handoff/build/BUILD_SPEC.md` (how it works) and `handoff/design/DESIGN_S
 
 ## Never
 - Never publish, merge or change a client website without the owner's click in Drafts.
-- Never give Claude tools, secrets or a project folder. Use `askClaude` as it is. Never add `--bare`: it ignores the plan token.
+- Never give Claude tools, secrets or a project folder. Claude is called through the API in `askClaude` (`ANTHROPIC_API_KEY`): no tools, the answer held to the schema by structured output, only the data we pass, and the key goes only in the header. This replaces the handoff's CLI setup (BUILD_SPEC M3) on purpose.
 - Never show a number that is not from Google, DataForSEO or our own check. No estimates, no invented trends, no sample data in production.
 - Never let Claude write to a Google Business Profile. Every prompt in `prompts/` and `handoff/build/prompts/` says so, and a test checks it. Claude has no tools; profile changes are for the owner to make by hand.
 - Never call Claude without `askLogged` (`src/worker/ai-log.ts`): every call is logged with its input, answer and outcome.
