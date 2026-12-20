@@ -163,6 +163,7 @@ create table jobs (                          -- the web app asks, the worker doe
   kind text not null check (kind in ('first_report','write_draft','change_draft','publish','hub_push','business_draft')),
   payload jsonb not null,
   status text not null default 'waiting' check (status in ('waiting','running','done','failed')),
+  stage smallint check (stage between 0 and 2),  -- Claude runs: 0 reading, 1 thinking, 2 writing. Shown on the page as it changes
   tries smallint not null default 0, run_after timestamptz not null default now(), error text,
   created_at timestamptz not null default now()
 );
@@ -209,6 +210,51 @@ create table ad_groups (                       -- step 6 keyword groups, one per
   created_at timestamptz not null default now()
 );
 create index on ad_groups (client_id, position);
+
+-- Website > Pages: what Fixer read from each page this morning.
+create table site_pages (
+  client_id uuid not null references clients on delete cascade,
+  path text not null,
+  in_sitemap boolean not null,
+  title text not null default '', description text not null default '',
+  robots text not null default '', canonical text, og_image text, og_width int, og_height int,
+  status_code smallint, checked_at timestamptz not null default now(),
+  primary key (client_id, path)
+);
+
+-- Visibility > AI answers. Questions are proposed by Claude from the Business answers and keywords; Ali approves them.
+create table ai_questions (
+  id bigint generated always as identity primary key,
+  client_id uuid not null references clients on delete cascade,
+  question text not null check (length(question) between 5 and 200),
+  approved boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create table ai_checks (
+  question_id bigint not null references ai_questions on delete cascade,
+  engine text not null check (engine in ('google_ai','chatgpt')),
+  checked_on date not null,
+  result text not null check (result in ('linked','mentioned','no')),
+  cited_urls text[] not null default '{}',     -- this client's pages the answer links to
+  competitors text[] not null default '{}',    -- other businesses the answer names
+  primary key (question_id, engine, checked_on)
+);
+
+-- Visibility > Backlinks, weekly.
+create table backlink_checks (
+  client_id uuid not null references clients on delete cascade,
+  checked_on date not null,
+  sites int not null, links int not null,
+  top jsonb not null default '[]',             -- [{site, links, counts, since}]
+  dead_targets jsonb not null default '[]',    -- [{path, sites}]
+  primary key (client_id, checked_on)
+);
+create table backlink_changes (
+  client_id uuid not null references clients on delete cascade,
+  site text not null, kind text not null check (kind in ('new','lost')),
+  target text not null, counts boolean not null, seen_on date not null,
+  primary key (client_id, site, kind, seen_on)
+);
 
 create table settings (
   only_row boolean primary key default true check (only_row),

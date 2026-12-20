@@ -5,7 +5,7 @@ import { logFor, type LogItem } from "@/lib/log-data";
 import { counts, inFilter, layoutLog, type Filter, type ViewRow } from "@/lib/log-view";
 import { CopyRaw, LogFilter } from "./filter";
 
-export const metadata = { title: "Log · SEO Team" };
+export const metadata = { title: "Activity · SEO Team" };
 
 const FILTERS: Filter[] = ["all", "notes", "problems"];
 const AGENT: Record<string, { name: string; icon: IconName }> = {

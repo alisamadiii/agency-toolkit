@@ -16,7 +16,8 @@ import { businessFromEnv } from "./google/business";
 import { discoverProfiles, refreshProfiles } from "./profile";
 import { activeClients } from "./collect";
 import { refreshSitemaps } from "./sitemaps";
-import { drainJobs } from "./jobs";
+import { drainJobs, failOrphanJobs } from "./jobs";
+import { dataForSeoCheck } from "./weekly";
 import { log } from "./log";
 import { collectAll, loadSettings, markFirstReports, morningTick } from "./morning";
 
@@ -63,7 +64,9 @@ async function forever() {
   await initialPassword();
   await discoverRepos(db, gh);
   await discoverProfiles(db, biz);
+  await failOrphanJobs(db);
   void claudeCheck(db, setConnection);
+  void dataForSeoCheck(db);
   void backfillLog(db).then((n) => n && log("info", `Log tab: wrote ${n} rows from earlier work`)).catch((e) => log("warn", `could not fill the Log tab: ${(e as Error).message}`));
   // Sitemap status is cheap to read: refresh it at start so Scout never shows an old answer.
   for (const c of await activeClients(db)) await refreshSitemaps(db, google, c).catch(() => {});

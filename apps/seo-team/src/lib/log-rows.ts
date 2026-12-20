@@ -114,10 +114,11 @@ export function describeJob(kind: string, status: string, error: string | null):
 }
 
 /** Something the owner did. */
-export function describeYou(what: "approved" | "skipped" | "undone" | "ticked" | "unticked" | "published" | "discarded", name: string): LogRow {
+export function describeYou(what: "approved" | "skipped" | "undone" | "ticked" | "unticked" | "published" | "discarded" | "asked", name: string): LogRow {
   const title = {
     approved: `You approved "${name}"`, skipped: `You chose Not now for "${name}"`, undone: `You undid your choice on "${name}"`,
     ticked: `You ticked "${name}"`, unticked: `You unticked "${name}"`, published: `You published "${name}"`, discarded: `You discarded "${name}"`,
+    asked: `You asked Penny: "${name}"`,
   }[what];
   return toRow({ kind: "you", title });
 }

@@ -23,7 +23,10 @@ const PATHS = {
   "user": "<circle cx=\"12\" cy=\"8\" r=\"3.800\"></circle><path d=\"M4.500 20c1-3.800 4-5.500 7.500-5.500s6.500 1.700 7.500 5.500\"></path>",
   "biz": "<rect x=\"3.5\" y=\"7.5\" width=\"17\" height=\"12\" rx=\"2\"></rect><path d=\"M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3.5 13h17\"></path>",
   "spark": "<path d=\"M11 3.5l1.9 4.6 4.6 1.9-4.6 1.9L11 16.5l-1.9-4.6L4.5 10l4.6-1.9z\"></path><path d=\"M18 14.5l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z\"></path>",
-  "x": "<path d=\"M6.5 6.5l11 11M17.5 6.5l-11 11\"></path>"
+  "x": "<path d=\"M6.5 6.5l11 11M17.5 6.5l-11 11\"></path>",
+  "web": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"></circle><path d=\"M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5S9.7 5.9 12 3.5z\"></path>",
+  "links": "<path d=\"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1\"></path><path d=\"M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1\"></path>",
+  "pages": "<path d=\"M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z\"></path><path d=\"M14 3.5v5h5M9 13h6M9 16.5h4\"></path>"
 } as const;
 export type IconName = keyof typeof PATHS;
 /** sunny, scout, pulse, atlas, local, penny and fixer are the team's tabs: Overview, Searches, Visitors, Rankings, Local SEO, Writing, Website. */

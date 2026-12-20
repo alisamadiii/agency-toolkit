@@ -13,7 +13,7 @@ Two containers from one image, plus Postgres:
 | Container | Has | Does |
 |---|---|---|
 | `web` (`ROLE=web`) | `DATABASE_URL`, `SESSION_SECRET` | The pages. Never calls Google. |
-| `worker` (`ROLE=worker`) | `DATABASE_URL`, Google, `GITHUB_TOKEN`, `ANTHROPIC_API_KEY`, `DISCORD_WEBHOOK_URL` | Runs migrations, then the morning schedule and the jobs the web app adds. Calls Claude through the API. |
+| `worker` (`ROLE=worker`) | `DATABASE_URL`, Google, `GITHUB_TOKEN`, `ANTHROPIC_API_KEY`, `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD`, `DISCORD_WEBHOOK_URL` | Runs migrations, then the morning schedule and the jobs the web app adds. Calls Claude through the API. AI answers and Backlinks from DataForSEO once a week, on the local-rankings day (`DATAFORSEO_BASE` = sandbox only for local testing). |
 
 The worker starts collecting 90 minutes before the report time (Settings, default 7:00 AM New York), 3 clients at a time. One line in `runs` per client and day means a restart never repeats finished work, and one client's failure never stops the others.
 

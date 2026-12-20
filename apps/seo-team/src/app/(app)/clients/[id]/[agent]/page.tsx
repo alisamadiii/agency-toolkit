@@ -14,12 +14,15 @@ import { changeSentence, num, parseRange, RANGE_WORDS, seenSentence, visitorsSen
 import { Atlas } from "./atlas";
 import { ConnectMissing } from "./connect";
 import { Fixer } from "./fixer";
+import { AiAnswers } from "./ai";
+import { Backlinks } from "./backlinks";
+import { Pages } from "./pages";
 import { Penny } from "./penny";
 import { ScoutReports, type Report } from "./scout-reports";
 import { WrongAddress } from "./wrong-address";
 import { SitemapButton, type SitemapView } from "./sitemap-button";
 
-const PAGES = { overview: "Overview", searches: "Searches", visitors: "Visitors", rankings: "Rankings", writing: "Writing", website: "Website" } as const;
+const PAGES = { overview: "Overview", searches: "Searches", visitors: "Visitors", google: "Google rankings", ai: "AI answers", backlinks: "Backlinks", pages: "Pages", problems: "Problems", writing: "Writing" } as const;
 type PageId = keyof typeof PAGES;
 
 export async function generateMetadata({ params }: { params: Promise<{ agent: string }> }) {
@@ -38,7 +41,10 @@ export default async function TabPage({ params, searchParams }: { params: Promis
   if (agent === "overview") return <Overview c={c} range={range} />;
   if (agent === "searches") return <Searches c={c} range={range} />;
   if (agent === "visitors") return <Visitors c={c} range={range} />;
-  if (agent === "rankings") return <Atlas c={c} pick={sp.q} />;
+  if (agent === "google") return <Atlas c={c} pick={sp.q} />;
+  if (agent === "pages") return <Pages c={c} />;
+  if (agent === "ai") return <AiAnswers c={c} />;
+  if (agent === "backlinks") return <Backlinks c={c} />;
   if (agent === "writing") return <Penny c={c} />;
   return <Fixer c={c} />;
 }

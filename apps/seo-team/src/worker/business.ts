@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Ajv } from "ajv";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { Db } from "@/db";
 import { adGroups, businessAnswers, clientDetails, clients, jobs, settings } from "@/db/schema";
 import type { askClaude } from "@/lib/ask-claude";
@@ -48,6 +48,8 @@ export async function runBusinessDraft(db: Db, jobId: number, p: BusinessPayload
   const { answer, id } = await askLogged<unknown>(db, { clientId: c.id, task: "business", subject: p.kind }, {
     systemFile: join(process.cwd(), "prompts/business.md"), schemaFile: join(process.cwd(), "schemas", DRAFTS[p.kind].schema),
     data: { task: text, business: name }, timeoutMs: 180_000, web: p.kind === "verify",
+    // The page's status line follows these. Best effort: a missed stage never stops the draft.
+    onStage: (stage) => { db.update(jobs).set({ stage }).where(and(eq(jobs.id, jobId), sql`coalesce(${jobs.stage}, 0) < ${stage}`)).catch(() => {}); },
   }, ask);
   if (!checkerFor(p.kind)(answer)) {
     await markOutcome(db, id, "dropped", "It did not match the answer format");

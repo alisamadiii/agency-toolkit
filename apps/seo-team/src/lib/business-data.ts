@@ -5,7 +5,7 @@ import { adGroups, businessAnswers, clientDetails, jobs, settings } from "@/db/s
 import { stepStates, type AdGroup, type Answers } from "./business";
 import { draftProblem, type DraftKind } from "./business-info";
 
-export type DraftJob = { id: number; kind: DraftKind; groupId: string | null; status: "waiting" | "running" | "done" | "failed"; result: unknown; at: string; problem: string | null };
+export type DraftJob = { id: number; kind: DraftKind; groupId: string | null; status: "waiting" | "running" | "done" | "failed"; result: unknown; at: string; problem: string | null; stage: 0 | 1 | 2 };
 
 /** Everything the Business tab needs for one client. */
 export async function businessFor(clientId: string) {
@@ -22,7 +22,7 @@ export async function businessFor(clientId: string) {
   for (const j of drafts) {
     const p = j.payload as { kind: DraftKind; groupId?: string; result?: unknown };
     const key = `${p.kind}:${p.groupId ?? ""}`;
-    if (!latest.has(key)) latest.set(key, { id: j.id, kind: p.kind, groupId: p.groupId ?? null, status: j.status as DraftJob["status"], result: p.result ?? null, at: j.createdAt.toISOString(), problem: j.status === "failed" ? draftProblem(j.error) : null });
+    if (!latest.has(key)) latest.set(key, { id: j.id, kind: p.kind, groupId: p.groupId ?? null, status: j.status as DraftJob["status"], result: p.result ?? null, at: j.createdAt.toISOString(), problem: j.status === "failed" ? draftProblem(j.error) : null, stage: (j.stage ?? 0) as 0 | 1 | 2 });
   }
   return {
     answers: (row?.answers ?? {}) as Answers,

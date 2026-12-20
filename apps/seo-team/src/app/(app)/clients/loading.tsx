@@ -12,7 +12,7 @@ export default function ClientLoading() {
           <div className="flex flex-col gap-2"><Bone w={200} h={18} /><Bone w={280} h={11} /></div>
         </div>
         <div className="mt-4 flex h-10 items-center gap-[22px] overflow-hidden border-b border-line">
-          {[70, 70, 60, 70, 72, 56, 58, 36, 62].map((w, i) => <Bone key={i} w={w} h={11} />)}
+          {[70, 60, 72, 64, 66].map((w, i) => <Bone key={i} w={w} h={11} />)}
         </div>
       </div>
       <Content><TabBones /></Content>

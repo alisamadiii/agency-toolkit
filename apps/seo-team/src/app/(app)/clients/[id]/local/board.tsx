@@ -86,8 +86,8 @@ function Progress({ data, clientId, profileUrl, blue, onCompare, onMark, pending
   const cls = `btn max-[760px]:flex-1 ${blue ? "btn-primary" : "btn-secondary"}`;
   const button = n.action === "compare" ? <button type="button" onClick={onCompare} className={cls}>{n.button}</button>
     : n.action === "google" ? <a href={profileUrl} target="_blank" rel="noreferrer" className={cls}>{n.button}</a>
-    : n.action === "fixer" ? <Link href={`/clients/${clientId}/website`} className={cls}>{n.button}</Link>
-    : n.action === "atlas" ? <Link href={`/clients/${clientId}/rankings`} className={cls}>{n.button}</Link>
+    : n.action === "fixer" ? <Link href={`/clients/${clientId}/problems`} className={cls}>{n.button}</Link>
+    : n.action === "atlas" ? <Link href={`/clients/${clientId}/google`} className={cls}>{n.button}</Link>
     : n.action === "mark" && n.stepId ? <button type="button" disabled={pending} onClick={() => onMark(n.stepId!)} className={cls}>{n.button}</button>
     : null;
   return (

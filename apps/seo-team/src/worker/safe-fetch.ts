@@ -22,11 +22,12 @@ const agent = new Agent({
   },
 });
 
-/** GET a page or file on the client's own domain. Follows up to 5 redirects, each checked again. */
-export async function fetchOnDomain(start: string, domain: string, timeoutMs = 10_000) {
+/** GET a page or file on the client's own domain (or any public address when `domain` is null). Follows up to 5 redirects, each checked again. */
+export async function fetchOnDomain(start: string, domain: string | null, timeoutMs = 10_000) {
   let url = new URL(start);
   for (let hop = 0; hop <= 5; hop++) {
-    if (!onDomain(url, domain)) throw new Error(`Left the client's domain: ${url.hostname}`);
+    if (!/^https?:$/.test(url.protocol)) throw new Error("Not a web address");
+    if (domain !== null && !onDomain(url, domain)) throw new Error(`Left the client's domain: ${url.hostname}`);
     const res = await fetch(url, { dispatcher: agent, redirect: "manual", headers: { "user-agent": USER_AGENT }, signal: AbortSignal.timeout(timeoutMs) });
     if (res.status >= 300 && res.status < 400 && res.headers.get("location")) {
       await res.body?.cancel();

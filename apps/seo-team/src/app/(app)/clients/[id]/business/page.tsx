@@ -21,7 +21,8 @@ export default async function BusinessPage({ params }: { params: Promise<{ id: s
       <Summary icon="biz" who="Business" what="Website, ads and emails">
         Who {c.name} serves and what to say to them. The answers feed the website, Google Ads and emails.
       </Summary>
-      {busy && <AutoRefresh every={4000} />}
+      {/* The status line follows the job's stage, read every 1.5 seconds (design spec 8d). */}
+      {busy && <AutoRefresh every={1500} />}
       <BusinessEditor key={key} clientId={c.id} businessName={data.details?.name || c.name} site={c.website} data={data} />
     </>
   );

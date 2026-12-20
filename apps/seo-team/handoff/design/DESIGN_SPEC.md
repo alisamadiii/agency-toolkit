@@ -53,7 +53,7 @@ The style is a calm, dense work tool, like Linear or Attio: white cards with hai
 | Map dot changes rank | background and text color | 220 ms ease-out |
 | Tab or page change | none | 0 |
 
-No press scaling, no bounce, no count-up numbers, no fade-in on scroll. With reduced motion on, everything happens at once.
+No press scaling, no bounce, no count-up numbers, no fade-in on scroll. The one exception is the Keep → Kept pop in 8d. With reduced motion on, everything happens at once.
 
 ## 4. Parts used everywhere
 
@@ -132,17 +132,46 @@ A grid on the dashboard: one row per client, one column per monthly step. It rep
 
 ## 6. Pages for one client
 
-| Tab | Shows |
-|---|---|
-| **Overview** `desktop-08` | Summary, the chart card (Google clicks, Visitors, Calls and forms), then Suggested improvements and Top searches side by side |
-| **Searches** `desktop-09` | Number row: Clicks, Times seen, Click rate (CTR), Average position, and the chart. Then a card with a segmented control: Queries, Pages, Countries, Devices, Search appearance, Days. Columns: name, Clicks, Seen, CTR, Position. Position is `warn` above 10 and `bad` above 20 |
-| **Visitors** `desktop-10` | Visitors and Calls and forms, the chart, "Where visitors came from" with coral bars |
-| **Rankings** `desktop-11` | See section 7 |
-| **Local SEO** `desktop-14` | See section 7b |
-| **Writing** `desktop-12` | Blog idea for this week, then Penny's suggestions |
-| **Website** `desktop-13` | Number row: Hidden pages, Broken links, Load time on a phone, Sitemap. Then Fixer's suggestions |
+Five main tabs, each with small sub-tabs (a segmented control 14px under the tab row). The Log is not a tab: it opens from the **Activity** button at the right of the client header (icon only on a phone). New features become sub-tabs, never new main tabs. Logic: `reference/lib/tabs.ts`.
 
-Switching client keeps the same tab open. Opening a client from the dashboard goes to Overview.
+| Tab | Sub-tabs | Shows |
+|---|---|---|
+| **Overview** `desktop-08` | — | Summary, the chart card (Google clicks, Visitors, Calls and forms), then Suggested improvements and Top searches side by side |
+| **Traffic** | Searches `desktop-09` · Visitors `desktop-10` | Searches: number row (Clicks, Times seen, Click rate, Average position), the chart, then a card with Queries, Pages, Countries, Devices, Search appearance, Days. Position is `warn` above 10, `bad` above 20. Visitors: Visitors and Calls and forms, the chart, "Where visitors came from" |
+| **Visibility** | Google `desktop-11` · Local `desktop-14` · AI answers `desktop-23` · Backlinks `desktop-24` | Google = section 7, Local = 7b, AI answers = 7c, Backlinks = 7d |
+| **Website** | Pages `desktop-25` · Problems `desktop-13` · Writing `desktop-12` | Pages = 7e. Problems: number row (Hidden pages, Broken links, Load time on a phone, Sitemap), then Fixer's suggestions. Writing: blog idea for this week, then Penny's suggestions |
+| **Business** | — (its own 7-step list) | Section 8c |
+
+- Breadcrumb: Clients / client / tab / sub-tab ("Clients / Riverside Auto / Visibility / AI answers"). The Log shows "Activity".
+- A main tab remembers its last sub-tab for the session. Switching client keeps the same sub-tab. Opening a client from the dashboard goes to Overview.
+- Phone (≤760): tab icons hide and the gap drops to 16px so all five fit at 390 wide; the sub-tab control scrolls sideways if it must.
+
+## 7c. AI answers
+
+Pictures `desktop-23-ai-answers.png`, `phone-20-ai-answers.png`, `dark-07-ai-answers.png`. Checked every Monday; the top bar says "Checked Monday, December 14".
+- **Number row (3):** Mentioned in "4 of 20" questions people ask AI, with the change since last month (green up, red down, gray same). Pages AI links to (count, then the paths). Top competitor ("11 of 20", its name).
+- **Questions people ask AI** table: question, Google AI, ChatGPT. Each cell is "Linked" (the answer links to the site), "Mentioned" (named, no link) in `ok`, or "No" in muted. Under it a soft coral "Next step" box with one plain suggestion.
+- **Ready for AI** card, "3 of 5 done": business details in the code, AI crawlers allowed in robots.txt, llms.txt, direct answers on service pages, same name/phone/address everywhere. A check in `ok` or an alert in `warn`, one plain line each, and "Ask Fixer" / "Ask Penny" on the ones not done.
+- Empty: "Atlas runs the first AI check on Monday."
+
+## 7d. Backlinks
+
+Pictures `desktop-24-backlinks.png`, `phone-21-backlinks.png`. Checked every Monday.
+- **Number row (4):** Sites linking here (change this month), Links in total, Lost this month (`warn` when above 0, "Worth asking for them back"), Links to dead pages (`warn`, "Fixer can redirect them").
+- **New and lost links:** a New (green) or Lost (red) pill, the site, what it links to, "Counts for Google" or "Does not count for Google", the date.
+- **Links to dead pages:** the dead address, how many sites link there, "Send to /brake-repair", Ask Fixer.
+- **Sites with the most links:** site and since when, links, Counts (Yes/No). Footnote explains "Counts".
+- Never show a domain score or spam score: they are guesses that owners can't act on.
+
+## 7e. Pages (meta tags)
+
+Pictures `desktop-25-pages.png`, `phone-22-pages.png`, `dark-08-pages.png`. Read every morning at 6:00 AM from the sitemap.
+- **Summary card:** "8 pages in the sitemap", the sitemap address and time, pills "3 good", "4 need work", "1 hidden from Google".
+- **Warning strip** when pages are linked on the site but missing from the sitemap.
+- **List (left) + detail (right, 340px, sticky).** Filters All / Need work / Hidden. Each row is a button: path, title (one line, cut with …), then Title, Description, Share as one word each ("Good" `ok`; "Too short", "70 letters", "Missing", "No image" `warn`; "Hidden" `bad`). The open row uses `--selected`. The first page that needs work opens by default.
+- **Detail:** "On Google" preview (address, blue title cut at 60, description or a muted note that Google will pick text), "When shared on Facebook or X" card (image area, or a gray box saying none), then checks: Title "29 of 60 letters, too short", Description "63 of 155 letters", Shown on Google "No, it says noindex", Share image "1200 × 630" or Missing, Main address "Points to itself". One button: "Ask Penny to fix this page" (only when something needs work).
+- Rules from `reference/lib/pages.ts`: title good at 30–60 letters, description good up to 155 and never empty, a page is "hidden" when robots says noindex or the canonical points elsewhere.
+- Phone: the list keeps Page and Title only; the detail moves below the list.
 
 ## 7. Rankings
 
@@ -242,6 +271,25 @@ The last tab for each client: the 7-step brand and Google Ads worksheet that use
 - **Footer of the step card:** "Saved just now · Used for: …", Back, and one coral "Save and continue" (last step: "Save and finish"). Saving is automatic; the button only moves on.
 - **Tips** ("Too vague / Clear") under the card on steps 1, 2 and 5.
 - **Phone:** the step list becomes a scrolling row of pills; two-column fields stack; the Claude button and Keep buttons go full width.
+
+## 8d. Claude at work
+
+Every place Claude writes (Business tab buttons, Writing drafts, "Ask Penny to fix") uses one box: `reference/components/ClaudeWorking.tsx`. Keyframes are in `theme.css` (`cw-*`). Pictures: `beat-1-idle.png` … `beat-6-kept.png`, `beat-dark-thinking.png`, and the "Claude thinking" boards on the canvas.
+
+| Beat | What moves | Timing |
+|---|---|---|
+| 1 Idle | Nothing. One button with the spark. | — |
+| 2 Thinking | Box border warms to coral 35%. A coral arc (20 of 82 units) turns around the spark; the spark breathes (scale 1.18, 18°). The status line slides up to the next stage. A 2px coral bar fills 18% → 52% → 84%. "1 of 3" on the right. For list answers, 3 gray placeholder cards rise in, 80ms apart, and pulse. | arc 1.6s linear loop · breathe 1.6s · line 450ms · bar 900ms · pulse 1.2s |
+| 3 Arriving | Placeholders are replaced by real cards, 260ms apart. Each rises 8px and fades in; its text is revealed left to right. | rise 400ms · write 600ms |
+| 4 Done | Arc fades out, the line says what came back ("Claude drafted 3 groups"). Keep → Kept fills coral with a small pop. | pop 350ms |
+
+Rules:
+- **Status lines are real.** The worker writes its stage (0 read, 1 think, 2 write) to the job; the page shows the matching line from the step's three lines. Never loop or invent stages. If writing runs long, the last line just stays.
+- Lines are short plain verbs, ending with "…": "Reading what they sell", "Thinking about who needs it most", "Writing 3 groups". Each Business step has its own three (see `BIZ_THINK` in the prototype).
+- Fill-in answers (steps 3 and 7) skip the placeholder cards; the fields fill in when done.
+- Failed: the box says "Claude could not write this one. Nothing was saved." with Try again. No red box, no error text.
+- The status line is a `role="status"` live region, so screen readers hear each stage once. Placeholders are hidden from them.
+- **Reduced motion:** no arc, breathing, pulse, rise, write or pop. Only the text changes and the cards appear.
 
 ## 9. Accessibility
 

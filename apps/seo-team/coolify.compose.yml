@@ -43,6 +43,11 @@ services:
       # Claude API key from console.anthropic.com. Optional model, default claude-sonnet-5-5.
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
       - CLAUDE_MODEL=${CLAUDE_MODEL:-}
+      # DataForSEO API login for AI answers and Backlinks (weekly). Leave DATAFORSEO_BASE empty in production:
+      # it is only for the free sandbox (https://sandbox.dataforseo.com/v3), which returns sample data.
+      - DATAFORSEO_LOGIN=${DATAFORSEO_LOGIN:-}
+      - DATAFORSEO_PASSWORD=${DATAFORSEO_PASSWORD:-}
+      - DATAFORSEO_BASE=${DATAFORSEO_BASE:-}
       # Where the daily report goes. Never print it.
       - DISCORD_WEBHOOK_URL=${DISCORD_WEBHOOK_URL:-}
     depends_on:

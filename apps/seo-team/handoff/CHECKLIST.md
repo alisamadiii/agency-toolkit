@@ -86,3 +86,20 @@ Say "pass" only with proof: a test, a screenshot or a query result.
 ## 9. Inputs
 - [ ] Every input, textarea and select uses the light gray fill at rest, in light and dark
 - [ ] Focus shows white fill, coral border and ring, and no second outline
+
+## 10. Claude at work
+- [ ] The status line changes only when `jobs.stage` changes; nothing loops
+- [ ] Cards arrive 260ms apart and the Kept pop plays once
+- [ ] With reduced motion on, only the text changes
+- [ ] A failed run says "Claude could not write this one" and saves nothing
+- [ ] Selects use the light gray fill like the other inputs
+
+## 11. Tabs and the new views
+- [ ] Five main tabs; sub-tabs only where a tab has more than one view; the Log opens from Activity
+- [ ] A main tab reopens its last sub-tab; breadcrumbs show tab and sub-tab
+- [ ] All five tabs fit at 390 wide without scrolling
+- [ ] Pages: counts in the summary match the list; the first page that needs work opens first; "Ask Penny" only when something needs work
+- [ ] Pages: a noindex page and a page whose canonical points elsewhere both show as hidden
+- [ ] AI answers and Backlinks show their empty states until a data service is set up; no sample numbers in production
+- [ ] Only approved AI questions are checked
+

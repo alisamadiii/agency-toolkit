@@ -91,7 +91,7 @@ describe("askClaude", () => {
   writeFileSync(join(dir, "p.md"), "Be plain.");
   const ask = { systemFile: join(dir, "p.md"), schemaFile: join(dir, "s.json"), data: { hello: 1 } };
   process.env.ANTHROPIC_API_KEY = "test-key";
-  type Sent = { headers: Record<string, string>; body: { system: string; tools?: unknown; output_config: unknown; messages: { content: string }[] } };
+  type Sent = { headers: Record<string, string>; body: { system: string; tools?: unknown; stream?: boolean; output_config: unknown; messages: { content: string }[] } };
   const fake = (status: number, reply: unknown, sent: Sent[] = []) =>
     (async (_url: string, init: RequestInit) => {
       sent.push({ headers: init.headers as Record<string, string>, body: JSON.parse(String(init.body)) });
@@ -124,5 +124,23 @@ describe("askClaude", () => {
     await expect(askClaude({ ...ask, fetchImpl: fake(400, { error: { type: "invalid_request_error", message: "Your credit balance is too low" } }) })).rejects.toThrow("quota");
     await expect(askClaude({ ...ask, fetchImpl: fake(200, { content: [{ type: "text", text: "I cannot" }], stop_reason: "refusal" }) })).rejects.toThrow("no usable answer");
     await expect(askClaude({ ...ask, web: true, fetchImpl: fake(200, {}) })).rejects.toThrow("not available");
+  });
+  it("streams when the page wants stages: 1 when sent, 2 at the first words, never back", async () => {
+    const sse = (events: unknown[]) => events.map((e) => `event: x\ndata: ${JSON.stringify(e)}\n\n`).join("");
+    const body = sse([{ type: "message_start" }, { type: "content_block_delta", delta: { type: "text_delta", text: '{"ok":' } },
+      { type: "content_block_delta", delta: { type: "text_delta", text: "true}" } }, { type: "message_delta", delta: { stop_reason: "end_turn" } }]);
+    const sent: Sent[] = [];
+    const streamFetch = (async (_url: string, init: RequestInit) => {
+      sent.push({ headers: init.headers as Record<string, string>, body: JSON.parse(String(init.body)) });
+      // Split in the middle of a line, as the network does.
+      return new Response(new ReadableStream({ start(c) { const e = new TextEncoder(); c.enqueue(e.encode(body.slice(0, 50))); c.enqueue(e.encode(body.slice(50))); c.close(); } }), { status: 200 });
+    }) as unknown as typeof fetch;
+    const stages: number[] = [];
+    const r = await askClaude<{ ok: boolean }>({ ...ask, fetchImpl: streamFetch, onStage: (n) => stages.push(n) });
+    expect(r).toEqual({ ok: true });
+    expect(stages).toEqual([1, 2]);
+    expect(sent[0]!.body.stream).toBe(true);
+    const failing = (async () => new Response(sse([{ type: "error", error: { type: "overloaded_error", message: "busy" } }]), { status: 200 })) as unknown as typeof fetch;
+    await expect(askClaude({ ...ask, fetchImpl: failing, onStage: () => {} })).rejects.toThrow("overloaded_error");
   });
 });

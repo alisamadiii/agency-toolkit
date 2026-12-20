@@ -2,7 +2,7 @@ import "server-only";
 import { and, asc, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import { cache } from "react";
 import { db } from "@/db";
-import { blogIdeas, changeReviews, clients, commits, connections, drafts, githubRepos, jobs, gaDaily, gaSources, gaTotals, googleSites, gscDaily, gscRows, keywords, rankPoints, rankRivals, runs, settings, siteChecks, sitemaps, suggestions } from "@/db/schema";
+import { blogIdeas, changeReviews, clients, commits, connections, drafts, githubRepos, jobs, gaDaily, gaSources, gaTotals, googleSites, gscDaily, gscRows, keywords, rankPoints, rankRivals, runs, settings, siteChecks, sitePages, sitemaps, suggestions } from "@/db/schema";
 import type { SuggestionRow } from "@/components/page/SuggestionList";
 import { byLine, bySuggestionOrder } from "./team";
 import { changeDays } from "./changes";
@@ -190,6 +190,11 @@ export async function draftList() {
 export async function latestCheck(clientId: string) {
   const [c] = await db.select().from(siteChecks).where(eq(siteChecks.clientId, clientId)).orderBy(desc(siteChecks.checkedAt)).limit(1);
   return c ? { ...c, hiddenPages: c.hiddenPages as { url: string; reason: string }[], brokenLinks: c.brokenLinks as { from: string; to: string; status: number }[], copies: c.copies as { url: string; reason: string }[], pageIssues: c.pageIssues as { url: string; issue: string }[] } : null;
+}
+
+/** Website > Pages: every page Fixer read this morning, in the sitemap first, then by path. */
+export async function pagesFor(clientId: string) {
+  return db.select().from(sitePages).where(eq(sitePages.clientId, clientId)).orderBy(desc(sitePages.inSitemap), asc(sitePages.path));
 }
 
 /** This week's blog idea: the lowest place still open or being written. */

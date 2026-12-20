@@ -13,6 +13,9 @@ import type { Business } from "./google/business";
 import { discoverProfiles, refreshProfile, refreshProfiles } from "./profile";
 import { log } from "./log";
 import { runBusinessDraft, type BusinessPayload } from "./business";
+import { checkAiAnswers, proposeQuestions } from "./ai-answers";
+import { checkBacklinks } from "./backlinks";
+import { dataForSeo } from "./weekly";
 import { writeLog } from "./log-entry";
 import { describeJob } from "@/lib/log-rows";
 import { collectAll, loadSettings, markFirstReports, refreshLogo } from "./morning";
@@ -26,10 +29,20 @@ class NoRetry extends Error {}
  */
 async function claimJob(db: Db): Promise<Job | null> {
   const rows = await db.execute<Job>(sql`
-    update jobs set status = 'running', tries = tries + 1
-    where id = (select id from jobs where status = 'waiting' and run_after <= now() and kind in ('discover','first_report','sync_changes','submit_sitemap','profile','run_now','business_draft') order by id for update skip locked limit 1)
-    returning id, kind, payload, status, tries, run_after as "runAfter", error, created_at as "createdAt"`);
+    update jobs set status = 'running', tries = tries + 1, stage = 0
+    where id = (select id from jobs where status = 'waiting' and run_after <= now() and kind in ('discover','first_report','sync_changes','submit_sitemap','profile','run_now','business_draft','ai_questions','ai_check','backlinks') order by id for update skip locked limit 1)
+    returning id, kind, payload, status, tries, run_after as "runAfter", error, stage, created_at as "createdAt"`);
   return rows[0] ?? null;
+}
+
+/**
+ * One worker runs at a time, so at start any owner-button job still marked running was cut off by a restart.
+ * It fails with plain words so the page stops waiting; the owner presses the button again.
+ */
+export async function failOrphanJobs(db: Db) {
+  const rows = await db.update(jobs).set({ status: "failed", error: "The worker stopped while this job ran" })
+    .where(and(eq(jobs.status, "running"), sql`${jobs.kind} in ('business_draft','ai_questions','ai_check','backlinks')`)).returning({ id: jobs.id });
+  if (rows.length) log("warn", `jobs: ${rows.length} cut off by a restart, marked failed`);
 }
 
 async function run(db: Db, google: Google, gh: GitHub | null, biz: Business | null, job: Job) {
@@ -38,6 +51,23 @@ async function run(db: Db, google: Google, gh: GitHub | null, biz: Business | nu
     // with its reason, and they press the button again.
     try { await runBusinessDraft(db, job.id, job.payload as BusinessPayload); }
     catch (e) { throw new NoRetry((e as Error).message); }
+    return;
+  }
+  if (job.kind === "ai_questions" || job.kind === "ai_check" || job.kind === "backlinks") {
+    // The owner's buttons on AI answers, Backlinks and the client's settings. Never tried again by itself: each try can cost money.
+    const { clientId } = job.payload as { clientId: string };
+    try {
+      if (job.kind === "ai_questions") { log("info", `AI questions: Claude added ${await proposeQuestions(db, clientId)}`); return; }
+      const d = dataForSeo();
+      if (!d) throw new Error("DataForSEO is not set up on the worker");
+      const [client] = await db.select().from(clients).where(eq(clients.id, clientId));
+      if (!client) return;
+      const day = wallClock(new Date(), (await loadSettings(db)).timeZone).day;
+      // The page shows "3 of 17 questions" from this. Best effort: a missed update never stops the check.
+      const progress = (done: number, all: number) => { db.update(jobs).set({ payload: sql`${jobs.payload} || ${JSON.stringify({ progress: { done, all } })}::jsonb` }).where(eq(jobs.id, job.id)).catch(() => {}); };
+      if (job.kind === "ai_check") await checkAiAnswers(db, d, client, day, progress);
+      else await checkBacklinks(db, d, client, day);
+    } catch (e) { throw new NoRetry((e as Error).message); }
     return;
   }
   if (job.kind === "run_now") {

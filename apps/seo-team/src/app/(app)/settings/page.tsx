@@ -3,6 +3,7 @@ import { PageTitle } from "@/components/ui";
 import { AutoRefresh } from "@/components/page/AutoRefresh";
 import { SubmitButton } from "@/components/page/SubmitButton";
 import { connectionStates, getSettings, runNowState } from "@/lib/data";
+import { paidLast30 } from "@/lib/visibility-data";
 import { runNow } from "@/app/actions/settings";
 import { signOut } from "@/app/sign-in/actions";
 import { Fields, PasswordRow, Row, Section } from "./fields";
@@ -13,7 +14,7 @@ export const metadata = { title: "Settings · SEO Team" };
 const zoneWords = (tz: string) => `${tz.split("/").pop()!.replace(/_/g, " ")} time`;
 
 export default async function SettingsPage() {
-  const [s, c, run] = await Promise.all([getSettings(), connectionStates(), runNowState()]);
+  const [s, c, run, spent] = await Promise.all([getSettings(), connectionStates(), runNowState(), paidLast30()]);
   const running = run?.status === "waiting" || run?.status === "running";
   const when = (d: Date) => d.toLocaleString("en-US", { timeZone: s.timeZone, month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   const runSub = running ? "The team is working. Numbers, the Google profile, Fixer and Claude. This page updates by itself."
@@ -26,7 +27,8 @@ export default async function SettingsPage() {
   };
   const google = state("google", "Run pnpm google:connect, then put the token on the worker");
   const claude = state("claude", "Set ANTHROPIC_API_KEY on the worker");
-  const seo = state("dataforseo", "Atlas uses it for Maps rankings");
+  const seo = state("dataforseo", "AI answers and Backlinks, once a week");
+  const seoSub = `${seo.sub}${seo.sub ? " · " : ""}$${spent.toFixed(2)} spent in the last 30 days`;
   const gh = state("github", "Set GITHUB_TOKEN on the worker (read only)");
   const business = state("business", "Run pnpm google:connect --business, then put the token on the worker");
   return (
@@ -39,7 +41,7 @@ export default async function SettingsPage() {
           <Row name="Google Business Profile" sub={business.sub}><span className={`text-[13px] ${business.className}`}>{business.text}</span></Row>
           <Row name="Claude API" sub={claude.sub}><span className={`text-[13px] ${claude.className}`}>{claude.text}</span></Row>
           <Row name="GitHub" sub={gh.sub}><span className={`text-[13px] ${gh.className}`}>{gh.text}</span></Row>
-          <Row name="DataForSEO" sub={seo.sub}><span className={`text-[13px] ${seo.className}`}>{seo.text}</span></Row>
+          <Row name="DataForSEO" sub={seoSub}><span className={`text-[13px] ${seo.className}`}>{seo.text}</span></Row>
         </Section>
         <Section title="The daily check" order="order-5">
           <Row name="Run the daily check now" sub={runSub}>

@@ -57,6 +57,25 @@ export function canonicalOf(html: string, base: URL): string | null {
   return null;
 }
 
+/** The robots meta tags (robots and googlebot) joined with the X-Robots-Tag header, as one plain line. */
+export function robotsText(html: string, header: string): string {
+  const out: string[] = [];
+  for (const tag of html.match(/<meta\b[^>]*>/gi) ?? [])
+    if (/name\s*=\s*["']?(robots|googlebot)["']?/i.test(tag)) { const c = attr(tag, "content"); if (c) out.push(c.trim()); }
+  if (header.trim()) out.push(header.trim());
+  return out.join(", ");
+}
+
+/** The og:image address, made absolute. */
+export function ogImageOf(html: string, base: URL): string | null {
+  for (const tag of html.match(/<meta\b[^>]*>/gi) ?? []) {
+    if ((attr(tag, "property") ?? attr(tag, "name") ?? "").toLowerCase() !== "og:image") continue;
+    const c = attr(tag, "content");
+    if (c) try { return new URL(c.trim(), base).href; } catch { return null; }
+  }
+  return null;
+}
+
 /** <loc> entries of a sitemap, and whether it is an index of other sitemaps. */
 export function sitemapLocs(xml: string): { locs: string[]; index: boolean } {
   const locs = [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)].map((m) => m[1].replace(/&amp;/g, "&"));

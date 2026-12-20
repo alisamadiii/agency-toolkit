@@ -78,21 +78,11 @@
   .btn[aria-busy="true"]::before { animation: none; border-right-color: currentColor; opacity: 0.45; }
 }
 
-/* Claude at work (Business tab): text and cards ease in, the ring turns. Still under reduced motion. */
-@keyframes ai-enter { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-@keyframes ai-trace { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
-@layer components {
-  .ai-enter { animation: ai-enter 260ms ease-out both; }
-  .ai-stagger > * { animation: ai-enter 320ms ease-out both; }
-  .ai-stagger > :nth-child(2) { animation-delay: 70ms; }
-  .ai-stagger > :nth-child(3) { animation-delay: 140ms; }
-  .ai-stagger > :nth-child(4) { animation-delay: 210ms; }
-  .ai-stagger > :nth-child(5) { animation-delay: 280ms; }
-  .ai-stagger > :nth-child(n+6) { animation-delay: 350ms; }
-  .ai-trace { animation: ai-trace 1.4s linear infinite; }
-  .ai-bar { transition: width 600ms ease-out; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ai-enter, .ai-stagger > *, .ai-trace { animation: none; }
-  .ai-bar { transition: none; }
-}
+/* Claude at work (DESIGN_SPEC 8d). Every one is off with reduced motion. */
+@keyframes cw-spin { to { transform: rotate(360deg); } }
+@keyframes cw-breathe { 0%, 100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.18) rotate(18deg); } }
+@keyframes cw-pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@keyframes cw-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes cw-write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes cw-pop { from { transform: scale(.9); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { [data-cw] * { animation: none !important; transition: none !important; } }

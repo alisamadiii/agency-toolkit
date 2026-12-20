@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { blockedBy, canonicalOf, duplicates, footerText, hasLocalBusiness, hasNoindex, internalLinks, isCopy, pageIssues, pageParts, robotsRules, sitemapLocs } from "./fixer";
+import { blockedBy, canonicalOf, duplicates, footerText, hasLocalBusiness, hasNoindex, internalLinks, isCopy, ogImageOf, pageIssues, pageParts, robotsRules, robotsText, sitemapLocs } from "./fixer";
 
 describe("robots.txt", () => {
   const txt = "User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /cart\n\nUser-agent: GPTBot\nDisallow: /secret";
@@ -80,5 +80,18 @@ describe("local business checks", () => {
   it("reads the footer text, with phone links", () => {
     expect(footerText('<footer><p>Bunny&#39;s Donut Shop</p><a href="tel:+19045550142">Call us</a><script>x()</script></footer>')).toBe("Bunny's Donut Shop +19045550142 Call us");
     expect(footerText("<main>no footer</main>")).toBeNull();
+  });
+});
+
+describe("pages tab tags", () => {
+  const base = new URL("https://shop.example/brakes");
+  it("joins robots meta tags and the header", () => {
+    expect(robotsText('<meta name="robots" content="noindex, follow"><meta name="googlebot" content="nosnippet">', "noarchive")).toBe("noindex, follow, nosnippet, noarchive");
+    expect(robotsText("<p>hi</p>", "")).toBe("");
+  });
+  it("reads og:image as an absolute address", () => {
+    expect(ogImageOf('<meta property="og:image" content="/img/share.jpg">', base)).toBe("https://shop.example/img/share.jpg");
+    expect(ogImageOf('<meta content="https://cdn.example/a.png" property="og:image">', base)).toBe("https://cdn.example/a.png");
+    expect(ogImageOf('<meta property="og:image:width" content="1200">', base)).toBeNull();
   });
 });

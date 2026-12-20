@@ -114,3 +114,12 @@
 @media (prefers-reduced-transparency: reduce) {
   .topbar { background: var(--page); backdrop-filter: none; }
 }
+
+/* Claude at work (DESIGN_SPEC 8d). Every one is off with reduced motion. */
+@keyframes cw-spin { to { transform: rotate(360deg); } }
+@keyframes cw-breathe { 0%, 100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.18) rotate(18deg); } }
+@keyframes cw-pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@keyframes cw-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes cw-write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes cw-pop { from { transform: scale(.9); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { [data-cw] * { animation: none !important; transition: none !important; } }

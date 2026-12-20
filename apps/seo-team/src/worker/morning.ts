@@ -15,6 +15,7 @@ import type { Business } from "./google/business";
 import { refreshProfiles } from "./profile";
 import { findLogo } from "./logo";
 import { log } from "./log";
+import { isoWeekday, weeklyChecks } from "./weekly";
 import { trimAiLog } from "./ai-log";
 import { logRun, trimLog } from "./log-entry";
 
@@ -24,7 +25,7 @@ const RETRY_AFTER_MS = 30_000;
 
 export async function loadSettings(db: Db) {
   const [s] = await db.select().from(settings).limit(1);
-  return { reportTime: s?.reportTime ?? "07:00", timeZone: s?.timeZone ?? "America/New_York" };
+  return { reportTime: s?.reportTime ?? "07:00", timeZone: s?.timeZone ?? "America/New_York", localWeekday: s?.localWeekday ?? 1 };
 }
 
 /**
@@ -120,6 +121,8 @@ export async function morningTick(db: Db, google: Google, gh: GitHub | null, biz
     await trimLog(db).catch((e) => log("warn", `could not trim the Log tab: ${(e as Error).message}`));
     await checkAllSites(db);
     if (gh) { await discoverRepos(db, gh); await changesAll(db, gh, s.timeZone); }
+    // AI answers and Backlinks, once a week on the local-rankings day, after Fixer has read the pages.
+    if (isoWeekday(w.day) === s.localWeekday) await weeklyChecks(db, w.day).catch((e) => log("error", `weekly: ${(e as Error).message}`));
   }
   const [h, m] = s.reportTime.split(":").map(Number);
   if (wallClock(now, s.timeZone).minutes >= h * 60 + m) await markFirstReports(db, w.day);

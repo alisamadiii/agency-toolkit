@@ -11,7 +11,7 @@ export function ClientLogo({ src, size, keepSpace }: { src: string | null; size:
 export function Select({ className = "", children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <span className={`relative block max-w-full ${className}`}>
-      <select {...rest} className="h-8 w-full appearance-none rounded-control border border-line-strong bg-card py-0 pl-2.5 pr-[30px] text-[13px] max-[760px]:h-9">{children}</select>
+      <select {...rest} className="h-8 w-full appearance-none rounded-control border border-line-strong bg-field py-0 transition-[background-color,border-color,box-shadow] duration-[120ms] focus:border-accent focus:bg-card focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent)_22%,transparent)] focus:outline-none motion-reduce:transition-none pl-2.5 pr-[30px] text-[13px] max-[760px]:h-9">{children}</select>
       <svg viewBox="0 0 24 24" aria-hidden className="pointer-events-none absolute right-[9px] top-1/2 -mt-2 size-4 fill-none stroke-text-muted stroke-[1.75]" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
     </span>
   );

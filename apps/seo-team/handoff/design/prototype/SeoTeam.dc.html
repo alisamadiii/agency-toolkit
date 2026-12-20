@@ -276,6 +276,63 @@ button.mc:hover{background:var(--hover)}
 .field:focus,.sel select:focus{outline:0;background:var(--panel);border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
 @media (prefers-reduced-motion:reduce){.field,.sel select{transition:none}}
 .app .field:focus-visible,.app .sel select:focus-visible{outline:0}
+.bzspark{position:relative}
+.bzring{position:absolute;inset:-2px;width:30px;height:30px;opacity:0;transition:opacity .3s}
+.bzring circle{fill:none;stroke:var(--accent);stroke-width:1.5;stroke-dasharray:20 62;stroke-linecap:round}
+.think .bzring{opacity:1;animation:bzspin 1.6s linear infinite}
+.think .bzsp{animation:bzbreathe 1.6s ease-in-out infinite}
+.think{border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
+@keyframes bzspin{to{transform:rotate(360deg)}}
+@keyframes bzbreathe{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.18) rotate(18deg)}}
+.bzlines{height:20px;overflow:hidden}
+.bzlines-in{transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.bzln{height:20px;line-height:20px;font-size:13px;font-weight:600;opacity:0;transition:opacity .35s}
+.bzln.on{opacity:1}.bzln.past{opacity:0}
+.bzbar2{height:2px;border-radius:2px;background:var(--line);margin-top:12px;overflow:hidden}
+.bzbar2 span{display:block;height:100%;background:var(--accent);border-radius:2px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.bzskc{animation:bzrise .4s cubic-bezier(.2,.8,.2,1) both}
+.bzsk{height:9px;border-radius:5px;background:var(--line);animation:bzpulse 1.2s ease-in-out infinite}
+@keyframes bzpulse{0%,100%{opacity:.55}50%{opacity:1}}
+.bzarr{animation:bzrise .4s cubic-bezier(.2,.8,.2,1) both}
+.bzwr{animation:bzwrite .6s cubic-bezier(.3,.7,.2,1) both}
+@keyframes bzrise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes bzwrite{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.bzcard button[aria-pressed=true]{animation:bzpop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bzpop{from{transform:scale(.9)}to{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.think .bzring,.think .bzsp,.bzsk,.bzarr,.bzwr,.bzskc,.bzcard button[aria-pressed=true]{animation:none}.bzlines-in,.bzbar2 span,.bzln{transition:none}}
+.chact{display:flex;gap:8px;align-items:center;flex:none}
+.actb[aria-pressed=true]{background:var(--sel);border-color:var(--line2)}
+.subtabs{margin:14px 0 -4px}
+.kpis.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.aitip{display:flex;gap:10px;align-items:flex-start;margin:0 16px 16px;padding:10px 12px;border-radius:8px;background:var(--soft)}
+.rlist{list-style:none;margin:0;padding:4px 16px}
+.rlist li{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)}.rlist li:first-child{border-top:0}
+.rlist li .btn{flex:none}
+.pgsum{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:14px 16px}
+.pgchips{display:flex;flex-wrap:wrap;gap:6px}
+.pgextra{display:flex;gap:8px;padding:10px 14px;border-radius:9px;background:color-mix(in srgb,var(--warn) 10%,transparent);color:var(--fg2)}
+.pgsplit{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.pghead,.pgrow{display:grid;grid-template-columns:minmax(0,1fr) 86px 86px 70px;gap:10px;align-items:center;padding:9px 16px}
+.pghead{border-bottom:1px solid var(--line)}
+.pgrow{width:100%;border:0;background:transparent;color:var(--fg);text-align:left;cursor:pointer;font:inherit}
+.pgrow:hover{background:var(--hover)}.pgrow[aria-pressed=true]{background:var(--sel)}
+.pgpath{display:block;font-weight:500}.pgtitle{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgdet{position:sticky;top:68px}
+.pggoog{margin-top:6px;padding:12px;border:1px solid var(--line);border-radius:9px}
+.pgshare-c{margin-top:6px;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.pgimg{height:120px;display:grid;place-items:center;align-content:center;gap:6px;background:var(--sel);color:var(--mut);font-size:12px;text-align:center;padding:0 16px}
+.pgimg.on{background:var(--soft);color:var(--at)}
+.pgchecks{margin:14px 0 0}.pgchecks div{display:flex;justify-content:space-between;gap:10px;padding:8px 0}
+.pgchecks dt{font-size:13px;color:var(--fg2)}.pgchecks dd{margin:0;font-size:13px;font-weight:500;text-align:right}
+@media (max-width:1080px){.pgsplit{grid-template-columns:minmax(0,1fr)}.pgdet{position:static}}
+@media (max-width:760px){
+.actl,.hidem{display:none}.actb{width:36px;padding:0;justify-content:center}
+.kpis.k3{grid-template-columns:minmax(0,1fr)!important}.kpis.k3 .kpi{border-left:0;border-top:1px solid var(--line)}.kpis.k3 .kpi:first-child{border-top:0}
+.subtabs .seg{max-width:100%;overflow-x:auto;scrollbar-width:none}
+.pghead,.pgrow{grid-template-columns:minmax(0,1fr) 80px}.pghead span:nth-child(n+3),.pgdesc,.pgshare{display:none}
+.rlist{padding:4px 14px}
+}
+@media (max-width:760px){.ch{position:relative}.ch .cm{padding-right:44px}.chact{position:absolute;top:0;right:0}.tabs{gap:16px}.tab .i{display:none}.tab{font-size:13.5px}}
 </style>
 </helmet>
 <div class="app" data-theme="{{ theme }}">
@@ -304,6 +361,10 @@ button.mc:hover{background:var(--hover)}
 <symbol id="biz" viewBox="0 0 24 24"><rect x="3.5" y="7.5" width="17" height="12" rx="2"></rect><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3.5 13h17"></path></symbol>
 <symbol id="spark" viewBox="0 0 24 24"><path d="M11 3.5l1.9 4.6 4.6 1.9-4.6 1.9L11 16.5l-1.9-4.6L4.5 10l4.6-1.9z"></path><path d="M18 14.5l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z"></path></symbol>
 <symbol id="x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"></path></symbol>
+<symbol id="web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"></circle><path d="M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5S9.7 5.9 12 3.5z"></path></symbol>
+<symbol id="ai" viewBox="0 0 24 24"><path d="M11 3.5l1.9 4.6 4.6 1.9-4.6 1.9L11 16.5l-1.9-4.6L4.5 10l4.6-1.9z"></path><path d="M18 14.5l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z"></path></symbol>
+<symbol id="links" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"></path><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></symbol>
+<symbol id="pages" viewBox="0 0 24 24"><path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"></path><path d="M14 3.5v5h5M9 13h6M9 16.5h4"></path></symbol>
 <symbol id="logo-riverside" viewBox="0 0 60 60"><rect width="60" height="60" rx="14" fill="#fff"></rect><path d="M20 38V13h12.500a8 8 0 0 1 1.500 15.800L41 38h-7.600l-6-8.500H26V38zM26 18.500v6h6a3 3 0 0 0 0-6z" fill="#16325c"></path><path d="M11 47q6.300-5 12.700 0t12.600 0T49 47" fill="none" stroke="#2f8fd6" stroke-width="4" stroke-linecap="round"></path></symbol><symbol id="logo-palm" viewBox="0 0 60 60"><rect width="60" height="60" rx="14" fill="#fff1e2"></rect><circle cx="30" cy="30" r="17.500" fill="none" stroke="#e8558f" stroke-width="9"></circle><g fill="none" stroke="#2b7d4f" stroke-width="2.800" stroke-linecap="round"><path d="M30 39V27"></path><path d="M30 27q-6-4-8.500 1.500M30 27q6-4 8.500 1.500M30 27q-3-5.500-7-4M30 27q3-5.500 7-4"></path></g></symbol><symbol id="logo-n0" viewBox="0 0 60 60"><rect width="60" height="60" rx="14" fill="#14395b"></rect><g fill="none" stroke="#fff" stroke-width="3.800" stroke-linecap="round" stroke-linejoin="round"><circle cx="30" cy="15.500" r="4"></circle><path d="M30 19.500V47M22 26h16M13.500 34.500C14.500 42 21 47 30 47s15.500-5 16.500-12.500"></path></g></symbol>
 </svg>
 <aside class="side" aria-label="Navigation">
@@ -325,8 +386,9 @@ button.mc:hover{background:var(--hover)}
 <sc-if value="{{ head }}" hint-placeholder-val="{{ false }}">
 <div class="ch"><span class="clogo"><sc-if value="{{ head.logo }}" hint-placeholder-val="{{ true }}"><svg width="40" height="40" aria-hidden="true" style="display: block"><use href="{{ head.logo }}"></use></svg></sc-if></span>
 <div class="cm"><div class="cn"><h1 class="h1">{{ head.name }}</h1><span class="pill" style="color: {{ head.color }}">{{ head.status }}</span></div><div class="t13 muted" style="margin-top: 2px">{{ head.site }} · Search Console and Analytics connected</div></div>
-<sc-if value="{{ toMap }}" hint-placeholder-val="{{ false }}"><button class="btn p" onClick="{{ toAtlas }}"><svg class="i" aria-hidden="true"><use href="#atlas"></use></svg>See local rankings</button></sc-if></div>
-<nav class="tabs" aria-label="Client pages"><sc-for list="{{ team }}" as="n" hint-placeholder-count="7"><button class="tab p" onClick="{{ n.open }}" aria-pressed="{{ n.on }}"><svg class="i" aria-hidden="true"><use href="{{ n.ref }}"></use></svg>{{ n.tab }}</button></sc-for></nav>
+<div class="chact"><sc-if value="{{ toMap }}" hint-placeholder-val="{{ false }}"><button class="btn p hidem" onClick="{{ toAtlas }}"><svg class="i" aria-hidden="true"><use href="#atlas"></use></svg>See local rankings</button></sc-if><button class="btn p actb" onClick="{{ openLog }}" aria-pressed="{{ logOn }}" aria-label="Activity"><svg class="i" aria-hidden="true"><use href="#log"></use></svg><span class="actl">Activity</span></button></div></div>
+<nav class="tabs" aria-label="Client pages"><sc-for list="{{ team }}" as="n" hint-placeholder-count="5"><button class="tab p" onClick="{{ n.open }}" aria-pressed="{{ n.on }}"><svg class="i" aria-hidden="true"><use href="{{ n.ref }}"></use></svg>{{ n.tab }}</button></sc-for></nav>
+<sc-if value="{{ subs }}" hint-placeholder-val="{{ false }}"><div class="subtabs"><div class="seg" role="group" aria-label="{{ group }} pages"><sc-for list="{{ subs }}" as="u" hint-placeholder-count="3"><button class="p" onClick="{{ u.pick }}" aria-pressed="{{ u.on }}">{{ u.label }}</button></sc-for></div></div></sc-if>
 </sc-if>
 
 <sc-if value="{{ plainHead }}" hint-placeholder-val="{{ true }}"><header class="ph"><h1 class="h1">{{ title }}</h1><sc-if value="{{ plainSub }}" hint-placeholder-val="{{ false }}"><p>{{ summary }}</p></sc-if></header></sc-if>
@@ -605,18 +667,21 @@ button.mc:hover{background:var(--hover)}
 <p class="fg2" style="margin: 0; max-width: 680px">{{ biz.step.lead }}</p>
 
 <sc-if value="{{ biz.draft }}" hint-placeholder-val="{{ false }}">
-<div class="bzai">
-<div class="bzai-h"><span class="bzspark" aria-hidden="true"><svg class="i i14"><use href="#spark"></use></svg></span>
+<div class="{{ biz.draft.boxCls }}">
+<div class="bzai-h"><span class="bzspark" aria-hidden="true"><svg class="bzring" viewBox="0 0 30 30"><circle cx="15" cy="15" r="13"></circle></svg><svg class="i i14 bzsp"><use href="#spark"></use></svg></span>
 <div class="bzai-t">
 <sc-if value="{{ biz.draft.idleOn }}" hint-placeholder-val="{{ true }}"><div class="t13" style="font-weight: 600">Not sure? Claude can write the first draft.</div><div class="t12 muted">It uses everything already saved for this client.</div></sc-if>
-<sc-if value="{{ biz.draft.busy }}" hint-placeholder-val="{{ false }}"><div class="t13" style="font-weight: 600">Claude is writing…</div><div class="t12 muted">About 20 seconds. You can keep editing.</div></sc-if>
+<sc-if value="{{ biz.draft.busy }}" hint-placeholder-val="{{ false }}"><div class="bzlines" role="status" aria-live="polite"><div class="bzlines-in" style="transform: {{ biz.draft.shift }}"><sc-for list="{{ biz.draft.lines }}" as="l" hint-placeholder-count="3"><div class="{{ l.cls }}">{{ l.t }}…</div></sc-for></div></div><div class="t12 muted">About 20 seconds. You can keep editing.</div></sc-if>
 <sc-if value="{{ biz.draft.ready }}" hint-placeholder-val="{{ false }}"><div class="t13" style="font-weight: 600">{{ biz.draft.title }}</div><div class="t12 muted">{{ biz.draft.note }}</div></sc-if>
 </div>
 <sc-if value="{{ biz.draft.idleOn }}" hint-placeholder-val="{{ true }}"><button class="btn p" onClick="{{ biz.draft.run }}"><svg class="i i14" aria-hidden="true"><use href="#spark"></use></svg>{{ biz.draft.idle }}</button></sc-if>
+<sc-if value="{{ biz.draft.busy }}" hint-placeholder-val="{{ false }}"><span class="t12 muted num">{{ biz.draft.stageText }}</span></sc-if>
 <sc-if value="{{ biz.draft.ready }}" hint-placeholder-val="{{ false }}"><button class="btn q p" onClick="{{ biz.draft.again }}">Draft again</button></sc-if>
 </div>
+<sc-if value="{{ biz.draft.busy }}" hint-placeholder-val="{{ false }}"><div class="bzbar2" aria-hidden="true"><span style="width: {{ biz.draft.bar }}"></span></div></sc-if>
+<sc-if value="{{ biz.draft.hasSkel }}" hint-placeholder-val="{{ false }}"><div class="bzsug" aria-hidden="true"><sc-for list="{{ biz.draft.skel }}" as="k" hint-placeholder-count="3"><div class="bzcard bzskc" style="animation-delay: {{ k.delay }}"><div style="flex: 1"><div class="bzsk" style="width: {{ k.w }}"></div><div class="bzsk" style="width: {{ k.w2 }}; height: 7px; margin-top: 8px"></div></div><div class="bzsk" style="width: 64px; height: 28px; border-radius: 7px"></div></div></sc-for></div></sc-if>
 <sc-if value="{{ biz.draft.hasMissing }}" hint-placeholder-val="{{ false }}"><div class="bzmiss"><div class="t12" style="font-weight: 600; color: var(--warn)">Fill these in first for a better draft</div><sc-for list="{{ biz.draft.missing }}" as="m" hint-placeholder-count="2"><div class="t12" style="display: flex; justify-content: space-between; gap: 10px; margin-top: 4px"><span class="fg2">{{ m.label }}</span><button class="lk p" style="font-size: 12px" onClick="{{ m.open }}">{{ m.step }}</button></div></sc-for></div></sc-if>
-<sc-if value="{{ biz.draft.showCards }}" hint-placeholder-val="{{ false }}"><div class="bzsug"><sc-for list="{{ biz.draft.cards }}" as="c" hint-placeholder-count="3"><div class="bzcard"><div style="flex: 1; min-width: 0"><div class="t13" style="font-weight: 500">{{ c.t }}</div><sc-if value="{{ c.sub }}" hint-placeholder-val="{{ true }}"><div class="t12 muted" style="margin-top: 2px">{{ c.sub }}</div></sc-if></div><button class="{{ c.cls }}" onClick="{{ c.keep }}" aria-pressed="{{ c.on }}" style="height: 28px; font-size: 12px"><svg class="i i14" aria-hidden="true"><use href="{{ c.icon }}"></use></svg>{{ c.label }}</button></div></sc-for></div></sc-if>
+<sc-if value="{{ biz.draft.showCards }}" hint-placeholder-val="{{ false }}"><div class="bzsug"><sc-for list="{{ biz.draft.cards }}" as="c" hint-placeholder-count="3"><div class="bzcard bzarr" style="animation-delay: {{ c.delay }}"><div class="bzwr" style="flex: 1; min-width: 0; animation-delay: {{ c.delay }}"><div class="t13" style="font-weight: 500">{{ c.t }}</div><sc-if value="{{ c.sub }}" hint-placeholder-val="{{ true }}"><div class="t12 muted" style="margin-top: 2px">{{ c.sub }}</div></sc-if></div><button class="{{ c.cls }}" onClick="{{ c.keep }}" aria-pressed="{{ c.on }}" style="height: 28px; font-size: 12px"><svg class="i i14" aria-hidden="true"><use href="{{ c.icon }}"></use></svg>{{ c.label }}</button></div></sc-for></div></sc-if>
 </div>
 </sc-if>
 
@@ -702,6 +767,67 @@ button.mc:hover{background:var(--hover)}
 <sc-if value="{{ biz.tip }}" hint-placeholder-val="{{ false }}"><section class="card bztip"><div class="t13" style="font-weight: 600">{{ biz.tip.head }}</div><div class="bz2" style="margin-top: 8px"><div><div class="t12" style="color: var(--bad); font-weight: 600">Too vague</div><div class="t13 fg2">"{{ biz.tip.vague }}"</div></div><div><div class="t12" style="color: var(--ok); font-weight: 600">Clear</div><div class="t13 fg2">"{{ biz.tip.clear }}"</div></div></div></section></sc-if>
 </div>
 </div>
+</sc-if>
+
+<sc-if value="{{ aiv }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ aiv.none }}" hint-placeholder-val="{{ false }}"><section class="card"><div class="card-b t13 muted">Atlas runs the first AI check on Monday. You'll see which AI answers mention this business.</div></section></sc-if>
+<sc-if value="{{ aiv.kpis }}" hint-placeholder-val="{{ false }}">
+<section class="card kpis k3" aria-label="AI answers"><sc-for list="{{ aiv.kpis }}" as="k" hint-placeholder-count="3"><div class="kpi"><div class="kl">{{ k.label }}</div><div class="kv">{{ k.big }}</div><div class="kd muted" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ k.small }}</div><sc-if value="{{ k.move }}" hint-placeholder-val="{{ false }}"><div class="t12" style="color: {{ k.moveColor }}; margin-top: 2px">{{ k.move }}</div></sc-if></div></sc-for></section>
+<div class="grid2">
+<section class="card"><div class="card-h"><h2>Questions people ask AI</h2><span class="t12 muted">Google AI Overviews and ChatGPT</span></div>
+<table class="tbl"><thead><tr><th scope="col">Question</th><th scope="col">Google AI</th><th scope="col">ChatGPT</th></tr></thead>
+<tbody><sc-for list="{{ aiv.qs }}" as="q" hint-placeholder-count="5"><tr><th scope="row" class="t13" style="font-weight: 400">{{ q.q }}</th><td style="color: {{ q.g.color }}; white-space: nowrap">{{ q.g.text }}</td><td style="color: {{ q.c.color }}; white-space: nowrap">{{ q.c.text }}</td></tr></sc-for></tbody></table>
+<div class="aitip"><svg class="i i14" aria-hidden="true" style="color: var(--at); flex: none; margin-top: 2px"><use href="#spark"></use></svg><div class="t13"><b style="font-weight: 600">Next step:</b> {{ aiv.tip }}</div></div>
+</section>
+<section class="card"><div class="card-h"><h2>Ready for AI</h2><span class="t12 muted">{{ aiv.readyCount }}</span></div>
+<ul class="rlist"><sc-for list="{{ aiv.ready }}" as="r" hint-placeholder-count="5"><li><svg class="i i14" aria-hidden="true" style="color: {{ r.color }}; flex: none; margin-top: 2px"><use href="{{ r.icon }}"></use></svg><div style="flex: 1; min-width: 0"><div class="t13" style="font-weight: 500">{{ r.t }}</div><div class="t12 muted">{{ r.sub }}</div></div><sc-if value="{{ r.hasFix }}" hint-placeholder-val="{{ false }}"><button class="btn q p" style="height: 28px; font-size: 12px" onClick="{{ r.open }}">{{ r.fix }}</button></sc-if></li></sc-for></ul>
+</section>
+</div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{ lnk }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ lnk.none }}" hint-placeholder-val="{{ false }}"><section class="card"><div class="card-b t13 muted">Atlas checks backlinks on Monday. You'll see which sites link here.</div></section></sc-if>
+<sc-if value="{{ lnk.kpis }}" hint-placeholder-val="{{ false }}">
+<section class="card kpis" aria-label="Backlinks"><sc-for list="{{ lnk.kpis }}" as="k" hint-placeholder-count="4"><div class="kpi"><div class="kl">{{ k.label }}</div><div class="kv">{{ k.big }}</div><div class="kd" style="color: {{ k.color }}">{{ k.small }}</div></div></sc-for></section>
+<div class="grid2">
+<section class="card"><div class="card-h"><h2>New and lost links</h2><span class="t12 muted">Last 30 days</span></div>
+<ul class="rlist"><sc-for list="{{ lnk.changes }}" as="c" hint-placeholder-count="4"><li><span class="pill" style="color: {{ c.tagColor }}; flex: none">{{ c.tag }}</span><div style="flex: 1; min-width: 0"><div class="t13" style="font-weight: 500">{{ c.site }}</div><div class="t12 muted">{{ c.what }} · {{ c.counts }}</div></div><span class="t12 muted" style="white-space: nowrap">{{ c.when }}</span></li></sc-for></ul>
+</section>
+<div style="display: flex; flex-direction: column; gap: 20px; min-width: 0">
+<sc-if value="{{ lnk.hasBroken }}" hint-placeholder-val="{{ false }}"><section class="card"><div class="card-h"><h2>Links to dead pages</h2></div>
+<ul class="rlist"><sc-for list="{{ lnk.broken }}" as="b" hint-placeholder-count="2"><li><svg class="i i14" aria-hidden="true" style="color: var(--warn); flex: none; margin-top: 2px"><use href="#alert"></use></svg><div style="flex: 1; min-width: 0"><div class="t13" style="font-weight: 500">{{ b.from }}</div><div class="t12 muted">{{ b.n }} · {{ b.to }}</div></div><button class="btn q p" style="height: 28px; font-size: 12px" onClick="{{ b.open }}">Ask Fixer</button></li></sc-for></ul></section></sc-if>
+<section class="card"><div class="card-h"><h2>Sites with the most links</h2></div>
+<table class="tbl"><thead><tr><th scope="col">Site</th><th scope="col" class="r">Links</th><th scope="col">Counts</th></tr></thead>
+<tbody><sc-for list="{{ lnk.top }}" as="t" hint-placeholder-count="4"><tr><th scope="row" class="t13" style="font-weight: 400">{{ t.site }}<div class="t12 muted">Since {{ t.since }}</div></th><td class="r">{{ t.n }}</td><td style="color: {{ t.countsColor }}">{{ t.counts }}</td></tr></sc-for></tbody></table>
+<div class="t12 muted" style="padding: 10px 16px; border-top: 1px solid var(--line)">"Counts" means Google gives the link weight. Many social links don't count.</div></section>
+</div>
+</div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{ pgs }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ pgs.none }}" hint-placeholder-val="{{ false }}"><section class="card"><div class="card-b t13 muted">Fixer reads the sitemap tomorrow morning. Every page will show here with its tags.</div></section></sc-if>
+<sc-if value="{{ pgs.rows }}" hint-placeholder-val="{{ false }}">
+<section class="card pgsum"><div style="min-width: 0"><div class="t13" style="font-weight: 600">{{ pgs.count }}</div><div class="t12 muted">{{ pgs.sitemap }} · read today at 6:00 AM</div></div><div class="pgchips"><sc-for list="{{ pgs.chips }}" as="c" hint-placeholder-count="3"><span class="pill" style="color: {{ c.color }}">{{ c.t }}</span></sc-for></div></section>
+<sc-if value="{{ pgs.extra }}" hint-placeholder-val="{{ false }}"><div class="pgextra t13"><svg class="i i14" aria-hidden="true" style="color: var(--warn); flex: none; margin-top: 2px"><use href="#alert"></use></svg><span>{{ pgs.extra }}</span></div></sc-if>
+<div class="pgsplit">
+<section class="card" style="overflow: hidden"><div class="card-h"><div class="seg" role="group" aria-label="Show pages"><sc-for list="{{ pgs.filters }}" as="f" hint-placeholder-count="3"><button class="p" onClick="{{ f.pick }}" aria-pressed="{{ f.on }}">{{ f.label }}</button></sc-for></div></div>
+<div class="pghead t12 muted" aria-hidden="true"><span>Page</span><span>Title</span><span>Description</span><span>Share</span></div>
+<sc-for list="{{ pgs.rows }}" as="r" hint-placeholder-count="6"><button class="pgrow p" onClick="{{ r.pick }}" aria-pressed="{{ r.on }}" style="border-top: {{ r.line }}"><span style="min-width: 0"><span class="t13 pgpath">{{ r.path }}</span><span class="t12 muted pgtitle">{{ r.title }}</span></span><span class="t12" style="color: {{ r.tc }}">{{ r.t }}</span><span class="t12 pgdesc" style="color: {{ r.dc }}">{{ r.d }}</span><span class="t12 pgshare" style="color: {{ r.shc }}">{{ r.sh }}</span></button></sc-for>
+<sc-if value="{{ pgs.empty }}" hint-placeholder-val="{{ false }}"><div class="card-b t13 muted">{{ pgs.empty }}</div></sc-if>
+</section>
+<aside class="card pgdet" aria-label="Tags for {{ pgs.d.path }}"><div class="card-h"><h2 class="num">{{ pgs.d.path }}</h2></div>
+<div class="card-b">
+<div class="t12 muted">On Google</div>
+<div class="pggoog"><div class="t12 fg2">{{ pgs.d.gUrl }}</div><div style="font-size: 16px; line-height: 1.3; color: var(--link); margin-top: 2px">{{ pgs.d.gTitle }}</div><div class="t13" style="margin-top: 4px; color: {{ pgs.d.gDescColor }}">{{ pgs.d.gDesc }}</div></div>
+<div class="t12 muted" style="margin-top: 16px">When shared on Facebook or X</div>
+<div class="pgshare-c"><sc-if value="{{ pgs.d.hasImg }}" hint-placeholder-val="{{ true }}"><div class="pgimg on"><svg class="i" aria-hidden="true"><use href="#web"></use></svg>Share image</div></sc-if><sc-if value="{{ pgs.d.needsImg }}" hint-placeholder-val="{{ false }}"><div class="pgimg">No share image. A gray box shows instead.</div></sc-if><div style="padding: 8px 10px"><div class="t12 muted">{{ pgs.d.site }}</div><div class="t13" style="font-weight: 600">{{ pgs.d.shareTitle }}</div></div></div>
+<dl class="pgchecks"><sc-for list="{{ pgs.d.checks }}" as="c" hint-placeholder-count="5"><div style="border-top: {{ c.line }}"><dt>{{ c.k }}</dt><dd style="color: {{ c.color }}">{{ c.v }}</dd></div></sc-for></dl>
+<sc-if value="{{ pgs.d.needsFix }}" hint-placeholder-val="{{ true }}"><button class="btn p" style="width: 100%; justify-content: center; margin-top: 14px" onClick="{{ pgs.d.fix }}"><svg class="i i14" aria-hidden="true"><use href="#spark"></use></svg>Ask Penny to fix this page</button></sc-if>
+</div></aside>
+</div>
+</sc-if>
 </sc-if>
 
 <sc-if value="{{ blogs }}" hint-placeholder-val="{{ false }}">
@@ -857,7 +983,7 @@ button.mc:hover{background:var(--hover)}
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["signin","dashboard","add","setup","drafts","blog","settings","sunny","scout","pulse","atlas","local","compare","connect","penny","fixer","log","logpalm","biz","bizkw","bizad"],"default":"dashboard"},"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":1745}}'>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["signin","dashboard","add","setup","drafts","blog","settings","sunny","scout","pulse","atlas","local","compare","connect","penny","fixer","log","logpalm","biz","bizkw","bizad","bizthink","ai","links","pages"],"default":"dashboard"},"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":1745}}'>
 const RED = 'var(--bad)', GREEN = 'var(--ok)', AMBER = 'var(--warn)', GREY = 'var(--mut)';
 const LINE = '1px solid var(--line)';
 const SITES = {
@@ -892,7 +1018,7 @@ const SITES = {
 const IDS = Object.keys(SITES);
 const AGENTS = {
   sunny: ['Sunny', 'Overview', 'sunny'], scout: ['Scout', 'Google searches', 'scout'], pulse: ['Pulse', 'Website visitors', 'pulse'],
-  atlas: ['Atlas', 'Local rankings', 'atlas'], local: ['Local SEO', 'Step by step', 'local'], penny: ['Penny', 'Titles and pages', 'penny'], fixer: ['Fixer', 'Website problems', 'fixer'], log: ['Log', 'Everything the team did', 'log'], biz: ['Business', 'Brand and Google Ads answers', 'biz']
+  atlas: ['Atlas', 'Local rankings', 'atlas'], local: ['Local SEO', 'Step by step', 'local'], penny: ['Penny', 'Titles and pages', 'penny'], fixer: ['Fixer', 'Website problems', 'fixer'], log: ['Log', 'Everything the team did', 'log'], biz: ['Business', 'Brand and Google Ads answers', 'biz'], ai: ['Atlas', 'AI answers, checked every Monday', 'ai'], links: ['Atlas', 'Backlinks, checked every Monday', 'links'], pages: ['Fixer', 'Every page and its tags', 'pages']
 };
 const GSC = {
   riverside: { says: 'Riverside was seen less this week, and the brake repair page fell to position 31.',
@@ -1180,11 +1306,81 @@ const BIZ_FILL = [
   ['A day in the shop is a day without fares.', 'Same-day oil changes and brakes, with a free ride back to the car.', 'Back on the road today, so you never miss a fare'],
   ['Every van in the shop costs the business money.', 'One shop for every van, with one simple monthly bill.', 'Keep every van running with one shop and one bill']
 ];
+// The three status lines while Claude works, per step. Real stages from the worker in the app.
+const BIZ_THINK = {
+  2: ['Reading what they sell', 'Thinking about who needs it most', 'Writing 3 groups'],
+  3: ['Reading the audience groups', 'Finding the pain for each group', 'Writing the headlines'],
+  4: ['Reading their name and groups', 'Trying different angles', 'Writing 10 taglines'],
+  7: ['Reading this group\u2019s keywords', 'Matching them to what they sell', 'Writing lines to the letter limit']
+};
+// Client tabs: 5 groups, each with its own sub-tabs. The Log moves to the Activity button.
+const GROUPS = [
+  ['overview', 'Overview', '#sunny', [['sunny', 'Overview']]],
+  ['traffic', 'Traffic', '#pulse', [['scout', 'Searches'], ['pulse', 'Visitors']]],
+  ['vis', 'Visibility', '#atlas', [['atlas', 'Google'], ['local', 'Local'], ['ai', 'AI answers'], ['links', 'Backlinks']]],
+  ['web', 'Website', '#web', [['pages', 'Pages'], ['fixer', 'Problems'], ['penny', 'Writing']]],
+  ['biz', 'Business', '#biz', [['biz', 'Business']]]
+];
+// AI answers: what Google AI Overviews and ChatGPT say when people ask about this kind of business. Checked every Monday.
+const AIV = {
+  riverside: {
+    asked: 20, mentioned: 4, last: 2, linked: ['/brake-repair', '/oil-change'], rival: ['Westside Tire & Auto', 11],
+    qs: [['Best brake repair on the Westside of Jacksonville', 'mentioned', 'linked'], ['Honest mechanic near 32210', 'no', 'mentioned'],
+      ['Same-day oil change Jacksonville', 'no', 'no'], ['Who fixes check engine lights near me', 'linked', 'no'], ['Cheap tire shop Jacksonville', 'no', 'no'], ['Auto repair open Saturday Jacksonville', 'no', 'mentioned']],
+    ready: [['Business details in the code', 'Google and AI can read the name, hours and address.', true, ''],
+      ['AI crawlers allowed', 'ChatGPT and Google AI are allowed to read the site.', true, ''],
+      ['llms.txt file', 'A short plain-text guide to the site, for AI tools.', false, 'fixer'],
+      ['Direct answers on service pages', 'Only 1 of 6 service pages answers common questions.', false, 'penny'],
+      ['Same name, phone and address everywhere', 'The site and Google Business Profile match.', true, '']],
+    tip: 'Add a short questions-and-answers block to /oil-change. Pages that answer the question directly get linked more often.' },
+  palm: {
+    asked: 16, mentioned: 7, last: 7, linked: ['/', '/custom-boxes'], rival: ['Dunkin\u2019 Palm Ave', 9],
+    qs: [['Best donuts in Jacksonville', 'linked', 'mentioned'], ['Vegan donuts Jacksonville', 'mentioned', 'linked'], ['Donut catering for an office in Jacksonville', 'no', 'no'],
+      ['Donut shop open at 5 AM near me', 'linked', 'no'], ['Custom birthday donuts Jacksonville', 'no', 'mentioned']],
+    ready: [['Business details in the code', 'Google and AI can read the name, hours and address.', true, ''],
+      ['AI crawlers allowed', 'ChatGPT is blocked in robots.txt.', false, 'fixer'],
+      ['llms.txt file', 'A short plain-text guide to the site, for AI tools.', true, ''],
+      ['Direct answers on service pages', 'The catering page has no answers to common questions.', false, 'penny'],
+      ['Same name, phone and address everywhere', 'The site and Google Business Profile match.', true, '']],
+    tip: 'Let ChatGPT read the site: one line in robots.txt blocks it. Fixer can draft the change for you to approve.' }
+};
+// Backlinks: other sites that link to this one. Checked every Monday.
+const LINKS = {
+  riverside: { sites: 38, sitesWas: 36, links: 214, lost: 3, broken: 2,
+    changes: [['new', 'jaxdailyrecord.com', 'December 11', 'Links to /brake-repair', true], ['lost', 'yelp.com', 'December 9', 'Was linking to the home page', true],
+      ['lost', 'westsideblog.net', 'December 3', 'Was linking to /oil-change', false], ['new', 'mapquest.com', 'December 2', 'Links to the home page', false], ['lost', 'autoforum.example', 'November 28', 'Was linking to /tires', false]],
+    brokenList: [['/brakes', 4, '/brake-repair'], ['/services/tires.html', 2, '/tires']],
+    top: [['yelp.com', 41, true, 'March 2025'], ['facebook.com', 33, false, 'June 2024'], ['bbb.org', 12, true, 'January 2026'], ['jaxdailyrecord.com', 3, true, 'December 2026'], ['mapquest.com', 2, true, 'December 2026']] },
+  palm: { sites: 61, sitesWas: 58, links: 402, lost: 1, broken: 0,
+    changes: [['new', 'jacksonville.com', 'December 14', 'Links to /custom-boxes', true], ['new', 'eater.com', 'December 6', 'Links to the home page', true], ['lost', 'tripadvisor.com', 'December 1', 'Was linking to the home page', true]],
+    brokenList: [],
+    top: [['instagram.com', 88, false, 'May 2024'], ['yelp.com', 52, true, 'May 2024'], ['jacksonville.com', 6, true, 'December 2026'], ['eater.com', 2, true, 'December 2026']] }
+};
+// Pages: every page in the sitemap and its tags. Read every morning.
+const PAGES = {
+  riverside: { sitemap: 'riversideauto.example/sitemap.xml', extra: ['/old-specials'],
+    list: [
+      ['/', 'Riverside Auto | Car Repair on the Westside of Jacksonville', 'Honest car repair on the Westside: brakes, oil changes, tires and check engine lights. A price before we start.', true, true],
+      ['/brake-repair', 'Brake Repair | Riverside Auto', 'Fast brake repair on the Westside with a price before we start.', false, false, 'noindex'],
+      ['/oil-change', 'Oil Change in Jacksonville, Same Day | Riverside Auto', 'Same-day oil changes on the Westside. Walk in or book online in 30 seconds.', true, true],
+      ['/tires', 'Tires | Riverside Auto | Tires Jacksonville Cheap Tires Best Tire Shop', 'New and used tires, mounted and balanced the same day.', true, true],
+      ['/check-engine-light', 'Check Engine Light Diagnosis in Jacksonville | Riverside Auto', '', true, true],
+      ['/contact', 'Contact', 'Call, text or stop by Riverside Auto at 4120 Blanding Blvd.', true, true],
+      ['/about', 'About Riverside Auto', 'A family shop on the Westside since 2009.', true, false],
+      ['/fleet', 'Fleet Repair for Small Businesses | Riverside Auto', 'One shop for every van, with one monthly bill.', true, true]] },
+  palm: { sitemap: 'palmdonuts.example/sitemap.xml', extra: [],
+    list: [
+      ['/', 'Palm Donuts | Fresh Donuts at 5 AM in Jacksonville', 'Hot glazed, filled and vegan donuts made every morning on Palm Ave.', true, true],
+      ['/menu', 'Menu | Palm Donuts', 'Every donut we make, with prices.', true, true],
+      ['/custom-boxes', 'Custom Donut Boxes for Birthdays and Offices | Palm Donuts', 'Custom boxes in your colors, ready the next day.', true, true],
+      ['/catering', 'Catering', '', true, false],
+      ['/vegan', 'Vegan Donuts in Jacksonville | Palm Donuts', 'Vegan donuts every day, made in their own fryer.', true, true]] }
+};
 
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { theme: props.theme === 'dark' ? 'dark' : 'light', q: '', logf: 'all', logOpen: props.start === 'logpalm' ? { [LOG.palm[0].day + LOG.palm[0].rows[1].time + LOG.palm[0].rows[1].title]: true } : {}, logCopied: '', bz: JSON.parse(JSON.stringify(BIZ)), bstep: props.start === 'bizkw' ? { palm: 6 } : props.start === 'bizad' ? { palm: 7 } : {}, bd: props.start === 'biz' ? { 'riverside:2': 'ready' } : {}, bkg: {}, bchk: {}, bsaved: 0, view: props.start && props.start !== 'add' ? ({ blog: 'drafts', compare: 'local', connect: 'local', logpalm: 'log', bizkw: 'biz', bizad: 'biz' }[props.start] || props.start) : 'dashboard', add: props.start === 'add' ? { i: 0, sc: FOUND[0][2], ga: FOUND[0][3] } : null, added: props.start === 'setup' ? [{ i: 0, sc: FOUND[0][2], ga: FOUND[0][3] }] : [], fresh: 0, open: props.start === 'blog' ? 'd3' : 'd2', sent: {}, asking: false, change: '', set: { time: '7:00 AM', day: 'Monday', discord: true, email: false, blog: true }, range: 0, metric: 'clicks', done: {}, at: null, frame: 0, shop: props.start === 'connect' ? 'oakleaf' : props.start === 'logpalm' || props.start === 'bizkw' || props.start === 'bizad' ? 'palm' : 'riverside', seo: { done: {}, notes: {}, fixed: {}, open: {}, linked: {}, extra: {}, sent: {}, edit: null, text: '', only: false, copied: '', cmp: props.start === 'compare' ? { site: 'Jax Chamber', f: 'phone' } : null }, word: 0, more: false, gm: 'clicks', tab: 'queries', idea: {}, asked: {} };
+    this.state = { theme: props.theme === 'dark' ? 'dark' : 'light', q: '', logf: 'all', logOpen: props.start === 'logpalm' ? { [LOG.palm[0].day + LOG.palm[0].rows[1].time + LOG.palm[0].rows[1].title]: true } : {}, logCopied: '', bz: JSON.parse(JSON.stringify(BIZ)), bstep: props.start === 'bizkw' ? { palm: 6 } : props.start === 'bizad' ? { palm: 7 } : {}, bd: props.start === 'biz' ? { 'riverside:2': 'ready' } : props.start === 'bizthink' ? { 'riverside:2': 'busy' } : {}, bstage: props.start === 'bizthink' ? { 'riverside:2': 1 } : {}, bkg: {}, bchk: {}, bsaved: 0, view: props.start && props.start !== 'add' ? ({ blog: 'drafts', compare: 'local', connect: 'local', logpalm: 'log', bizkw: 'biz', bizad: 'biz', bizthink: 'biz' }[props.start] || props.start) : 'dashboard', add: props.start === 'add' ? { i: 0, sc: FOUND[0][2], ga: FOUND[0][3] } : null, added: props.start === 'setup' ? [{ i: 0, sc: FOUND[0][2], ga: FOUND[0][3] }] : [], fresh: 0, open: props.start === 'blog' ? 'd3' : 'd2', sent: {}, asking: false, change: '', set: { time: '7:00 AM', day: 'Monday', discord: true, email: false, blog: true }, range: 0, metric: 'clicks', done: {}, at: null, frame: 0, shop: props.start === 'connect' ? 'oakleaf' : props.start === 'logpalm' || props.start === 'bizkw' || props.start === 'bizad' ? 'palm' : 'riverside', seo: { done: {}, notes: {}, fixed: {}, open: {}, linked: {}, extra: {}, sent: {}, edit: null, text: '', only: false, copied: '', cmp: props.start === 'compare' ? { site: 'Jax Chamber', f: 'phone' } : null }, word: 0, more: false, gm: 'clicks', tab: 'queries', idea: {}, asked: {} };
     this.live = null;
   }
   componentWillUnmount() { cancelAnimationFrame(this.raf); }
@@ -1346,19 +1542,20 @@ class Component extends DCLogic {
     const TAB = { sunny: 'Overview', scout: 'Searches', pulse: 'Visitors', atlas: 'Rankings', local: 'Local SEO', penny: 'Writing', fixer: 'Website', log: 'Log', biz: 'Business' };
     const top = o.rail.slice(0, 2).concat({ name: 'Settings', label: 'Settings', ref: '#settings', on: s.view === 'settings', badge: '', open: o.openSettings });
     const clientList = o.rail.slice(2).filter((n) => !q || n.full.toLowerCase().includes(q));
-    const shop = SITES[s.shop], A = AGENTS[s.view], PAGE = { dashboard: 'Dashboard', drafts: 'Drafts', settings: 'Settings', signin: 'Sign in' };
+    const T = this.tabs(s), shop = SITES[s.shop], A = AGENTS[s.view], PAGE = { dashboard: 'Dashboard', drafts: 'Drafts', settings: 'Settings', signin: 'Sign in' };
     return { ...o,
       theme: s.theme, themeLabel: s.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode', themeIcon: s.theme === 'dark' ? '#sun' : '#moon',
       flipTheme: () => this.setState((p) => ({ theme: p.theme === 'dark' ? 'light' : 'dark' })),
       q: s.q, setQ: (e) => { const q = e.target.value; this.setState({ q }); }, navTop: top, clientList, noMatch: !clientList.length,
-      crumbs: home ? (s.view === 'setup' ? ['Clients', FOUND[s.fresh][0]] : ['SEO Team', PAGE[s.view]]) : ['Clients', shop.name, TAB[s.view]],
-      team: o.team.map((n) => ({ ...n, tab: TAB[n.ref.slice(1)] })),
+      crumbs: home ? (s.view === 'setup' ? ['Clients', FOUND[s.fresh][0]] : ['SEO Team', PAGE[s.view]]) : ['Clients', shop.name, T.group].concat(T.sub ? [T.sub] : []),
+      team: T.team, subs: home ? null : T.subs, group: T.group, logOn: s.view === 'log', openLog: () => this.go({ view: 'log' }),
+      aiv: s.view === 'ai' ? this.ai(s) : null, lnk: s.view === 'links' ? this.links(s) : null, pgs: s.view === 'pages' ? this.pages(s) : null,
       head: home ? null : { name: shop.name, status: shop.status, color: shop.color, logo: LOGO[s.shop] || '', site: PLACE[s.shop].info.web },
       plainHead: home, plainSub: home && s.view !== 'dashboard' && !!o.summary,
-      agent: s.view === 'dashboard' ? { ref: '#sunny', name: 'Sunny', role: 'Morning summary, 7:00 AM' } : home ? null : { ref: '#' + s.view, name: A[0], role: s.view === 'local' ? 'Shared with Client Hub' : s.view === 'log' ? 'Last 30 days' : s.view === 'biz' ? 'Website, ads and emails' : A[1] },
+      agent: s.view === 'dashboard' ? { ref: '#sunny', name: 'Sunny', role: 'Morning summary, 7:00 AM' } : home ? null : { ref: '#' + s.view, name: A[0], role: s.view === 'local' ? 'Shared with Client Hub' : s.view === 'log' ? 'Last 30 days, in plain words' : s.view === 'biz' ? 'Website, ads and emails' : A[1] },
       tipGrid: o.hasSearches ? 'grid2' : '',
       month: s.view === 'dashboard' ? this.month(s) : null,
-      log: s.view === 'log' ? this.log(s) : null, biz: s.view === 'biz' ? this.biz(s) : null, topCls: o.showRange && s.view !== 'log' && s.view !== 'biz' ? 'top' : 'top notop', showTips: o.showTips && s.view !== 'log' && s.view !== 'biz', showRange: o.showRange && s.view !== 'log'
+      log: s.view === 'log' ? this.log(s) : null, biz: s.view === 'biz' ? this.biz(s) : null, topCls: o.showRange && !['log', 'biz', 'ai', 'links', 'pages'].includes(s.view) ? 'top' : 'top notop', showTips: o.showTips && !['log', 'biz', 'ai', 'links', 'pages'].includes(s.view), showRange: o.showRange && s.view !== 'log'
     };
   }
   bizStatus(b, id) {
@@ -1384,8 +1581,11 @@ class Component extends DCLogic {
     const val = (fn) => (e) => { const v = e.target.value; put((c) => fn(c, v)); };
     const goStep = (n) => () => this.setState((p) => ({ bstep: { ...p.bstep, [id]: n } }));
     const gi0 = Math.min(s.bkg[id] || 0, Math.max(0, b.kw.length - 1)), dkey = id + ':' + step + (step === 7 ? ':' + gi0 : ''), dstate = s.bd[dkey] || 'idle';
-    const run = (fill) => () => { this.setState((p) => ({ bd: { ...p.bd, [dkey]: 'busy' }, bstep: { ...p.bstep, [id]: step } }));
-      setTimeout(() => { if (fill) put(fill); this.setState((p) => ({ bd: { ...p.bd, [dkey]: 'ready' } })); }, 1400); };
+    const stage = (n) => this.setState((p) => ({ bstage: { ...p.bstage, [dkey]: n } }));
+    // In the real app each stage comes from the worker. Here the three stages play on a timer.
+    const run = (fill) => () => { this.setState((p) => ({ bd: { ...p.bd, [dkey]: 'busy' }, bstage: { ...p.bstage, [dkey]: 0 }, bstep: { ...p.bstep, [id]: step } }));
+      setTimeout(() => stage(1), 1300); setTimeout(() => stage(2), 2600);
+      setTimeout(() => { if (fill) put(fill); this.setState((p) => ({ bd: { ...p.bd, [dkey]: 'ready' } })); }, 3600); };
     const words = (t) => (t || '').trim().split(/\s+/).filter(Boolean).length;
     const segs = b.groups.filter((g) => has(g.who));
     const missing = (list) => list.filter(([ok]) => !ok).map(([, label, n]) => ({ label, step: 'Add in step ' + n, open: goStep(n) }));
@@ -1462,6 +1662,12 @@ class Component extends DCLogic {
       draft.state = dstate; draft.idleOn = dstate === 'idle'; draft.busy = dstate === 'busy'; draft.ready = dstate === 'ready';
       draft.run = draft.run || run(null); draft.again = draft.run; draft.hasMissing = draft.missing.length > 0;
       draft.showCards = draft.ready && draft.cards.length > 0;
+      const st = Math.min(2, s.bstage[dkey] || 0), LINES = BIZ_THINK[step] || BIZ_THINK[2];
+      draft.lines = LINES.map((t, i) => ({ t, cls: 'bzln' + (i === st ? ' on' : i < st ? ' past' : '') }));
+      draft.shift = 'translateY(-' + st * 20 + 'px)'; draft.bar = ['18%', '52%', '84%'][st]; draft.stageText = (st + 1) + ' of 3';
+      draft.skel = draft.busy && !draft.fill ? [62, 72, 54].map((w, i) => ({ w: w + '%', w2: (80 - i * 9) + '%', delay: i * 80 + 'ms' })) : [];
+      draft.hasSkel = draft.skel.length > 0; draft.boxCls = draft.busy ? 'bzai think' : 'bzai';
+      draft.cards.forEach((c, i) => { c.delay = (i * 260) + 'ms'; });
     }
     const left = S.st.filter((x) => x[0] !== 'done').length;
     const UNL = { 0: 'step 2', 1: 'steps 3 and 4', 5: 'step 7' };
@@ -1480,6 +1686,77 @@ class Component extends DCLogic {
       tip: TIP ? { head: TIP[0], vague: TIP[1], clear: TIP[2] } : null, saved: savedAgo,
       back: step > 1 ? goStep(step - 1) : null, fwd: goStep(step < 7 ? step + 1 : 1), fwdText: step < 7 ? 'Save and continue' : 'Save and finish',
       fwdSub: step < 7 ? 'Next: ' + BSTEPS[step].title : 'Back to step 1' };
+  }
+  tabs(s) {
+    const g = GROUPS.find((x) => x[3].some((t) => t[0] === s.view));
+    const team = GROUPS.map(([gid, label, ref, subs]) => ({ tab: label, ref, on: !!g && g[0] === gid,
+      open: () => this.go({ view: (s.lastSub || {})[gid] || subs[0][0] }) }));
+    const subs = g && g[3].length > 1 ? g[3].map(([v, label]) => ({ label, on: v === s.view,
+      pick: () => this.go({ view: v, lastSub: { ...(this.state.lastSub || {}), [g[0]]: v } }) })) : null;
+    return { team, subs, group: g ? g[1] : 'Activity', sub: g && g[3].length > 1 ? g[3].find((t) => t[0] === s.view)[1] : null };
+  }
+  ai(s) {
+    const A = AIV[s.shop];
+    if (!A) return { none: true };
+    const W = { linked: ['Linked', 'var(--ok)', '#check'], mentioned: ['Mentioned', 'var(--ok)', '#check'], no: ['No', 'var(--mut)', ''] };
+    const cell = (k) => ({ text: W[k][0], color: W[k][1], icon: W[k][2], hasIcon: !!W[k][2] });
+    const up = A.mentioned - A.last;
+    return { none: false,
+      kpis: [{ label: 'Mentioned in', big: A.mentioned + ' of ' + A.asked, small: 'questions people ask AI', move: up > 0 ? '\u2191 ' + up + ' since last month' : up < 0 ? '\u2193 ' + -up + ' since last month' : 'Same as last month', moveColor: up > 0 ? 'var(--ok)' : up < 0 ? 'var(--bad)' : 'var(--mut)' },
+        { label: 'Pages AI links to', big: String(A.linked.length), small: A.linked.join(', '), move: '', moveColor: '' },
+        { label: 'Top competitor', big: A.rival[1] + ' of ' + A.asked, small: A.rival[0], move: '', moveColor: '' }],
+      qs: A.qs.map(([q, g, c], i) => ({ q, g: cell(g), c: cell(c), line: i ? '1px solid var(--line)' : '0' })),
+      ready: A.ready.map(([t, sub, ok, who]) => ({ t, sub, ok, bad: !ok, icon: ok ? '#check' : '#alert', color: ok ? 'var(--ok)' : 'var(--warn)',
+        hasFix: !!who, fix: who === 'penny' ? 'Ask Penny' : 'Ask Fixer', open: () => this.go({ view: who || 'fixer' }) })),
+      readyCount: A.ready.filter((r) => r[2]).length + ' of ' + A.ready.length + ' done', tip: A.tip };
+  }
+  links(s) {
+    const L = LINKS[s.shop];
+    if (!L) return { none: true };
+    const d = L.sites - L.sitesWas;
+    return { none: false,
+      kpis: [{ label: 'Sites linking here', big: String(L.sites), small: (d >= 0 ? '\u2191 ' + d : '\u2193 ' + -d) + ' this month', color: d >= 0 ? 'var(--ok)' : 'var(--bad)' },
+        { label: 'Links in total', big: L.links.toLocaleString('en-US'), small: 'from all those sites', color: 'var(--mut)' },
+        { label: 'Lost this month', big: String(L.lost), small: L.lost ? 'Worth asking for them back' : 'None lost', color: L.lost ? 'var(--warn)' : 'var(--mut)' },
+        { label: 'Links to dead pages', big: String(L.broken), small: L.broken ? 'Fixer can redirect them' : 'All links work', color: L.broken ? 'var(--warn)' : 'var(--mut)' }],
+      changes: L.changes.map(([k, site, when, what, counts], i) => ({ site, when, what, counts: counts ? 'Counts for Google' : 'Does not count for Google',
+        tag: k === 'new' ? 'New' : 'Lost', tagColor: k === 'new' ? 'var(--ok)' : 'var(--bad)', line: i ? '1px solid var(--line)' : '0' })),
+      hasBroken: L.brokenList.length > 0,
+      broken: L.brokenList.map(([from, n, to]) => ({ from, n: n + (n === 1 ? ' site links here' : ' sites link here'), to: 'Send to ' + to, open: () => this.go({ view: 'fixer' }) })),
+      top: L.top.map(([site, n, counts, since]) => ({ site, n: String(n), counts: counts ? 'Yes' : 'No', countsColor: counts ? 'var(--ok)' : 'var(--mut)', since })) };
+  }
+  pages(s) {
+    const P = PAGES[s.shop];
+    if (!P) return { none: true };
+    const check = ([path, title, desc, idx, img, why]) => {
+      const tl = title.length, dl = desc.length;
+      const t = tl < 30 ? ['Too short', 'warn'] : tl > 60 ? [tl + ' letters', 'warn'] : ['Good', 'ok'];
+      const dd = !dl ? ['Missing', 'warn'] : dl > 155 ? ['Too long', 'warn'] : ['Good', 'ok'];
+      const sh = img ? ['Good', 'ok'] : ['No image', 'warn'];
+      const state = !idx ? 'hidden' : [t, dd, sh].some((x) => x[1] === 'warn') ? 'work' : 'good';
+      return { path, title, desc, idx, img, why, t, dd, sh, state, tl, dl };
+    };
+    const all = P.list.map(check), f = s.pgF || 'all', n = { work: all.filter((x) => x.state === 'work').length, hidden: all.filter((x) => x.state === 'hidden').length };
+    const shown = all.map((x, i) => ({ ...x, i })).filter((x) => f === 'all' || x.state === f);
+    const sel = Math.min((s.pgSel || {})[s.shop] ?? all.findIndex((x) => x.state !== 'good'), all.length - 1), X = all[Math.max(0, sel)];
+    const C = { ok: 'var(--ok)', warn: 'var(--warn)', bad: 'var(--bad)' }, site = PLACE[s.shop].info.web;
+    const cut = (t, m) => t.length > m ? t.slice(0, m - 1).trimEnd() + '\u2026' : t;
+    return { none: false, sitemap: P.sitemap, count: all.length + ' pages in the sitemap',
+      chips: [[all.length - n.work - n.hidden, 'good', 'var(--ok)'], [n.work, 'need work', 'var(--warn)'], [n.hidden, 'hidden from Google', 'var(--bad)']].filter((c) => c[0]).map(([k, t, color]) => ({ t: k + ' ' + t, color })),
+      extra: P.extra.length ? P.extra.length + (P.extra.length === 1 ? ' page is' : ' pages are') + ' linked on the site but missing from the sitemap: ' + P.extra.join(', ') : '',
+      filters: [['all', 'All ' + all.length], ['work', 'Need work ' + n.work], ['hidden', 'Hidden ' + n.hidden]].map(([v, label]) => ({ label, on: f === v, pick: () => this.setState({ pgF: v }) })),
+      rows: shown.map((x, k) => ({ path: x.path, title: x.title || 'No title', on: x.i === sel, line: k ? '1px solid var(--line)' : '0',
+        t: x.idx ? x.t[0] : 'Hidden', tc: x.idx ? C[x.t[1]] : C.bad, d: x.dd[0], dc: C[x.dd[1]], sh: x.sh[0], shc: C[x.sh[1]],
+        pick: () => this.setState((p) => ({ pgSel: { ...(p.pgSel || {}), [s.shop]: x.i } })) })),
+      empty: shown.length ? '' : 'No pages here.',
+      d: { path: X.path, gTitle: cut(X.title || site, 60), gUrl: site + (X.path === '/' ? '' : X.path), gDesc: X.desc || 'Google will pick some text from the page, since there is no description.', gDescColor: X.desc ? 'var(--fg2)' : 'var(--mut)',
+        shareTitle: cut(X.title || site, 70), hasImg: X.img, needsImg: !X.img, site,
+        checks: [['Title', X.tl ? X.tl + ' of 60 letters' + (X.t[1] === 'warn' ? (X.tl < 30 ? ', too short' : ', too long') : '') : 'Missing', X.tl ? X.t[1] : 'warn'],
+          ['Description', X.dl ? X.dl + ' of 155 letters' : 'Missing', X.dd[1]],
+          ['Shown on Google', X.idx ? 'Yes' : 'No, it says ' + (X.why || 'noindex'), X.idx ? 'ok' : 'bad'],
+          ['Share image', X.img ? '1200 \u00d7 630' : 'Missing', X.sh[1]],
+          ['Main address', 'Points to itself', 'ok']].map(([k, v, c], i) => ({ k, v, color: C[c], line: i ? '1px solid var(--line)' : '0' })),
+        needsFix: X.state !== 'good', fix: () => this.go({ view: 'penny' }) } };
   }
   log(s) {
     const L = LOG[s.shop], f = s.logf, open = s.logOpen;
@@ -1553,6 +1830,9 @@ class Component extends DCLogic {
       setup: 'The team is reading the last 3 months now. The first report is ready tomorrow at 7:00 AM.',
       log: 'Everything the team did for ' + name + ', in plain words. Problems come with the steps to fix them.',
       biz: 'Who ' + name + ' serves and what to say to them. The answers feed the website, Google Ads and emails.',
+      ai: 'What Google AI Overviews and ChatGPT say when people ask about ' + name + '\'s kind of business.',
+      links: 'Other sites that link to ' + name + '. More good links help it rank.',
+      pages: 'Every page in the sitemap, and how it looks on Google and when shared.',
       fixer: hid ? 'One page is hidden from Google, and the home page loads slowly.' : 'The website is healthy. I found nothing to fix.'
     };
     const row = (id, title, sub) => ({ name: title, sub, color: GREY, ref: '#' + id, on: s.view === id, bg: s.view === id ? 'var(--sel)' : 'transparent', open: () => this.go({ view: id, metric: id === 'pulse' ? 'visitors' : 'clicks' }) });
@@ -1564,7 +1844,7 @@ class Component extends DCLogic {
       isDash: dash, toMap: s.view === 'sunny' || s.view === 'local', isAtlas: s.view === 'atlas', isFixer: s.view === 'fixer', isScout: s.view === 'scout',
       hasSearches: s.view === 'sunny', isChart: ['sunny', 'pulse', 'scout'].includes(s.view),
       showRange: ['dashboard', 'sunny', 'pulse', 'scout'].includes(s.view),
-      barTitle: s.view === 'setup' ? 'Setting up' : s.view === 'settings' ? 'Your dashboard' : s.view === 'drafts' ? 'Thursday, December 17' : s.view === 'atlas' ? 'Checked Monday, December 14' : s.view === 'local' ? 'Saved in Client Hub' : s.view === 'log' ? 'Times are Florida time' : s.view === 'biz' ? 'Saved for this client' : ['dashboard', 'penny', 'fixer'].includes(s.view) ? 'Thursday, December 17' : 'Compared with the period before',
+      barTitle: s.view === 'setup' ? 'Setting up' : s.view === 'settings' ? 'Your dashboard' : s.view === 'drafts' ? 'Thursday, December 17' : s.view === 'atlas' ? 'Checked Monday, December 14' : s.view === 'local' ? 'Saved in Client Hub' : s.view === 'log' ? 'Times are Florida time' : s.view === 'biz' ? 'Saved for this client' : s.view === 'ai' || s.view === 'links' ? 'Checked Monday, December 14' : s.view === 'pages' ? 'Read today at 6:00 AM' : ['dashboard', 'penny', 'fixer'].includes(s.view) ? 'Thursday, December 17' : 'Compared with the period before',
       hero: dash ? '#sunny' : s.view === 'signin' ? '#settings' : s.view === 'setup' ? LOGO['n' + s.fresh] : '#' + s.view, title: dash ? 'Good morning, Ali' : s.view === 'setup' ? FOUND[s.fresh][0] : s.view === 'drafts' ? 'Drafts' : HOME.includes(s.view) ? 'Settings' : s.view === 'sunny' ? name : AGENTS[s.view][0], summary: says[s.view],
       toAtlas: () => this.go({ view: 'atlas', word: 0 }),
       showTips: dash || !HOME.concat('local').includes(s.view),

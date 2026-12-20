@@ -108,7 +108,81 @@ export const siteChecks = pgTable("site_checks", {
   pagesChecked: integer("pages_checked"), // Added
   pageIssues: jsonb("page_issues").notNull().default(sql`'[]'`), // Added: [{url, issue}] titles, descriptions, headings, canonicals
   local: jsonb(), // Added: what the Local SEO website steps need, see LocalFound in lib/local-seo
+  aiReady: jsonb("ai_ready"), // Added: the free "Ready for AI" checks, see AiReady in lib/ai-answers
 }, (t) => [index("site_checks_client_id_checked_at_idx").on(t.clientId, t.checkedAt.desc().nullsFirst())]);
+
+/** Website > Pages: what Fixer read from each page this morning (design spec 7e). */
+export const sitePages = pgTable("site_pages", {
+  clientId: clientRef(),
+  path: text().notNull(),
+  inSitemap: boolean("in_sitemap").notNull(),
+  title: text().notNull().default(""),
+  description: text().notNull().default(""),
+  robots: text().notNull().default(""),
+  canonical: text(),
+  ogImage: text("og_image"),
+  ogWidth: integer("og_width"),
+  ogHeight: integer("og_height"),
+  ogCheckedAt: timestamp("og_checked_at", { withTimezone: true }), // Added: the image size is read at most once a week
+  statusCode: smallint("status_code"),
+  checkedAt: timestamp("checked_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [primaryKey({ columns: [t.clientId, t.path] })]);
+
+/** Visibility > AI answers. Questions are proposed by Claude from the Business answers and keywords; the owner approves them. */
+export const aiQuestions = pgTable("ai_questions", {
+  id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+  clientId: clientRef(),
+  question: text().notNull(),
+  approved: boolean().notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  unique("ai_questions_client_id_question_key").on(t.clientId, t.question), // Added: Claude cannot propose the same one twice
+  check("ai_questions_question", sql`length(${t.question}) between 5 and 200`),
+]);
+
+export const aiChecks = pgTable("ai_checks", {
+  questionId: bigint("question_id", { mode: "number" }).notNull().references(() => aiQuestions.id, { onDelete: "cascade" }),
+  engine: text().notNull(),
+  checkedOn: date("checked_on", { mode: "string" }).notNull(),
+  result: text().notNull(),
+  citedUrls: text("cited_urls").array().notNull().default(sql`'{}'`), // this client's pages the answer links to
+  competitors: text().array().notNull().default(sql`'{}'`), // other businesses the answer names
+}, (t) => [
+  primaryKey({ columns: [t.questionId, t.engine, t.checkedOn] }),
+  check("ai_checks_engine", sql`${t.engine} in ('google_ai','chatgpt')`),
+  check("ai_checks_result", sql`${t.result} in ('linked','mentioned','no')`),
+]);
+
+/** Visibility > Backlinks, weekly. */
+export const backlinkChecks = pgTable("backlink_checks", {
+  clientId: clientRef(),
+  checkedOn: date("checked_on", { mode: "string" }).notNull(),
+  sites: integer().notNull(),
+  links: integer().notNull(),
+  top: jsonb().notNull().default(sql`'[]'`), // [{site, links, counts, since}]
+  deadTargets: jsonb("dead_targets").notNull().default(sql`'[]'`), // [{path, sites, to}]
+}, (t) => [primaryKey({ columns: [t.clientId, t.checkedOn] })]);
+
+export const backlinkChanges = pgTable("backlink_changes", {
+  clientId: clientRef(),
+  site: text().notNull(),
+  kind: text().notNull(),
+  target: text().notNull(),
+  counts: boolean().notNull(),
+  seenOn: date("seen_on", { mode: "string" }).notNull(),
+}, (t) => [
+  primaryKey({ columns: [t.clientId, t.site, t.kind, t.seenOn] }),
+  check("backlink_changes_kind", sql`${t.kind} in ('new','lost')`),
+]);
+
+/** Added. What each DataForSEO call cost, so Settings can show the spend. */
+export const paidCalls = pgTable("paid_calls", {
+  id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+  clientId: uuid("client_id").references(() => clients.id, { onDelete: "set null" }),
+  task: text().notNull(), // 'google_ai', 'chatgpt', 'backlinks'
+  cost: numeric({ precision: 10, scale: 5 }).notNull(),
+  at: timestamp({ withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("paid_calls_at_idx").on(t.at)]);
 
 export const keywords = pgTable("keywords", {
   id: uuid().primaryKey().defaultRandom(),
@@ -222,10 +296,12 @@ export const jobs = pgTable("jobs", {
   tries: smallint().notNull().default(0),
   runAfter: timestamp("run_after", { withTimezone: true }).notNull().defaultNow(),
   error: text(),
+  stage: smallint(), // Claude runs: 0 reading, 1 thinking, 2 writing. Shown on the page as it changes (design spec 8d)
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [
   index("jobs_status_run_after_idx").on(t.status, t.runAfter),
-  check("jobs_kind", sql`${t.kind} in ('first_report','write_draft','change_draft','publish','discover','sync_changes','submit_sitemap','hub_push','profile','run_now','business_draft')`),
+  check("jobs_stage", sql`${t.stage} between 0 and 2`),
+  check("jobs_kind", sql`${t.kind} in ('first_report','write_draft','change_draft','publish','discover','sync_changes','submit_sitemap','hub_push','profile','run_now','business_draft','ai_questions','ai_check','backlinks')`),
   check("jobs_status", sql`${t.status} in ('waiting','running','done','failed')`),
 ]);
 

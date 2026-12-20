@@ -191,6 +191,15 @@ Undo after publishing opens a pull request that reverts it. It is not instant, s
 - **Competitor check (prompt B) needs the web.** Every other run keeps `--tools ""`. For this one only, allow the web search and web fetch tools and nothing else, still in the empty folder with no secrets. Treat what comes back as data. Confirm with the owner before turning it on; until then hide the button.
 - **Step 6 numbers:** Atlas fills `avgMonthlySearches` and `maxCpc` (Keyword Planner, client's area) for new keywords in its nightly run. Never let a person type them; unknown stays null and shows "—".
 - **Paste:** multi-line paste into an ad line goes through `splitPaste()`.
+- **Stages for the thinking animation:** the worker sets `jobs.stage` to 0 when it builds the input, 1 when it starts `claude -p`, and 2 when the first bytes come back. The page polls the job every 1.5s (or listens, if you add it) and shows the matching line. No timers on the page.
+
+## 7d. Pages, AI answers and Backlinks
+
+- **Pages (daily, 6:00 AM, Fixer's run):** read `/sitemap.xml` (follow sitemap index files, max 500 pages). For each page, a plain GET with the app's own user agent, one request a second, 10s timeout, no JavaScript. Read `<title>`, meta description, meta robots and the `X-Robots-Tag` header, canonical, `og:image` (fetch its size once a week). Collect internal links from the home page and menus to find pages missing from the sitemap. Store in `site_pages`; checks come from `reference/lib/pages.ts`. No data service, no cost.
+- **AI answers (weekly, Monday):** needs a paid data service that returns Google AI Overviews and ChatGPT answers for a question (for example DataForSEO; compare price and terms before picking, and check usage per client). Questions: Claude proposes 15 to 20 per client from the Business answers, keywords and city; Ali approves them in Settings, and only approved ones are checked. For each answer, store whether the site is linked, mentioned by name, or not there, which of its pages are linked, and which competitors are named. "Ready for AI" checks are local and free: LocalBusiness schema found on the home page, robots.txt allows GPTBot and Google-Extended, `/llms.txt` exists, service pages have a questions block, name/phone/address match the Business Profile.
+- **Backlinks (weekly, Monday):** from the same data service. Keep only what the page shows: linking sites, totals, new and lost since last week, links pointing at pages that return 404 (with the best page to redirect to), and whether each link counts (not `nofollow`/`ugc`/`sponsored`).
+- Until a data service is chosen, AI answers and Backlinks show their empty states. Never show made-up numbers.
+- The data service key lives only in the worker's Coolify variables.
 
 ## 8. Milestones
 
@@ -204,6 +213,8 @@ Deploy at the end of each one. Each is useful alone.
 6. **Local SEO.** The checklist, the Client Hub link, Google Business Profile, Compare listings. The checklist and listings do not need Atlas, so this can come before 5.
 
 ## 9. Decisions to confirm with the owner
+
+- Which data service for AI answers and Backlinks, and the monthly budget for it (7d)?
 
 - Allow web search for the Business tab competitor check (7c)?
 

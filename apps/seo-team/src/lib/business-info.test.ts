@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanAnswers, cleanGroup, cutToWord, draftProblem, draftStage, fromHub, promptFor, toNumber } from "./business-info";
+import { cleanAnswers, cleanGroup, cutToWord, draftProblem, fromHub, promptFor, toNumber } from "./business-info";
 
 describe("business save rules", () => {
   it("trims, keeps inner blanks, drops trailing blanks, empty lists and old keys", () => {
@@ -58,13 +58,3 @@ describe("draftProblem", () => {
   });
 });
 
-describe("draftStage", () => {
-  it("moves through three steps and never fills the bar by itself", () => {
-    expect(draftStage(0)).toEqual({ stage: 0, percent: 0 });
-    expect(draftStage(6000).stage).toBe(1);
-    expect(draftStage(15000).stage).toBe(2);
-    expect(draftStage(600000).percent).toBe(92);
-    expect(draftStage(-50).percent).toBe(0);
-    expect(draftStage(8000).percent).toBeGreaterThan(draftStage(4000).percent);
-  });
-});
