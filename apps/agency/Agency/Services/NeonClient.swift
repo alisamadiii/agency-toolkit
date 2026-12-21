@@ -48,14 +48,21 @@ nonisolated enum NeonClient {
     }
   }
 
-  /// `postgresql://user:pass@ep-x-pooler.c-15.us-east-1.aws.neon.tech/db` → `https://api.c-15.us-east-1.aws.neon.tech/sql`
+  /// Our own Postgres (Coolify, since 2026-12-21): lead-finder serves the same `/sql` on the host itself,
+  /// `postgresql://agency_ios:pass@lead-tracker.2.25.105.158.sslip.io/leadtracker` → `https://lead-tracker.2.25.105.158.sslip.io/sql`.
+  /// A Neon string still works: `…@ep-x-pooler.c-15.us-east-1.aws.neon.tech/db` → `https://api.c-15.us-east-1.aws.neon.tech/sql`.
   static func endpoint(for connectionString: String) throws -> URL {
     guard let components = URLComponents(string: connectionString),
           ["postgres", "postgresql"].contains(components.scheme ?? ""),
           let host = components.host, host.contains(".")
     else { throw NeonError.badURL }
-    let rest = host.split(separator: ".", maxSplits: 1)[1]
-    guard let url = URL(string: "https://api.\(rest)/sql") else { throw NeonError.badURL }
+    let base: String
+    if host.hasSuffix(".neon.tech") {
+      base = "api.\(host.split(separator: ".", maxSplits: 1)[1])"
+    } else {
+      base = host
+    }
+    guard let url = URL(string: "https://\(base)/sql") else { throw NeonError.badURL }
     return url
   }
 

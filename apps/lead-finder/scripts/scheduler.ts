@@ -1,6 +1,7 @@
 // Production entrypoint (Coolify). Long-running service: ticks every minute,
 // runs the lead finder once a day at the time saved in dashboard settings, and
-// serves GET /health for Coolify's healthcheck.
+// serves GET /health for Coolify's healthcheck, plus the Neon-compatible
+// POST /sql the iOS app and the skills use (src/lib/sql-proxy).
 import 'dotenv/config';
 
 import { createServer } from 'node:http';
@@ -11,6 +12,7 @@ import { runs } from '@/db/schema';
 import { env } from '@/env';
 import { startScheduler } from '@/lib/jobs/scheduler';
 import { getSettings } from '@/lib/jobs/settings';
+import { handleSql } from '@/lib/sql-proxy';
 import { nextRunAt } from '@/lib/time';
 
 env(); // fail fast on missing secrets
@@ -19,6 +21,10 @@ startScheduler();
 const port = Number(process.env.PORT ?? 3000);
 
 createServer(async (req, res) => {
+  if (req.method === 'POST' && req.url?.split('?')[0] === '/sql') {
+    await handleSql(req, res);
+    return;
+  }
   if (req.method !== 'GET' || req.url !== '/health') {
     res.writeHead(404).end();
     return;
